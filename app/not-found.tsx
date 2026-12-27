@@ -1,40 +1,29 @@
-"use client";
+import type { Metadata } from "next";
 import Link from "next/link";
+import { PrintingAnimation } from "@/components/printing-animation";
 import { Button } from "@/components/ui/button";
-import printerAnimation from "@/public/lottie/Printing.json";
-import Lottie from "lottie-react";
+
+export const metadata: Metadata = {
+  title: "Page not found",
+  robots: { index: false },
+};
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="max-w-10xl w-full mx-auto px-4 py-16 text-center">
-        <div className="max-w-md mx-auto">
-          {/* Lottie Animation */}
-          <Lottie
-            animationData={printerAnimation}
-            loop={true}
-            className="w-full h-full"
-          />
-          <div className="-mt-12 z-100 relative">
-            <h1 className="text-6xl font-bold mb-4 ">404</h1>
-            <h2 className="text-2xl font-semibold mb-4">Page Not Found</h2>
-            <p className="text-foreground/60 mb-8">
-              Oops! The page you're looking for seems to have run out of ink.
-              Let's get you back on track.
-            </p>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button asChild size="lg">
-              <Link href="/">Go Home</Link>
-            </Button>
-            <Button asChild variant="outline" size="lg">
-              <Link href="/printers">Browse Printers</Link>
-            </Button>
-          </div>
-        </div>
+    <main className="page-container flex min-h-screen flex-col items-center justify-center py-16 text-center">
+      <PrintingAnimation />
+      <h1 className="text-3xl sm:text-4xl">This page has run out of ink</h1>
+      <p className="mt-3 max-w-md text-muted-foreground">
+        The page may have moved, or the product is no longer listed.
+      </p>
+      <div className="mt-7 flex flex-wrap justify-center gap-3">
+        <Button asChild size="lg">
+          <Link href="/printers">Browse printers</Link>
+        </Button>
+        <Button asChild size="lg" variant="outline">
+          <Link href="/">Go to the homepage</Link>
+        </Button>
       </div>
-    </div>
+    </main>
   );
 }

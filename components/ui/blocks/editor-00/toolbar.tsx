@@ -12,7 +12,7 @@ import {
   CAN_REDO_COMMAND,
   CAN_UNDO_COMMAND,
 } from "lexical";
-import { $createHeadingNode, HeadingTagType } from "@lexical/rich-text";
+import { $createHeadingNode, $isHeadingNode, HeadingTagType } from "@lexical/rich-text";
 import {
   INSERT_ORDERED_LIST_COMMAND,
   INSERT_UNORDERED_LIST_COMMAND,
@@ -39,19 +39,12 @@ import {
   ListOrdered,
 } from "lucide-react";
 
-const blockTypeToBlockName = {
-  paragraph: "Normal",
-  h1: "Heading 1",
-  h2: "Heading 2",
-  h3: "Heading 3",
-  bullet: "Bullet List",
-  number: "Numbered List",
-};
+type BlockType = "paragraph" | HeadingTagType | "bullet" | "number";
 
 export function Toolbar() {
   const [editor] = useLexicalComposerContext();
   const [blockType, setBlockType] =
-    useState<keyof typeof blockTypeToBlockName>("paragraph");
+    useState<BlockType>("paragraph");
   const [isBold, setIsBold] = useState(false);
   const [isItalic, setIsItalic] = useState(false);
   const [isUnderline, setIsUnderline] = useState(false);
@@ -76,10 +69,8 @@ export function Toolbar() {
       const elementDOM = editor.getElementByKey(elementKey);
 
       if (elementDOM !== null) {
-        const type = element.getType();
-        if (type === "heading") {
-          const tag = (element as any).getTag();
-          setBlockType(tag);
+        if ($isHeadingNode(element)) {
+          setBlockType(element.getTag());
         } else if ($isListNode(element)) {
           const parentList = element as ListNode;
           const listType = parentList.getListType();

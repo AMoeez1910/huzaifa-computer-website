@@ -1,124 +1,106 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { X, Upload, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useRef, useState } from "react";
 import Image from "next/image";
-import { uploadFile, generateFilePath } from "@/lib/supabase/storage";
+import { Loader2, Upload, X } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { SMALL_PHOTO } from "@/lib/shrink-image";
+import { uploadProductImage } from "@/lib/supabase/storage";
 
 export function ImageUpload({
+  label,
   images,
-  onImagesChange,
-  maxImages = 3,
-  disabled = false,
-}: ImageUploadProps) {
+  onChange,
+  max,
+}: {
+  label: string;
+  images: string[];
+  onChange: (images: string[]) => void;
+  max: number;
+}) {
   const [isUploading, setIsUploading] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const input = useRef<HTMLInputElement>(null);
 
-
-  const handleFileUpload = async (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const files = event.target.files;
-    if (!files || files.length === 0) return;
+  async function handleFiles(event: React.ChangeEvent<HTMLInputElement>) {
+    const files = [...(event.target.files ?? [])].slice(0, max - images.length);
+    event.target.value = "";
+    if (files.length === 0) return;
 
     setIsUploading(true);
+    const results = await Promise.allSettled(files.map(uploadProductImage));
+    setIsUploading(false);
 
-    try {
-      const uploadPromises = Array.from(files)
-        .slice(0, maxImages - images.length)
-        .map(async (file) => {
-          const filePath = generateFilePath(file.name);
-          const url = await uploadFile(file, filePath);
-          return url;
-        });
-
-      const uploadedUrls = await Promise.all(uploadPromises);
-      const validUrls = uploadedUrls.filter(
-        (url): url is string => url !== null
-      );
-
-      if (validUrls.length > 0) {
-        onImagesChange([...images, ...validUrls]);
-      }
-    } catch (error) {
-      console.error("Error uploading files:", error);
-    } finally {
-      setIsUploading(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
+    const uploaded = results.flatMap((r) =>
+      r.status === "fulfilled" ? r.value : [],
+    );
+    if (uploaded.length) {
+      onChange([...images, ...uploaded.map(({ url }) => url)]);
     }
-  };
-
-  const removeImage = (index: number) => {
-    onImagesChange(images.filter((_, i) => i !== index));
-  };
+    for (const result of results) {
+      if (result.status === "rejected") toast.error(result.reason.message);
+    }
+    if (uploaded.some(({ isSmall }) => isSmall)) {
+      toast.warning(
+        `A photo is under ${SMALL_PHOTO} pixels wide and may look blurry.`,
+      );
+    }
+  }
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {images.map((url, index) => (
-          <div
-            key={index}
-            className="relative aspect-square rounded-lg border-2 border-dashed border-border overflow-hidden group"
+    <div>
+      <ul className="flex flex-wrap gap-3">
+        {images.map((src, index) => (
+          <li
+            key={src}
+            className="relative size-32 overflow-hidden rounded-lg border bg-white"
           >
             <Image
-              src={url}
-              alt={`Product image ${index + 1}`}
+              src={src}
+              alt={`${label} ${index + 1}`}
               fill
-              className="object-cover"
+              sizes="128px"
+              className="object-contain p-1"
             />
             <Button
               type="button"
-              variant="destructive"
-              size="icon"
-              className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
-              onClick={() => removeImage(index)}
-              disabled={disabled || isUploading}
+              variant="outline"
+              size="icon-sm"
+              aria-label={`Remove ${label.toLowerCase()} ${index + 1}`}
+              className="absolute top-1.5 right-1.5"
+              onClick={() => onChange(images.filter((_, i) => i !== index))}
             >
-              <X className="h-4 w-4" />
+              <X />
             </Button>
-          </div>
+          </li>
         ))}
-
-        {images.length < maxImages && (
-          <button
-            type="button"
-            className="aspect-square rounded-lg border-2 border-dashed border-border flex flex-col items-center justify-center gap-2 p-4 hover:border-primary hover:bg-primary/5 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={disabled || isUploading}
-          >
-            {isUploading ? (
-              <>
-                <Loader2 className="h-8 w-8 text-primary animate-spin" />
-                <p className="text-sm text-muted-foreground text-center">
-                  Uploading...
-                </p>
-              </>
-            ) : (
-              <>
-                <Upload className="h-8 w-8 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground text-center">
-                  Click to upload
-                </p>
-              </>
-            )}
-          </button>
+        {images.length < max && (
+          <li>
+            <button
+              type="button"
+              disabled={isUploading}
+              onClick={() => input.current?.click()}
+              className="flex size-32 flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed text-sm text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+            >
+              {isUploading ? (
+                <Loader2 className="size-6 animate-spin" aria-hidden />
+              ) : (
+                <Upload className="size-6" aria-hidden />
+              )}
+              {isUploading ? "Uploading…" : "Add photo"}
+            </button>
+          </li>
         )}
-      </div>
-
+      </ul>
       <input
-        ref={fileInputRef}
+        ref={input}
         type="file"
         accept="image/*"
-        multiple
+        multiple={max > 1}
+        aria-label={label}
         className="hidden"
-        onChange={handleFileUpload}
-        disabled={disabled || isUploading}
+        onChange={handleFiles}
       />
-
-
     </div>
   );
 }
