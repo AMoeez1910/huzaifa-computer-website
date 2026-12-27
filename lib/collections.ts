@@ -164,6 +164,19 @@ export function getStockedCollections(items: CatalogItem[]) {
   );
 }
 
+/**
+ * The list for one of a product's own details, such as "HP" or "All-in-One".
+ * Null when there is none, or when it would only show the product itself.
+ */
+export function findCollectionFor(detail: string, items: CatalogItem[]) {
+  const collection = COLLECTIONS.find(
+    ({ label }) => label.toLowerCase() === detail.toLowerCase(),
+  );
+  return collection && isWorthIndexing(items.filter(collection.matches))
+    ? collection
+    : null;
+}
+
 /** A list of one repeats that product's own page, so search engines skip it. */
 const MIN_ITEMS_FOR_SEARCH = 2;
 

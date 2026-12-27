@@ -1,4 +1,6 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Phone } from "lucide-react";
 import { SiWhatsapp } from "react-icons/si";
@@ -11,8 +13,8 @@ import { ContactLink } from "@/components/contact-link";
 import { JsonLd } from "@/components/json-ld";
 import { Button } from "@/components/ui/button";
 import { functionLabel } from "@/lib/catalog-options";
-import { findItem, getRelatedItems } from "@/lib/catalog";
-import { COLLECTIONS } from "@/lib/collections";
+import { findItem, getItems, getRelatedItems } from "@/lib/catalog";
+import { COLLECTIONS, findCollectionFor } from "@/lib/collections";
 import { formatHours, orderMessage, telUrl, whatsappUrl } from "@/lib/contact";
 import { RichTextContent, richTextToPlain } from "@/lib/rich-text";
 import {
@@ -26,6 +28,8 @@ import {
 import { getSettings } from "@/lib/settings";
 import { productJsonLd } from "@/lib/structured-data";
 import type { CatalogItem, CatalogKind } from "@/types/catalog";
+
+const TEXT_LINK = "font-medium text-primary underline underline-offset-4";
 
 export async function productMetadata(
   kind: CatalogKind,
@@ -42,15 +46,35 @@ export async function productMetadata(
 }
 
 function getSpecs(item: CatalogItem) {
-  const specs: [string, string | null][] = [
-    ["Brand", item.brand],
-    [item.kind === "printers" ? "Technology" : "Type", item.category],
-    ["Print color", item.type],
-    ["Functions", functionLabel(item.function)],
-    ["Used for", item.usage.join(", ")],
-    ["Condition", item.condition],
+  const specs: [string, (string | null)[]][] = [
+    ["Brand", [item.brand]],
+    [item.kind === "printers" ? "Technology" : "Type", [item.category]],
+    ["Print color", [item.type]],
+    ["Functions", [item.function]],
+    ["Used for", item.usage],
+    ["Condition", [item.condition]],
   ];
-  return specs.filter(([, value]) => value);
+  return specs
+    .map(([label, values]) => ({
+      label,
+      values: values.filter((value) => value !== null),
+    }))
+    .filter(({ values }) => values.length > 0);
+}
+
+/** A detail of the product, linked to the other products that share it. */
+function SpecValue({ value, items }: { value: string; items: CatalogItem[] }) {
+  const text = functionLabel(value);
+  const collection = findCollectionFor(value, items);
+  if (!collection) return text;
+  return (
+    <Link
+      href={`/collections/${collection.slug}`}
+      className="underline decoration-foreground/30 underline-offset-4 hover:decoration-current"
+    >
+      {text}
+    </Link>
+  );
 }
 
 export async function ProductPage({
@@ -67,7 +91,10 @@ export async function ProductPage({
   if (!item) notFound();
   if (item.href !== `/${kind}/${slug}`) permanentRedirect(item.href);
 
-  const related = await getRelatedItems(item);
+  const [related, items] = await Promise.all([
+    getRelatedItems(item),
+    getItems(kind),
+  ]);
   const { description, ...summaryItem } = item;
   const collection = COLLECTIONS.find(
     (c) =>
@@ -155,10 +182,17 @@ export async function ProductPage({
 
           <h2 className="mt-8 text-xl">Specifications</h2>
           <dl className="mt-3 divide-y border-y">
-            {getSpecs(item).map(([label, value]) => (
+            {getSpecs(item).map(({ label, values }) => (
               <div key={label} className="grid grid-cols-2 gap-4 py-2.5">
                 <dt className="text-muted-foreground">{label}</dt>
-                <dd className="font-medium">{value}</dd>
+                <dd className="font-medium">
+                  {values.map((value, index) => (
+                    <Fragment key={value}>
+                      {index > 0 && ", "}
+                      <SpecValue value={value} items={items} />
+                    </Fragment>
+                  ))}
+                </dd>
               </div>
             ))}
           </dl>
@@ -171,6 +205,19 @@ export async function ProductPage({
           ) : (
             <p className="leading-relaxed text-muted-foreground">
               {summarise(item)}
+            </p>
+          )}
+          {kind === "printers" && (
+            <p className="mt-6 text-muted-foreground">
+              Already have this printer? We can help with{" "}
+              <Link href="/accessories" className={TEXT_LINK}>
+                toner, ink and paper
+              </Link>{" "}
+              or a{" "}
+              <Link href="/printer-repair" className={TEXT_LINK}>
+                repair
+              </Link>
+              .
             </p>
           )}
         </div>
