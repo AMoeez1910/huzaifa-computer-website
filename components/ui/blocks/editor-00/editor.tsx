@@ -34,7 +34,7 @@ export function Editor({
   onSerializedChange?: (editorSerializedState: SerializedEditorState) => void;
 }) {
   return (
-    <div className="bg-background overflow-hidden rounded-lg border shadow">
+    <div className="bg-background focus-within:border-ring focus-within:ring-ring overflow-hidden rounded-lg border border-input focus-within:ring-1">
       <LexicalComposer
         initialConfig={{
           ...editorConfig,

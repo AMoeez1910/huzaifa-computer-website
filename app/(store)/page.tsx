@@ -1,55 +1,82 @@
-import { Suspense } from "react";
-import { HeroCarousel } from "@/components/homepage/hero-carousel";
-import { CategoriesSection } from "@/components/homepage/categories-section";
-import { RecentProducts } from "@/components/homepage/recent-products";
-import { Spinner } from "@/components/ui/spinner";
-import CompaniesWeDealIn from "@/components/companies-carousel";
-import { UsageSectionWrapper } from "@/components/homepage/usage-section-wrapper";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ProductGrid } from "@/components/catalog/product-card";
+import { BrandRow } from "@/components/homepage/brand-row";
+import { Hero } from "@/components/homepage/hero";
+import { Ordering } from "@/components/homepage/ordering";
+import { ShopByType } from "@/components/homepage/shop-by-type";
+import { JsonLd } from "@/components/json-ld";
+import { Button } from "@/components/ui/button";
+import { getItems } from "@/lib/catalog";
+import { pageMetadata } from "@/lib/seo";
+import { getLiveCampaign, getSettings } from "@/lib/settings";
+import { websiteJsonLd } from "@/lib/structured-data";
 
-export default function Home() {
+export const metadata: Metadata = pageMetadata({
+  title: "Printers in Lahore, Hafeez Centre",
+  description:
+    "New and used HP and Epson printers with prices in PKR. Visit Huzaifa Computer in Hafeez Centre, Lahore, or order by phone and WhatsApp.",
+  path: "/",
+});
+
+const FEATURED_LIMIT = 8;
+
+export default async function HomePage() {
+  const [printers, campaign, { store }] = await Promise.all([
+    getItems("printers"),
+    getLiveCampaign(),
+    getSettings(),
+  ]);
+  const available = printers.filter((printer) => !printer.soldOut);
+  const offers = available.filter((printer) => printer.price?.original);
+  const showcase = offers.length
+    ? {
+        title: "On offer now",
+        items: offers,
+        href: "/printers?offers=true",
+        link: "See all offers",
+      }
+    : {
+        title: "Featured printers",
+        items: available.filter((printer) => printer.isFeatured),
+        href: "/printers",
+        link: "See all printers",
+      };
+
   return (
     <>
-      <HeroCarousel />
-      <CompaniesWeDealIn />
-      <CategoriesSection />
-      <Suspense
-        fallback={
-          <section className="w-full py-8 md:py-10 bg-white">
-            <div className="max-w-10xl w-full mx-auto px-4 flex flex-col items-center justify-center">
-              <div className="mb-12 text-center">
-                <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-3">
-                  Featured Printers
-                </h2>
-                <p className="text-muted-foreground text-lg">
-                  Our most popular and recommended printer models
-                </p>
-              </div>
-              <Spinner />
+      <JsonLd data={websiteJsonLd()} />
+      <Hero
+        store={store}
+        campaign={campaign}
+        printerCount={available.length}
+      />
+      <BrandRow />
+
+      <div className="page-container space-y-16 py-14 lg:space-y-20 lg:py-20">
+        <section aria-labelledby="types-heading">
+          <h2 id="types-heading" className="mb-6 text-2xl sm:text-3xl">
+            What are you looking for?
+          </h2>
+          <ShopByType printers={available} />
+        </section>
+
+        {showcase.items.length > 0 && (
+          <section aria-labelledby="showcase-heading">
+            <div className="mb-6 flex items-end justify-between gap-4">
+              <h2 id="showcase-heading" className="text-2xl sm:text-3xl">
+                {showcase.title}
+              </h2>
+              <Button asChild variant="link" className="px-0">
+                <Link href={showcase.href}>{showcase.link}</Link>
+              </Button>
             </div>
+            <ProductGrid items={showcase.items.slice(0, FEATURED_LIMIT)} />
           </section>
-        }
-      >
-        <RecentProducts />
-      </Suspense>
-      <Suspense
-        fallback={
-          <section className="w-full py-12 md:py-20 bg-white">
-            <div className="max-w-10xl w-full mx-auto px-4 flex flex-col items-center justify-center">
-              <div className="mb-12 text-center">
-                <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-3">
-                  Discover Printer Suited For You
-                </h2>
-                <p className="text-muted-foreground text-lg">
-                  Find the perfect printer for your needs
-                </p>
-              </div>
-              <Spinner />
-            </div>
-          </section>
-        }
-      >
-        <UsageSectionWrapper />
-      </Suspense>
+        )}
+
+        <Ordering store={store} />
+      </div>
     </>
   );
 }

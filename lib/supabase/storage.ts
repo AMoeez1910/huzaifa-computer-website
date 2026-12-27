@@ -1,83 +1,21 @@
+import { shrinkImage } from "@/lib/shrink-image";
 import { createClient } from "@/lib/supabase/client";
 
-/**
- * Upload a file to Supabase Storage
- * @param file - The file to upload
- * @param path - The path within the bucket (e.g., 'products/image.webp')
- * @returns The public URL of the uploaded file
- */
-export async function uploadFile(
-  file: File,
-  path: string
-): Promise<string | null> {
-  const supabase = createClient();
-  const bucketName =
-    process.env.NEXT_PUBLIC_SUPABASE_BUCKET || "S3 Bucket";
+const BUCKET = process.env.NEXT_PUBLIC_SUPABASE_BUCKET!;
 
-  try {
-    // Upload the file
-    const { data, error } = await supabase.storage
-      .from(bucketName)
-      .upload(path, file, {
-        cacheControl: "3600",
-        upsert: false,
-      });
+// File names are unique, so a photo never changes at the same address.
+const ONE_YEAR = "31536000";
 
-    if (error) {
-      console.error("Upload error:", error);
-      return null;
-    }
+/** Uploads a product photo and returns its public URL. */
+export async function uploadProductImage(file: File) {
+  const { blob, isSmall } = await shrinkImage(file);
+  const path = `products/${crypto.randomUUID()}.jpg`;
 
-    // Get the public URL
-    const {
-      data: { publicUrl },
-    } = supabase.storage.from(bucketName).getPublicUrl(data.path);
-
-    return publicUrl;
-  } catch (error) {
-    console.error("Upload error:", error);
-    return null;
-  }
-}
-
-/**
- * Delete a file from Supabase Storage
- * @param path - The path of the file to delete
- * @returns True if successful, false otherwise
- */
-export async function deleteFile(path: string): Promise<boolean> {
-  const supabase = createClient();
-  const bucketName =
-    process.env.NEXT_PUBLIC_SUPABASE_BUCKET ||
-    "Huzaifa Computer Customer Request";
-
-  try {
-    const { error } = await supabase.storage.from(bucketName).remove([path]);
-
-    if (error) {
-      console.error("Delete error:", error);
-      return false;
-    }
-
-    return true;
-  } catch (error) {
-    console.error("Delete error:", error);
-    return false;
-  }
-}
-
-/**
- * Generate a unique file path for uploads
- * @param originalName - The original file name
- * @param folder - The folder to upload to (default: 'products')
- * @returns A unique file path
- */
-export function generateFilePath(
-  originalName: string,
-  folder: string = "products"
-): string {
-  const timestamp = Date.now();
-  const randomString = Math.random().toString(36).substring(2, 9);
-  const extension = originalName.split(".").pop();
-  return `${folder}/${timestamp}-${randomString}.${extension}`;
+  const bucket = createClient().storage.from(BUCKET);
+  const { data, error } = await bucket.upload(path, blob, {
+    cacheControl: ONE_YEAR,
+    contentType: blob.type,
+  });
+  if (error) throw new Error(`${file.name} did not upload: ${error.message}`);
+  return { url: bucket.getPublicUrl(data.path).data.publicUrl, isSmall };
 }
