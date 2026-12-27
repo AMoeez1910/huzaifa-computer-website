@@ -1,21 +1,37 @@
 import type { MetadataRoute } from "next";
 import { getItems } from "@/lib/catalog";
-import { getStockedCollections } from "@/lib/collections";
+import { COLLECTIONS, isWorthIndexing } from "@/lib/collections";
 import { absoluteUrl } from "@/lib/site";
+import type { CatalogItem } from "@/types/catalog";
+
+function lastChange(items: CatalogItem[]) {
+  return items.map((item) => item.updatedAt).sort().at(-1);
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const items = (
-    await Promise.all([getItems("printers"), getItems("accessories")])
-  ).flat();
+  const [printers, accessories] = await Promise.all([
+    getItems("printers"),
+    getItems("accessories"),
+  ]);
+  const catalog = { printers, accessories };
+  const collections = COLLECTIONS.map(({ slug, kind, matches }) => ({
+    slug,
+    items: catalog[kind].filter(matches),
+  })).filter(({ items }) => isWorthIndexing(items));
 
   return [
-    { url: absoluteUrl("/") },
-    { url: absoluteUrl("/printers") },
-    { url: absoluteUrl("/accessories") },
-    ...getStockedCollections(items).map(({ slug }) => ({
+    { url: absoluteUrl("/"), lastModified: lastChange(printers) },
+    { url: absoluteUrl("/printers"), lastModified: lastChange(printers) },
+    {
+      url: absoluteUrl("/accessories"),
+      lastModified: lastChange(accessories),
+    },
+    { url: absoluteUrl("/printer-repair") },
+    ...collections.map(({ slug, items }) => ({
       url: absoluteUrl(`/collections/${slug}`),
+      lastModified: lastChange(items),
     })),
-    ...items.map((item) => ({
+    ...[...printers, ...accessories].map((item) => ({
       url: absoluteUrl(item.href),
       lastModified: item.updatedAt,
       images: item.images,

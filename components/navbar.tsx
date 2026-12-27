@@ -87,6 +87,14 @@ export function Navbar({
                 asChild
                 className={navigationMenuTriggerStyle()}
               >
+                <Link href="/printer-repair">Repairs</Link>
+              </NavigationMenuLink>
+            </NavigationMenuItem>
+            <NavigationMenuItem>
+              <NavigationMenuLink
+                asChild
+                className={navigationMenuTriggerStyle()}
+              >
                 <Link href="/#contact">Visit us</Link>
               </NavigationMenuLink>
             </NavigationMenuItem>

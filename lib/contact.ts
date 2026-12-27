@@ -30,6 +30,10 @@ export function orderMessage(item: CatalogItem) {
     .join("\n");
 }
 
+/** Asks for the two things staff need to know about a repair. */
+export const REPAIR_MESSAGE =
+  "Hi, my printer needs a repair.\n\nPrinter model:\nWhat is wrong:";
+
 function formatTime(time: string) {
   const [hour, minute] = time.split(":").map(Number);
   const suffix = hour < 12 ? "AM" : "PM";
