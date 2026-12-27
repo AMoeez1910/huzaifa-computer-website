@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getCollection } from "@/lib/collections";
-import { formatPrice } from "@/lib/pricing";
+import { formatPrice, lowestPrice } from "@/lib/pricing";
 import type { CatalogItem } from "@/types/catalog";
 
 const TILES = [
@@ -28,12 +28,12 @@ const TILES = [
 export function ShopByType({ printers }: { printers: CatalogItem[] }) {
   const tiles = TILES.map((tile) => {
     const items = printers.filter(getCollection(tile.slug)!.matches);
-    const prices = items.flatMap((item) => item.price?.amount ?? []);
+    const from = lowestPrice(items);
     return {
       ...tile,
       href: `/collections/${tile.slug}`,
-      detail: prices.length
-        ? `${items.length} in the shop, from ${formatPrice(Math.min(...prices)).replace(" ", "\u00a0")}`
+      detail: from
+        ? `${items.length} in the shop, from ${formatPrice(from).replace(" ", "\u00a0")}`
         : "Ask us what is available",
     };
   });

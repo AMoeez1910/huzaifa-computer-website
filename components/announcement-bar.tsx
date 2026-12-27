@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useSelectedLayoutSegment } from "next/navigation";
 import { track } from "@/lib/analytics";
 
 export function AnnouncementBar({
@@ -13,8 +13,8 @@ export function AnnouncementBar({
   linkLabel: string;
   href: string;
 }) {
-  // The homepage shows the offer itself.
-  if (usePathname() === "/") return null;
+  // The homepage has no segment, and shows the offer itself.
+  if (useSelectedLayoutSegment() === null) return null;
 
   return (
     <Link

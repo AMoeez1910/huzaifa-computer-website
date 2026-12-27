@@ -10,16 +10,23 @@ export interface Collection {
   label: string;
   /** Page heading. */
   title: string;
+  /** Title in search results, worded the way people search for prices. */
+  searchTitle: string;
   intro: string;
   matches: (item: CatalogItem) => boolean;
 }
+
+const titles = (noun: string, plural = `${noun}s`) => ({
+  title: `${plural} in Lahore`,
+  searchTitle: `${noun} price in Pakistan`,
+});
 
 const brandCollection = (brand: string): Collection => ({
   slug: `${brand.toLowerCase()}-printers`,
   kind: "printers",
   group: "Brand",
   label: brand,
-  title: `${brand} printers in Lahore`,
+  ...titles(`${brand} printer`),
   intro: `${brand} printers in stock at our shop in Hafeez Centre, with prices in PKR. Call or message us to check a model before you visit.`,
   matches: (item) => item.brand === brand,
 });
@@ -27,13 +34,13 @@ const brandCollection = (brand: string): Collection => ({
 const accessoryCollection = (
   category: string,
   intro: string,
-  name = category,
+  pageTitles: ReturnType<typeof titles>,
 ): Collection => ({
   slug: category.toLowerCase().replace(/ /g, "-"),
   kind: "accessories",
   group: "Accessories",
   label: category,
-  title: `${name} in Lahore`,
+  ...pageTitles,
   intro,
   matches: (item) => item.category === category,
 });
@@ -45,7 +52,7 @@ export const COLLECTIONS: Collection[] = [
     kind: "printers",
     group: "Technology",
     label: "LaserJet",
-    title: "LaserJet printers in Lahore",
+    ...titles("LaserJet printer"),
     intro:
       "Laser printers for fast, sharp text and heavy monthly use. Compare prices online, then call or message to order.",
     matches: (item) => item.category === "LaserJet",
@@ -55,7 +62,7 @@ export const COLLECTIONS: Collection[] = [
     kind: "printers",
     group: "Technology",
     label: "Inkjet",
-    title: "Inkjet printers in Lahore",
+    ...titles("Inkjet printer"),
     intro:
       "Inkjet and ink tank printers for color documents and photos at home or in a small office.",
     matches: (item) => item.category === "Inkjet",
@@ -65,7 +72,7 @@ export const COLLECTIONS: Collection[] = [
     kind: "printers",
     group: "Technology",
     label: "Scanners",
-    title: "Scanners in Lahore",
+    ...titles("Scanner"),
     intro: "Document and flatbed scanners for home and office use.",
     matches: (item) => item.category === "Scanner",
   },
@@ -74,7 +81,7 @@ export const COLLECTIONS: Collection[] = [
     kind: "printers",
     group: "Technology",
     label: "Color",
-    title: "Color printers in Lahore",
+    ...titles("Color printer"),
     intro:
       "Color laser and inkjet printers for presentations, marketing material and photos.",
     matches: (item) => item.type === "Color",
@@ -84,7 +91,7 @@ export const COLLECTIONS: Collection[] = [
     kind: "printers",
     group: "Technology",
     label: "Black and white",
-    title: "Black and white printers in Lahore",
+    ...titles("Black and white printer"),
     intro:
       "Mono printers with a low cost per page, suited to invoices, reports and everyday documents.",
     matches: (item) => item.type === "Black and White",
@@ -94,8 +101,9 @@ export const COLLECTIONS: Collection[] = [
     kind: "printers",
     group: "Technology",
     label: "All-in-one",
-    title: "All-in-one printers in Lahore",
-    intro: "Print, scan and copy from one machine.",
+    ...titles("All-in-one printer"),
+    intro:
+      "Print, scan and copy from one machine. New and used models at our shop in Hafeez Centre, Lahore.",
     matches: (item) => item.function === "All-in-One",
   },
   {
@@ -103,7 +111,7 @@ export const COLLECTIONS: Collection[] = [
     kind: "printers",
     group: "Use",
     label: "Home",
-    title: "Home printers in Lahore",
+    ...titles("Home printer"),
     intro: "Compact printers for homework, forms and everyday printing.",
     matches: (item) => item.usage.includes("Home"),
   },
@@ -112,7 +120,7 @@ export const COLLECTIONS: Collection[] = [
     kind: "printers",
     group: "Use",
     label: "Business",
-    title: "Office printers in Lahore",
+    ...titles("Office printer"),
     intro: "Printers for small and medium offices that print every day.",
     matches: (item) => item.usage.includes("Business"),
   },
@@ -121,7 +129,7 @@ export const COLLECTIONS: Collection[] = [
     kind: "printers",
     group: "Use",
     label: "Enterprise",
-    title: "Enterprise printers in Lahore",
+    ...titles("Enterprise printer"),
     intro: "High-volume printers for busy departments and shared networks.",
     matches: (item) => item.usage.includes("Enterprise"),
   },
@@ -131,15 +139,17 @@ export const COLLECTIONS: Collection[] = [
   accessoryCollection(
     "Ink Cartridges",
     "Ink cartridges for home and office inkjet printers. Send us your printer model and we will match the right one.",
+    titles("Ink cartridge"),
   ),
   accessoryCollection(
     "Toner Cartridges",
     "Toner cartridges for laser printers. Send us your printer model and we will match the right one.",
+    titles("Toner cartridge"),
   ),
   accessoryCollection(
     "Paper",
     "Printer paper for home and office use.",
-    "Printer paper",
+    titles("Printer paper", "Printer paper"),
   ),
 ];
 
@@ -152,4 +162,11 @@ export function getStockedCollections(items: CatalogItem[]) {
   return COLLECTIONS.filter((collection) =>
     items.some((item) => item.kind === collection.kind && collection.matches(item)),
   );
+}
+
+/** A list of one repeats that product's own page, so search engines skip it. */
+const MIN_ITEMS_FOR_SEARCH = 2;
+
+export function isWorthIndexing(items: CatalogItem[]) {
+  return items.length >= MIN_ITEMS_FOR_SEARCH;
 }

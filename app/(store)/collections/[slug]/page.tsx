@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CatalogPage } from "@/components/catalog/catalog-page";
 import { getItems } from "@/lib/catalog";
-import { COLLECTIONS, getCollection } from "@/lib/collections";
-import { formatPrice } from "@/lib/pricing";
+import { COLLECTIONS, getCollection, isWorthIndexing } from "@/lib/collections";
+import { stockSummary } from "@/lib/pricing";
 import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -18,27 +18,22 @@ async function loadCollection(params: Props["params"]) {
   const collection = getCollection((await params).slug);
   if (!collection) notFound();
   const items = (await getItems(collection.kind)).filter(collection.matches);
-  return { collection, items };
+  const intro = `${collection.intro} ${stockSummary(items)}`.trim();
+  return { collection, items, intro };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { collection, items } = await loadCollection(params);
-  const prices = items.flatMap((item) => item.price?.amount ?? []);
-  const from = prices.length
-    ? ` Prices from ${formatPrice(Math.min(...prices))}.`
-    : "";
-
+  const { collection, items, intro } = await loadCollection(params);
   return pageMetadata({
-    title: collection.title,
-    description: `${collection.intro}${from}`,
+    title: collection.searchTitle,
+    description: intro,
     path: `/collections/${collection.slug}`,
-    // An empty page has nothing to offer someone arriving from a search.
-    index: items.length > 0,
+    index: isWorthIndexing(items),
   });
 }
 
 export default async function CollectionPage({ params }: Props) {
-  const { collection, items } = await loadCollection(params);
+  const { collection, items, intro } = await loadCollection(params);
   const parent =
     collection.kind === "printers"
       ? { label: "Printers", href: "/printers" }
@@ -48,7 +43,7 @@ export default async function CollectionPage({ params }: Props) {
     <CatalogPage
       kind={collection.kind}
       title={collection.title}
-      intro={collection.intro}
+      intro={intro}
       crumbs={[
         parent,
         { label: collection.label, href: `/collections/${collection.slug}` },

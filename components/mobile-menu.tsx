@@ -17,6 +17,7 @@ import {
 const MAIN_LINKS = [
   { label: "All printers", href: "/printers" },
   { label: "Accessories", href: "/accessories" },
+  { label: "Repairs", href: "/printer-repair" },
   { label: "Visit us", href: "/#contact" },
 ];
 

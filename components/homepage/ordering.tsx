@@ -1,6 +1,7 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ContactLink } from "@/components/contact-link";
-import { telUrl, whatsappUrl } from "@/lib/contact";
+import { whatsappUrl } from "@/lib/contact";
 import type { StoreDetails } from "@/lib/settings-schema";
 
 const LINK = "font-medium text-primary underline underline-offset-4";
@@ -34,14 +35,9 @@ export function Ordering({ store }: { store: StoreDetails }) {
       title: "Printer repairs",
       text: "Tell us the model and the problem, and we will have a look.",
       action: (
-        <ContactLink
-          href={telUrl(store)}
-          channel="phone"
-          placement="repairs"
-          className={LINK}
-        >
-          Call about a repair
-        </ContactLink>
+        <Link href="/printer-repair" className={LINK}>
+          Get a printer repaired
+        </Link>
       ),
     },
   ];
