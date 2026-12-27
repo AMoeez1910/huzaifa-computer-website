@@ -60,7 +60,7 @@ const EXISTING_PROJECT = `
     ('${LATE_SIGN_UP}', 'late@example.test', '2026-12-29');
   insert into public.printers (id, name, brand, function, description, is_active, created_at) values
     ('aadb1f87-4742-4f47-90cf-87ebee303b67', 'Samsung  ProXpress ', 'HP', 'Printer', '{"text":"Written by staff"}', true, '2026-01-01'),
-    ('638281e2-9caa-48d9-acc5-2e74d6747178', 'Hidden printer', 'HP', 'Printer', '', false, '2026-01-01'),
+    ('638281e2-9caa-48d9-acc5-2e74d6747178', 'HP 1020', 'HP', 'Printer', '', false, '2026-01-01'),
     ('33ed7269-d225-401a-a27b-b668f9214397', 'HP LaserJet P2015', 'HP', 'Printer', '${OLD_WORDS}', false, '2026-01-01');
   insert into public.accessories (name, price) values ('Paper', 1000);
 `;
@@ -132,4 +132,15 @@ test("product details are corrected without touching what staff wrote", async ()
   assert.match(find(SAMSUNG).description, /Written by staff/);
   assert.equal(JSON.parse(find(NO_DESCRIPTION).description).root.children[0].type, "list");
   assert.match(find(SALES_TALK).description, /Made for daily use/);
+});
+
+test("products get their official name and one toner line", async () => {
+  const rows = await as(ADMIN, "select id, name, description from printers");
+  const find = (id) => rows.find((row) => row.id.startsWith(id));
+  const points = (id) => JSON.parse(find(id).description).root.children[0].children;
+  assert.equal(find(NO_DESCRIPTION).name, "HP LaserJet 1020");
+  assert.deepEqual(points(NO_DESCRIPTION).map((point) => point.value), [1, 2, 3]);
+  assert.match(JSON.stringify(points(NO_DESCRIPTION).at(-1)), /HP 12A \(Q2612A\)/);
+  assert.equal(find(SALES_TALK).description.match(/Q7553A/g).length, 1);
+  assert.doesNotMatch(find(SAMSUNG).description, /Toner/);
 });

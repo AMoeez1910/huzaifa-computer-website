@@ -1,5 +1,5 @@
 import { getItems } from "@/lib/catalog";
-import { COLLECTIONS } from "@/lib/collections";
+import { getStockedCollections } from "@/lib/collections";
 import { formatHours, whatsappUrl } from "@/lib/contact";
 import { formatPrice } from "@/lib/pricing";
 import { summarise } from "@/lib/seo";
@@ -22,11 +22,7 @@ export async function GET() {
     getItems("printers"),
     getItems("accessories"),
   ]);
-  const collections = COLLECTIONS.filter((collection) =>
-    [...printers, ...accessories].some(
-      (item) => item.kind === collection.kind && collection.matches(item),
-    ),
-  );
+  const collections = getStockedCollections([...printers, ...accessories]);
 
   const text = `# ${SITE_NAME}
 
@@ -43,6 +39,7 @@ export async function GET() {
 
 - [All printers](${absoluteUrl("/printers")}): every printer with its price
 - [Accessories](${absoluteUrl("/accessories")}): toner, ink and paper
+- [Printer repair](${absoluteUrl("/printer-repair")}): how to get a printer repaired, and what to check first
 ${collections.map((c) => `- [${c.title}](${absoluteUrl(`/collections/${c.slug}`)}): ${c.intro}`).join("\n")}
 
 ## Printers

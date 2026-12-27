@@ -13,9 +13,9 @@ import { getLiveCampaign, getSettings } from "@/lib/settings";
 import { websiteJsonLd } from "@/lib/structured-data";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Printers in Lahore, Hafeez Centre",
+  title: "Printer shop in Hafeez Center, Lahore",
   description:
-    "New and used HP and Epson printers with prices in PKR. Visit Huzaifa Computer in Hafeez Centre, Lahore, or order by phone and WhatsApp.",
+    "New and used HP, Epson and Samsung printers with prices in PKR, and printer repairs. Visit us in Hafeez Centre, Lahore, or order by phone and WhatsApp.",
   path: "/",
 });
 

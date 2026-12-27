@@ -1,5 +1,5 @@
 import type { StoreDetails } from "@/lib/settings-schema";
-import { SITE_NAME, absoluteUrl } from "@/lib/site";
+import { MAP_URL, SITE_NAME, absoluteUrl } from "@/lib/site";
 import type { CatalogItem } from "@/types/catalog";
 
 const STORE_ID = `${absoluteUrl()}/#store`;
@@ -29,6 +29,7 @@ export function storeJsonLd(store: StoreDetails) {
       latitude: 31.5160926,
       longitude: 74.3433854,
     },
+    hasMap: MAP_URL,
     openingHoursSpecification: {
       "@type": "OpeningHoursSpecification",
       dayOfWeek: store.openDays,
@@ -45,6 +46,19 @@ export function websiteJsonLd() {
     name: SITE_NAME,
     alternateName: "Huzaifa Computers",
     url: absoluteUrl(),
+  };
+}
+
+export function repairJsonLd(description: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: "Printer repair",
+    serviceType: "Printer repair",
+    description,
+    url: absoluteUrl("/printer-repair"),
+    areaServed: { "@type": "City", name: "Lahore" },
+    provider: { "@id": STORE_ID, "@type": "ElectronicsStore", name: SITE_NAME },
   };
 }
 

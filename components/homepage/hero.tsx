@@ -21,11 +21,11 @@ export function Hero({
       <div className="page-container grid items-center gap-10 pt-12 lg:min-h-136 lg:grid-cols-2 lg:gap-16 lg:py-0">
         <div className="lg:py-16">
           <h1 className="text-4xl leading-[1.1] sm:text-5xl lg:text-6xl">
-            Printers for home and office, in Lahore
+            Printer shop in Hafeez Centre, Lahore
           </h1>
           <p className="mt-5 max-w-lg text-lg text-primary-foreground/85">
-            Compare {printerCount} new and used printers with prices in PKR.
-            Order by phone or WhatsApp, or visit our shop in Hafeez Centre.
+            Compare {printerCount} new and used printers for home and office, with
+            prices in PKR. Order by phone or WhatsApp, or visit the shop.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button
