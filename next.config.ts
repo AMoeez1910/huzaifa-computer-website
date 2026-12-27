@@ -1,18 +1,27 @@
 import type { NextConfig } from "next";
 
+const supabaseUrl = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!);
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  agentRules: false,
   images: {
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "cntuqwuztmknlngsqzkb.supabase.co",
-        pathname: "/storage/v1/object/public/**",
-      },
+      new URL("/storage/v1/object/public/**", supabaseUrl),
     ],
   },
-  // Disable cacheComponents to avoid prerendering issues with API routes
-  // Enable this only if you're using static data or SSG with proper cache handling
-  // cacheComponents: true,
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

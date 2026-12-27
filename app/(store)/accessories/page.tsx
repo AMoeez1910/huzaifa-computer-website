@@ -1,34 +1,29 @@
-import { AccessoriesContent } from "@/components/accessories-component";
+import type { Metadata } from "next";
+import { CatalogPage } from "@/components/catalog/catalog-page";
+import { getItems } from "@/lib/catalog";
+import { parseFilters, type SearchParams } from "@/lib/catalog-filters";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = pageMetadata({
+  title: "Printer accessories, toner, ink and paper",
+  description:
+    "Printer accessories and paper in Lahore, with prices in PKR. Visit Huzaifa Computer in Hafeez Centre or order by phone and WhatsApp.",
+  path: "/accessories",
+});
 
 export default async function AccessoriesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+  searchParams: Promise<SearchParams>;
 }) {
-  const params = await searchParams;
-
-  // Extract search parameters
-  const search = typeof params.search === "string" ? params.search : "";
-  const categories = Array.isArray(params.category)
-    ? params.category
-    : typeof params.category === "string"
-    ? [params.category]
-    : [];
-  const brands = Array.isArray(params.brand)
-    ? params.brand
-    : typeof params.brand === "string"
-    ? [params.brand]
-    : [];
-  const sort = typeof params.sort === "string" ? params.sort : "newest";
-
   return (
-    <main className="flex-1 w-full py-10">
-      <AccessoriesContent
-        initialSearch={search}
-        initialCategories={categories}
-        initialBrands={brands}
-        initialSort={sort}
-      />
-    </main>
+    <CatalogPage
+      kind="accessories"
+      title="Printer accessories"
+      intro="Supplies for your printer. If you do not see what you need, send us your printer model and we will check."
+      crumbs={[{ label: "Accessories", href: "/accessories" }]}
+      items={await getItems("accessories")}
+      initialFilters={parseFilters("accessories", await searchParams)}
+    />
   );
 }

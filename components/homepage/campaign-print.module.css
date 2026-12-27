@@ -1,0 +1,85 @@
+/* A printer on the hero's bottom edge, feeding out a page about the campaign. */
+.scene {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  max-width: 27rem;
+  margin-inline: auto;
+}
+
+/* Hides the part of the page still inside the printer. */
+.outfeed {
+  overflow: hidden;
+  padding: 0.75rem 9% 0;
+}
+
+.page {
+  background: white;
+  color: var(--ink-black);
+  padding: 1.5rem 1.5rem 2.5rem;
+  border-radius: 0.25rem 0.25rem 0 0;
+  box-shadow: 0 0 1rem rgb(0 0 0 / 0.18);
+  text-align: center;
+}
+
+.bigText {
+  /* Longer text gets smaller, so it never runs off the page. */
+  font-size: calc(96cqw / var(--length));
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-shadow:
+    -3px -1px 0 var(--ink-cyan),
+    3px 1px 0 var(--ink-magenta),
+    0 4px 0 var(--ink-yellow);
+}
+
+.printer {
+  position: relative;
+  height: 7.5rem;
+  border-radius: 1rem 1rem 0 0;
+  background: linear-gradient(#fbfbfd, #dcdde6);
+}
+
+.slot {
+  position: absolute;
+  inset: 0 5% auto;
+  height: 0.75rem;
+  border-radius: 0 0 0.5rem 0.5rem;
+  background: var(--ink-black);
+}
+
+.tray {
+  position: absolute;
+  inset: auto 14% 1rem;
+  height: 1.75rem;
+  border-radius: 0.375rem;
+  border: 1px solid rgb(0 0 0 / 0.12);
+  background: linear-gradient(#eeeef4, #e2e3eb);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Paper leaves a printer in small jerks, one line at a time. */
+  .page {
+    animation: feed 2s steps(16) 0.3s backwards;
+  }
+  /* The colours start out of register and settle into place. */
+  .bigText {
+    animation: register 0.7s ease-out 2s backwards;
+  }
+}
+
+@keyframes feed {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes register {
+  from {
+    text-shadow:
+      -14px -5px 0 var(--ink-cyan),
+      14px 5px 0 var(--ink-magenta),
+      0 16px 0 var(--ink-yellow);
+  }
+}
