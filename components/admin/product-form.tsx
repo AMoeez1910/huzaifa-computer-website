@@ -1,12 +1,15 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { saveProduct } from "@/app/admin/actions";
+import { DeleteProduct } from "@/components/admin/delete-product";
 import {
+  ChoiceField,
   Field,
   Section,
   SelectField,
@@ -15,8 +18,8 @@ import {
 import { ImageUpload } from "@/components/admin/image-upload";
 import { PriceTag } from "@/components/catalog/price-tag";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { CARTRIDGE_CATEGORIES, cartridgeFits } from "@/lib/cartridges";
 import {
   ACCESSORY_CATEGORIES,
   BRANDS,
@@ -25,6 +28,7 @@ import {
   PRINTER_TYPES,
   PRINTER_USAGES,
   functionLabel,
+  readName,
 } from "@/lib/catalog-options";
 import { getPrice } from "@/lib/pricing";
 import type { CatalogKind, CatalogRow, RichText } from "@/types/catalog";
@@ -65,55 +69,117 @@ function toEditorJson(value: RichText | undefined) {
   return EMPTY_DESCRIPTION;
 }
 
+const PRINTER = "Printer";
+const MAX_PHOTOS = 6;
+
+const ACCESSORY_CHOICES = ACCESSORY_CATEGORIES.map((value) => ({
+  value,
+  label: value.replace(" Cartridges", ""),
+}));
+
+const NAME_EXAMPLES: Record<string, string> = {
+  [PRINTER]: "HP LaserJet Pro M404dn",
+  "Toner Cartridges": "HP 85A Black Toner (CE285A)",
+  "Ink Cartridges": "Epson 003 Black Ink",
+  Paper: "A4 Paper 70gsm, 500 sheets",
+};
+
+function toFormValues(row: CatalogRow | null) {
+  return {
+    name: row?.name ?? "",
+    brand: row?.brand ?? "",
+    technology: row?.category ?? "",
+    price: row?.price?.toString() ?? "",
+    discount: row?.discount?.toString() ?? "",
+    photos: [
+      ...new Set([row?.main_image, ...(row?.images ?? [])].filter(Boolean)),
+    ] as string[],
+    is_active: row?.is_active ?? true,
+    sold_out: row?.sold_out ?? false,
+    type: row?.type ?? "",
+    function: row?.function ?? "",
+    usage: row?.usage ?? [],
+    is_featured: row?.is_featured ?? false,
+    is_new: row?.is_new ?? false,
+  };
+}
+
 export function ProductForm({
-  kind,
+  startKind,
   row,
   copyOf = null,
+  printers,
 }: {
-  kind: CatalogKind;
+  startKind: CatalogKind;
   row: CatalogRow | null;
   /** Fills a new product with another one's details. */
   copyOf?: CatalogRow | null;
+  /** Checked against a cartridge's name to show which printers it fits. */
+  printers: { name: string; description: string }[];
 }) {
   const start = row ?? copyOf;
   const router = useRouter();
+  const nameInput = useRef<HTMLInputElement>(null);
   const [isSaving, startSaving] = useTransition();
+  /** "Printer", or the accessory's category. */
+  const [product, setProduct] = useState(
+    startKind === "printers"
+      ? PRINTER
+      : (start?.category ?? "Toner Cartridges"),
+  );
+  const [form, setForm] = useState(() => toFormValues(start));
   const [description, setDescription] = useState(() =>
     toEditorJson(start?.description),
   );
-  const [initialDescription] = useState(description);
-  const [form, setForm] = useState({
-    name: start?.name ?? "",
-    brand: start?.brand ?? "",
-    category: start?.category ?? "",
-    price: start?.price?.toString() ?? "",
-    discount: start?.discount?.toString() ?? "",
-    main_image: start?.main_image ?? "",
-    images: start?.images ?? [],
-    is_active: start?.is_active ?? true,
-    sold_out: start?.sold_out ?? false,
-    type: start?.type ?? "",
-    function: start?.function ?? "",
-    usage: start?.usage ?? [],
-    is_featured: start?.is_featured ?? false,
-    is_new: start?.is_new ?? false,
-  });
+  // The editor only reads its text once, so a new one is mounted to clear it.
+  const [editor, setEditor] = useState({ key: 0, text: description });
   const set = (change: Partial<typeof form>) =>
     setForm((current) => ({ ...current, ...change }));
 
-  const isPrinter = kind === "printers";
-  const noun = isPrinter ? "printer" : "accessory";
+  const isPrinter = product === PRINTER;
+  const kind: CatalogKind = isPrinter ? "printers" : "accessories";
   const listUrl = `/admin/dashboard?tab=${kind}`;
   const price = form.price === "" ? null : Number(form.price);
   const discount = Number(form.discount);
-
   const salePrice = getPrice({ price, discount, brand: null }, kind, null);
+  const fits = CARTRIDGE_CATEGORIES.includes(product)
+    ? printers.filter((printer) => cartridgeFits(form.name, printer))
+    : null;
 
-  function handleSubmit(event: React.FormEvent) {
+  /** Follows the name, but never replaces what the admin chose. */
+  function changeName(name: string) {
+    const before = readName(form.name);
+    const now = readName(name);
+    const follow = (key: keyof typeof now) =>
+      form[key] === before[key] ? now[key] : form[key];
+    set({
+      name,
+      brand: follow("brand"),
+      technology: follow("technology"),
+      type: follow("type"),
+    });
+  }
+
+  function startAnother() {
+    setForm(toFormValues(null));
+    setDescription(EMPTY_DESCRIPTION);
+    setEditor(({ key }) => ({ key: key + 1, text: EMPTY_DESCRIPTION }));
+    window.scrollTo({ top: 0 });
+    nameInput.current?.focus({ preventScroll: true });
+  }
+
+  function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+    const button = event.nativeEvent.submitter as HTMLButtonElement | null;
+    const addAnother = button?.value === "another";
     startSaving(async () => {
+      const { technology, photos, ...values } = form;
+      const [main_image = "", ...images] = photos;
       const result = await saveProduct(kind, row?.id ?? null, {
-        ...form,
+        ...values,
+        category: isPrinter ? technology : product,
+        main_image,
+        images,
         price,
         discount,
         description,
@@ -123,171 +189,182 @@ export function ProductForm({
         return;
       }
       toast.success(row ? "Changes saved" : `Added ${form.name}`);
-      router.push(listUrl);
+      if (addAnother) startAnother();
+      else router.push(listUrl);
     });
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl">{row ? row.name : `Add ${noun}`}</h1>
-        <div className="flex flex-wrap gap-2">
-          {row?.is_active && (
-            <Button asChild variant="ghost" size="lg">
-              <Link href={`/${kind}/${row.id}`} target="_blank">
-                View on site
+    <form onSubmit={handleSubmit} className="mx-auto max-w-2xl">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <h1 className="text-2xl">{row ? row.name : "Add product"}</h1>
+        {row && (
+          <div className="-mx-4 flex flex-wrap sm:mx-0">
+            {row.is_active && (
+              <Button asChild variant="ghost">
+                <Link href={`/${kind}/${row.id}`} target="_blank">
+                  View on site
+                </Link>
+              </Button>
+            )}
+            <Button asChild variant="ghost">
+              <Link href={`/admin/dashboard/${kind}/add?copy=${row.id}`}>
+                Copy
               </Link>
             </Button>
-          )}
-          <Button asChild type="button" variant="outline" size="lg">
-            <Link href={listUrl}>Cancel</Link>
-          </Button>
-          <Button
-            type="submit"
-            size="lg"
-            className="hidden lg:inline-flex"
-            disabled={isSaving}
-          >
-            {isSaving ? "Saving…" : row ? "Save changes" : `Add ${noun}`}
-          </Button>
-        </div>
+            <DeleteProduct kind={kind} row={row} listUrl={listUrl} />
+          </div>
+        )}
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_20rem]">
-        <div className="space-y-6">
-          <Section title="Details">
-            <Field
+      <div className="mt-6 space-y-6">
+        <Section title="Details">
+          {!(row && isPrinter) && (
+            <ChoiceField
+              label="Product"
+              type="single"
+              options={
+                row ? ACCESSORY_CHOICES : [PRINTER, ...ACCESSORY_CHOICES]
+              }
+              value={product}
+              onValueChange={(value: string) => value && setProduct(value)}
+            />
+          )}
+          <Field
+            id="name"
+            label="Name"
+            hint={
+              fits?.length
+                ? `Fits ${fits.map((printer) => printer.name).join(", ")}.`
+                : fits
+                  ? "Include the cartridge number or printer model, and the website shows which printers it fits."
+                  : undefined
+            }
+          >
+            <Input
               id="name"
-              label="Name"
-              hint={
-                isPrinter
-                  ? "Use the full model name, as people search for it."
-                  : "For toner and ink, include the cartridge number. The website then shows which printers it fits."
-              }
-            >
-              <Input
-                id="name"
-                required
-                placeholder={
-                  isPrinter ? "HP LaserJet Pro M404dn" : "HP 85A Black Toner (CE285A)"
-                }
-                value={form.name}
-                onChange={(e) => set({ name: e.target.value })}
-              />
-            </Field>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <SelectField
-                id="brand"
-                label="Brand"
-                value={form.brand}
-                onChange={(brand) => set({ brand })}
-                options={BRANDS}
-              />
-              <SelectField
-                id="category"
-                label={isPrinter ? "Technology" : "Type"}
-                value={form.category}
-                onChange={(category) => set({ category })}
-                options={isPrinter ? PRINTER_CATEGORIES : ACCESSORY_CATEGORIES}
-              />
-              {isPrinter && (
-                <>
-                  <SelectField
-                    id="type"
-                    label="Print color"
-                    value={form.type}
-                    onChange={(type) => set({ type })}
-                    options={PRINTER_TYPES}
-                  />
-                  <SelectField
-                    id="function"
-                    label="Functions"
-                    value={form.function}
-                    onChange={(value) => set({ function: value })}
-                    options={PRINTER_FUNCTIONS.map((value) => ({
-                      value,
-                      label: functionLabel(value)!,
-                    }))}
-                  />
-                </>
-              )}
-            </div>
-            {isPrinter && (
-              <fieldset>
-                <legend className="text-sm font-medium">Used for</legend>
-                <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
-                  {PRINTER_USAGES.map((usage) => (
-                    <label key={usage} className="flex items-center gap-2">
-                      <Checkbox
-                        checked={form.usage.includes(usage)}
-                        onCheckedChange={(checked) =>
-                          set({
-                            usage: PRINTER_USAGES.filter((u) =>
-                              u === usage ? checked : form.usage.includes(u),
-                            ),
-                          })
-                        }
-                      />
-                      {usage}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            )}
-            <div className="space-y-2">
-              <p className="text-sm font-medium">Description</p>
-              <Editor
-                editorSerializedState={JSON.parse(initialDescription)}
-                onSerializedChange={(state) =>
-                  setDescription(JSON.stringify(state))
+              ref={nameInput}
+              required
+              maxLength={120}
+              autoComplete="off"
+              placeholder={NAME_EXAMPLES[product]}
+              value={form.name}
+              onChange={(e) => changeName(e.target.value)}
+            />
+          </Field>
+          <SelectField
+            id="brand"
+            label={isPrinter ? "Brand" : "Brand (optional)"}
+            value={form.brand}
+            onChange={(brand) => set({ brand })}
+            options={BRANDS}
+          />
+          {isPrinter && (
+            <>
+              <ChoiceField
+                label="Technology"
+                type="single"
+                options={PRINTER_CATEGORIES}
+                value={form.technology}
+                onValueChange={(technology: string) =>
+                  technology && set({ technology })
                 }
               />
-            </div>
-          </Section>
-
-          <Section title="Photos">
-            <div className="space-y-2">
-              <p className="text-sm font-medium">Main photo</p>
-              <ImageUpload
-                label="Main photo"
-                images={form.main_image ? [form.main_image] : []}
-                onChange={([main_image = ""]) => set({ main_image })}
-                max={1}
+              <ChoiceField
+                label="Print color"
+                type="single"
+                options={PRINTER_TYPES}
+                value={form.type}
+                onValueChange={(type: string) => set({ type })}
               />
-            </div>
-            <div className="space-y-2">
-              <p className="text-sm font-medium">More photos, up to 5</p>
-              <ImageUpload
-                label="Photo"
-                images={form.images}
-                onChange={(images) => set({ images })}
-                max={5}
+              <ChoiceField
+                label="Functions"
+                type="single"
+                options={PRINTER_FUNCTIONS.map((value) => ({
+                  value,
+                  label: functionLabel(value)!,
+                }))}
+                value={form.function}
+                onValueChange={(value: string) => set({ function: value })}
               />
-            </div>
-          </Section>
-        </div>
-
-        <div className="space-y-6">
-          <Section title="Price">
-            <Field
+              <ChoiceField
+                label="Used for"
+                type="multiple"
+                options={PRINTER_USAGES}
+                value={form.usage}
+                onValueChange={(usage: string[]) => set({ usage })}
+              />
+              <ChoiceField
+                label="Condition"
+                type="single"
+                options={["Used", "New"]}
+                value={form.is_new ? "New" : "Used"}
+                onValueChange={(condition: string) =>
+                  condition && set({ is_new: condition === "New" })
+                }
+              />
+            </>
+          )}
+          <Field
+            id="price"
+            label={isPrinter ? "Price in PKR" : "Price in PKR (optional)"}
+            hint={
+              isPrinter
+                ? undefined
+                : "Leave empty and customers see “Ask for price”."
+            }
+          >
+            <Input
               id="price"
-              label="Price in PKR"
-              hint={
-                isPrinter
-                  ? undefined
-                  : "Leave empty and customers see “Ask for price”."
-              }
-            >
-              <Input
-                id="price"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                required={isPrinter}
-                value={form.price}
-                onChange={(e) => set({ price: e.target.value })}
-              />
-            </Field>
+              type="number"
+              inputMode="numeric"
+              min={1}
+              required={isPrinter}
+              value={form.price}
+              onChange={(e) => set({ price: e.target.value })}
+            />
+          </Field>
+        </Section>
+
+        <Section title="Photos">
+          <ImageUpload
+            images={form.photos}
+            onChange={(photos) => set({ photos })}
+            max={MAX_PHOTOS}
+          />
+        </Section>
+
+        <Section
+          title="Description (optional)"
+          description={
+            isPrinter
+              ? "Mention the toner it takes, like HP 85A (CE285A), and the website links the two."
+              : undefined
+          }
+        >
+          <Editor
+            key={editor.key}
+            editorSerializedState={JSON.parse(editor.text)}
+            onSerializedChange={(state) =>
+              setDescription(JSON.stringify(state))
+            }
+          />
+        </Section>
+
+        <details
+          className="group rounded-xl border bg-card"
+          open={Boolean(
+            start?.discount || start?.sold_out || row?.is_active === false,
+          )}
+        >
+          <summary className="flex cursor-pointer items-center justify-between p-5 text-lg font-semibold sm:px-6 [&::-webkit-details-marker]:hidden">
+            More options
+            <ChevronDown
+              className="size-5 transition-transform group-open:rotate-180"
+              aria-hidden
+            />
+          </summary>
+          <div className="space-y-5 px-5 pb-5 sm:px-6 sm:pb-6">
             <Field id="discount" label="Percent off">
               <Input
                 id="discount"
@@ -300,71 +377,51 @@ export function ProductForm({
                 onChange={(e) => set({ discount: e.target.value })}
               />
             </Field>
-            {salePrice?.original && (
-              <div className="border-t pt-4">
-                <p className="mb-1 text-sm text-muted-foreground">
-                  Customers see
-                </p>
-                <PriceTag price={salePrice} />
-              </div>
+            {salePrice?.original && <PriceTag price={salePrice} />}
+            {isPrinter && (
+              <SwitchField
+                id="is_featured"
+                label="Show in Our recommendations"
+                checked={form.is_featured}
+                onChange={(is_featured) => set({ is_featured })}
+              />
             )}
-          </Section>
-
-          <Section title="Status">
+            <SwitchField
+              id="in_stock"
+              label="In stock"
+              checked={!form.sold_out}
+              onChange={(inStock) => set({ sold_out: !inStock })}
+            />
             <SwitchField
               id="is_active"
-              label="Show on website"
+              label="On website"
               checked={form.is_active}
               onChange={(is_active) => set({ is_active })}
             />
-            <SwitchField
-              id="sold_out"
-              label="Sold out"
-              checked={form.sold_out}
-              onChange={(sold_out) => set({ sold_out })}
-            />
-            {isPrinter && (
-              <>
-                <SwitchField
-                  id="is_featured"
-                  label="Show in Our recommendations"
-                  checked={form.is_featured}
-                  onChange={(is_featured) => set({ is_featured })}
-                />
-                <SwitchField
-                  id="is_new"
-                  label="Brand new"
-                  hint="Off means customers see it as used."
-                  checked={form.is_new}
-                  onChange={(is_new) => set({ is_new })}
-                />
-              </>
-            )}
-          </Section>
-
-          {row?.is_active && (
-            <Section title="Shared link">
-              {/* Already sized for sharing, and must show exactly what apps show. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`/share/${kind}/${row.id}.png`}
-                alt={`Picture shown when ${row.name} is shared`}
-                className="aspect-1200/630 w-full rounded-lg border bg-muted"
-              />
-            </Section>
-          )}
-        </div>
+          </div>
+        </details>
       </div>
 
-      {/* The form is long on a phone, so saving does not need a scroll back up. */}
-      <Button
-        type="submit"
-        size="lg"
-        className="mt-6 h-12 w-full lg:hidden"
-        disabled={isSaving}
-      >
-        {isSaving ? "Saving…" : row ? "Save changes" : `Add ${noun}`}
-      </Button>
+      {/* Always in reach, however long the form is. */}
+      <div className="sticky bottom-0 z-10 mt-6 flex flex-wrap gap-2 border-t bg-background py-4">
+        <Button type="submit" size="lg" disabled={isSaving}>
+          {isSaving ? "Saving…" : "Save"}
+        </Button>
+        {!row && (
+          <Button
+            type="submit"
+            value="another"
+            size="lg"
+            variant="outline"
+            disabled={isSaving}
+          >
+            Save and add another
+          </Button>
+        )}
+        <Button asChild variant="ghost" size="lg" className="max-sm:hidden">
+          <Link href={listUrl}>Cancel</Link>
+        </Button>
+      </div>
     </form>
   );
 }

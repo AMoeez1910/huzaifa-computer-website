@@ -8,13 +8,12 @@ import { Button } from "@/components/ui/button";
 import { SMALL_PHOTO } from "@/lib/shrink-image";
 import { uploadProductImage } from "@/lib/supabase/storage";
 
+/** One list of photos. The first is the one shown in product lists. */
 export function ImageUpload({
-  label,
   images,
   onChange,
   max,
 }: {
-  label: string;
   images: string[];
   onChange: (images: string[]) => void;
   max: number;
@@ -51,27 +50,44 @@ export function ImageUpload({
     <div>
       <ul className="flex flex-wrap gap-3">
         {images.map((src, index) => (
-          <li
-            key={src}
-            className="relative size-32 overflow-hidden rounded-lg border bg-white"
-          >
-            <Image
-              src={src}
-              alt={`${label} ${index + 1}`}
-              fill
-              sizes="128px"
-              className="object-contain p-1"
-            />
-            <Button
-              type="button"
-              variant="outline"
-              size="icon-sm"
-              aria-label={`Remove ${label.toLowerCase()} ${index + 1}`}
-              className="absolute top-1.5 right-1.5"
-              onClick={() => onChange(images.filter((_, i) => i !== index))}
-            >
-              <X />
-            </Button>
+          <li key={src} className="w-32 text-center text-sm">
+            <div className="relative size-32 overflow-hidden rounded-lg border bg-white">
+              <Image
+                src={src}
+                alt={`Photo ${index + 1}`}
+                fill
+                sizes="128px"
+                className="object-contain p-1"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-sm"
+                aria-label={`Remove photo ${index + 1}`}
+                className="absolute top-1.5 right-1.5"
+                onClick={() => onChange(images.filter((_, i) => i !== index))}
+              >
+                <X />
+              </Button>
+            </div>
+            {images.length > 1 &&
+              (index === 0 ? (
+                <p className="flex h-8 items-center justify-center font-medium">
+                  Main photo
+                </p>
+              ) : (
+                <Button
+                  type="button"
+                  variant="link"
+                  size="sm"
+                  aria-label={`Make photo ${index + 1} the main photo`}
+                  onClick={() =>
+                    onChange([src, ...images.filter((_, i) => i !== index)])
+                  }
+                >
+                  Make main
+                </Button>
+              ))}
           </li>
         ))}
         {images.length < max && (
@@ -87,7 +103,7 @@ export function ImageUpload({
               ) : (
                 <Upload className="size-6" aria-hidden />
               )}
-              {isUploading ? "Uploading…" : "Add photo"}
+              {isUploading ? "Uploading…" : "Add photos"}
             </button>
           </li>
         )}
@@ -96,8 +112,8 @@ export function ImageUpload({
         ref={input}
         type="file"
         accept="image/*"
-        multiple={max > 1}
-        aria-label={label}
+        multiple
+        aria-label="Photos"
         className="hidden"
         onChange={handleFiles}
       />

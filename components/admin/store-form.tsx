@@ -3,10 +3,9 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { saveSetting } from "@/app/admin/actions";
-import { Field, Section } from "@/components/admin/field";
+import { ChoiceField, Field, Section } from "@/components/admin/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { WEEKDAYS, type StoreDetails } from "@/lib/settings-schema";
 
 type TextKey = Exclude<keyof StoreDetails, "openDays">;
@@ -76,36 +75,21 @@ export function StoreForm({ initial }: { initial: StoreDetails }) {
         </Section>
 
         <Section title="Opening hours">
-          <div className="space-y-2">
-            <p id="open-days" className="text-sm font-medium">
-              Open on
-            </p>
-            <ToggleGroup
-              type="multiple"
-              variant="outline"
-              spacing={2}
-              aria-labelledby="open-days"
-              className="flex-wrap"
-              value={store.openDays}
-              onValueChange={(days) =>
-                setStore({
-                  ...store,
-                  openDays: WEEKDAYS.filter((day) => days.includes(day)),
-                })
-              }
-            >
-              {WEEKDAYS.map((day) => (
-                <ToggleGroupItem
-                  key={day}
-                  value={day}
-                  aria-label={day}
-                  className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
-                >
-                  {day.slice(0, 3)}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-          </div>
+          <ChoiceField
+            label="Open on"
+            type="multiple"
+            options={WEEKDAYS.map((day) => ({
+              value: day,
+              label: day.slice(0, 3),
+            }))}
+            value={store.openDays}
+            onValueChange={(days: string[]) =>
+              setStore({
+                ...store,
+                openDays: WEEKDAYS.filter((day) => days.includes(day)),
+              })
+            }
+          />
           <div className="grid gap-5 sm:grid-cols-2">
             {textField("opensAt", "Opens at", { type: "time" })}
             {textField("closesAt", "Closes at", { type: "time" })}
