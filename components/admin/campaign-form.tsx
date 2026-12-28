@@ -70,90 +70,99 @@ export function CampaignForm({ initial }: { initial: Campaign }) {
             checked={campaign.enabled}
             onChange={(enabled) => set({ enabled })}
           />
-          <div className="grid gap-5 sm:grid-cols-2">
-            <Field id="startsOn" label="First day">
-              <Input
-                id="startsOn"
-                type="date"
-                required
-                value={campaign.startsOn}
-                onChange={(e) => set({ startsOn: e.target.value })}
-              />
-            </Field>
-            <Field id="endsOn" label="Last day">
-              <Input
-                id="endsOn"
-                type="date"
-                required
-                value={campaign.endsOn}
-                onChange={(e) => set({ endsOn: e.target.value })}
-              />
-            </Field>
-          </div>
+          {campaign.enabled && (
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field id="startsOn" label="First day">
+                <Input
+                  id="startsOn"
+                  type="date"
+                  required
+                  value={campaign.startsOn}
+                  onChange={(e) => set({ startsOn: e.target.value })}
+                />
+              </Field>
+              <Field id="endsOn" label="Last day">
+                <Input
+                  id="endsOn"
+                  type="date"
+                  required
+                  value={campaign.endsOn}
+                  onChange={(e) => set({ endsOn: e.target.value })}
+                />
+              </Field>
+            </div>
+          )}
         </Section>
 
-        <Section
-          title="Discount"
-          description="Applies to every matching product. If a product has its own bigger discount, the bigger one is used."
-        >
-          <div className="grid gap-5 sm:grid-cols-3">
-            <Field
-              id="discountPercent"
-              label="Percent off"
-              hint="Use 0 to show only the message."
+        {campaign.enabled && (
+          <>
+            <Section
+              title="Discount"
+              description="Applies to every matching product. If a product has its own bigger discount, the bigger one is used."
             >
-              <Input
-                id="discountPercent"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                max={90}
-                value={campaign.discountPercent}
-                onChange={(e) =>
-                  set({ discountPercent: Number(e.target.value) })
-                }
-              />
-            </Field>
-            <SelectField
-              id="appliesTo"
-              label="Products"
-              value={campaign.appliesTo}
-              onChange={(value) =>
-                set({ appliesTo: value as Campaign["appliesTo"] })
-              }
-              options={[
-                { value: "all", label: "Everything" },
-                { value: "printers", label: "Printers" },
-                { value: "accessories", label: "Accessories" },
-              ]}
-            />
-            <SelectField
-              id="brand"
-              label="Brand"
-              value={campaign.brand || ALL_BRANDS}
-              onChange={(value) =>
-                set({ brand: value === ALL_BRANDS ? "" : value })
-              }
-              options={[{ value: ALL_BRANDS, label: "Every brand" }, ...BRANDS]}
-            />
-          </div>
-        </Section>
+              <div className="grid gap-5 sm:grid-cols-3">
+                <Field
+                  id="discountPercent"
+                  label="Percent off"
+                  hint="Use 0 to show only the message."
+                >
+                  <Input
+                    id="discountPercent"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    max={90}
+                    value={campaign.discountPercent}
+                    onChange={(e) =>
+                      set({ discountPercent: Number(e.target.value) })
+                    }
+                  />
+                </Field>
+                <SelectField
+                  id="appliesTo"
+                  label="Products"
+                  value={campaign.appliesTo}
+                  onChange={(value) =>
+                    set({ appliesTo: value as Campaign["appliesTo"] })
+                  }
+                  options={[
+                    { value: "all", label: "Everything" },
+                    { value: "printers", label: "Printers" },
+                    { value: "accessories", label: "Accessories" },
+                  ]}
+                />
+                <SelectField
+                  id="brand"
+                  label="Brand"
+                  value={campaign.brand || ALL_BRANDS}
+                  onChange={(value) =>
+                    set({ brand: value === ALL_BRANDS ? "" : value })
+                  }
+                  options={[
+                    { value: ALL_BRANDS, label: "Every brand" },
+                    ...BRANDS,
+                  ]}
+                />
+              </div>
+            </Section>
 
-        <Section title="Message">
-          <Field
-            id="bannerText"
-            label="Strip at the top of the website"
-            hint="Shows on every page, with a link to the offers."
-          >
-            <Input
-              id="bannerText"
-              required
-              maxLength={120}
-              value={campaign.bannerText}
-              onChange={(e) => set({ bannerText: e.target.value })}
-            />
-          </Field>
-        </Section>
+            <Section title="Message">
+              <Field
+                id="bannerText"
+                label="Strip at the top of the website"
+                hint="Shows on every page, with a link to the offers."
+              >
+                <Input
+                  id="bannerText"
+                  required
+                  maxLength={120}
+                  value={campaign.bannerText}
+                  onChange={(e) => set({ bannerText: e.target.value })}
+                />
+              </Field>
+            </Section>
+          </>
+        )}
       </div>
     </form>
   );

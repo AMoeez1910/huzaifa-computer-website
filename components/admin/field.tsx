@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -7,7 +8,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
+
+type Options = readonly (string | { value: string; label: string })[];
+
+function toOption(option: Options[number]) {
+  return typeof option === "string" ? { value: option, label: option } : option;
+}
 
 export function Section({
   title,
@@ -63,7 +71,7 @@ export function SelectField({
   label: string;
   value: string;
   onChange: (value: string) => void;
-  options: readonly (string | { value: string; label: string })[];
+  options: Options;
   placeholder?: string;
 }) {
   return (
@@ -73,20 +81,50 @@ export function SelectField({
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>
-          {options.map((option) => {
-            const { value, label } =
-              typeof option === "string"
-                ? { value: option, label: option }
-                : option;
-            return (
-              <SelectItem key={value} value={value}>
-                {label}
-              </SelectItem>
-            );
-          })}
+          {options.map(toOption).map(({ value, label }) => (
+            <SelectItem key={value} value={value}>
+              {label}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
     </Field>
+  );
+}
+
+/** Every option as a button, so choosing takes one tap. */
+export function ChoiceField({
+  label,
+  options,
+  ...group
+}: { label: string; options: Options } & React.ComponentProps<
+  typeof ToggleGroup
+>) {
+  const id = useId();
+  return (
+    <div className="space-y-2">
+      <p id={id} className="text-sm font-medium">
+        {label}
+      </p>
+      <ToggleGroup
+        variant="outline"
+        size="lg"
+        spacing={2}
+        aria-labelledby={id}
+        className="flex-wrap"
+        {...group}
+      >
+        {options.map(toOption).map(({ value, label }) => (
+          <ToggleGroupItem
+            key={value}
+            value={value}
+            className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+          >
+            {label}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    </div>
   );
 }
 

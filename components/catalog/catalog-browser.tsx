@@ -120,7 +120,8 @@ export function CatalogBrowser({
   return (
     <div className="lg:grid lg:grid-cols-[13rem_1fr] lg:gap-10">
       <aside className="hidden lg:block" aria-label="Filters">
-        <div className="sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto pb-4">
+        {/* The scroll bar only shows while the filters are in use. */}
+        <div className="sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto pr-3 pb-4 not-hover:not-focus-within:[scrollbar-color:transparent_transparent]">
           {renderFacets("side")}
         </div>
       </aside>
