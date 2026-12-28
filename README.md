@@ -66,7 +66,7 @@ Sign in at `/admin/login`.
 
 - **Products**: prices, discounts, stock and visibility, one by one or in bulk. Copy a product to start
   a similar one, and see the picture people get when its link is shared.
-- **Offers**: the banner, homepage print, dates and discount of the current offer.
+- **Offers**: the dates, discount and message of the current offer.
 - **Store details**: phone, WhatsApp, address and opening hours, used across the site and in Google results.
 
 Changes made here show on the site right away. Changes made directly in Supabase take up to 5 minutes.

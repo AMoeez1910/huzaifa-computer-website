@@ -174,8 +174,9 @@ export function ProductTable({
         </Select>
       </div>
 
-      <div className="mt-4 overflow-hidden rounded-xl border bg-card">
-        <div className="flex min-h-14 flex-wrap items-center gap-x-4 gap-y-2 border-b px-4 py-2">
+      <div className="mt-4 rounded-xl border bg-card">
+        {/* Stays under the page header (h-18) while the products scroll. */}
+        <div className="z-10 flex min-h-14 flex-wrap items-center gap-x-4 gap-y-2 rounded-t-xl border-b bg-card px-4 py-2 md:sticky md:top-18">
           <label className="flex items-center gap-3 text-sm">
             <Checkbox
               aria-label="Select all shown products"
@@ -348,7 +349,7 @@ function ProductRow({
   return (
     <li
       className={cn(
-        "flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3",
+        "flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 last:rounded-b-xl",
         isSelected && "bg-accent",
       )}
     >

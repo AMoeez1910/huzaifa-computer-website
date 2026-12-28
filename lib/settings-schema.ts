@@ -19,9 +19,6 @@ export const campaignSchema = z
     startsOn: isoDate,
     endsOn: isoDate,
     bannerText: z.string().trim().min(1, "Write the banner text").max(120),
-    bigText: z.string().trim().min(1, "Write the large text").max(8),
-    headline: z.string().trim().min(1, "Write a headline").max(40),
-    message: z.string().trim().max(140),
     discountPercent: z.number().int().min(0).max(90),
     appliesTo: z.enum(["all", "printers", "accessories"]),
     /** Empty string means every brand. */
@@ -64,13 +61,10 @@ export type SettingKey = keyof typeof settingSchemas;
 
 /** Used until the admin saves their own values. */
 export const DEFAULT_CAMPAIGN: Campaign = {
-  enabled: true,
-  startsOn: "2026-12-28",
-  endsOn: "2027-01-15",
-  bannerText: "Happy New Year from Huzaifa Computer",
-  bigText: "2027",
-  headline: "Happy New Year",
-  message: "Start the year with a printer that is ready for work.",
+  enabled: false,
+  startsOn: "2027-01-01",
+  endsOn: "2027-01-31",
+  bannerText: "Special offer on printers",
   discountPercent: 0,
   appliesTo: "all",
   brand: "",
