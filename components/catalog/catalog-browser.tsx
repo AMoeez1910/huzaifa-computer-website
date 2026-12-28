@@ -136,7 +136,11 @@ export function CatalogBrowser({
               type="search"
               value={filters.search}
               onChange={(event) => update({ search: event.target.value })}
-              placeholder="Search by model, like M404dn"
+              placeholder={
+                kind === "printers"
+                  ? "Search by model, like M404dn"
+                  : "Search by toner or printer model"
+              }
               aria-label={`Search ${kind}`}
               className="h-11 bg-card pl-10"
             />

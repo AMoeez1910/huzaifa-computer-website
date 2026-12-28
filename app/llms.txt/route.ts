@@ -34,6 +34,7 @@ export async function GET() {
 - Email: ${store.email}
 - Open: ${store.openDays.join(", ")}, ${formatHours(store)}
 - How to order: there is no online checkout. Message on WhatsApp, call, or visit the shop. Staff confirm the printer is available before you pay.
+- Delivery: all over Pakistan, or collect from the shop.
 - Bulk orders: send the list of printers, toner, ink or paper and the quantities by WhatsApp to get a price.
 
 ## Main pages

@@ -12,7 +12,7 @@ export function Hero({ store }: { store: StoreDetails }) {
       <div className="grid items-center gap-8 rounded-2xl bg-muted px-6 py-10 sm:px-10 lg:grid-cols-2 lg:px-20 lg:py-14">
         <div>
           <p className="text-lg font-medium sm:text-xl">
-            Hafeez Centre, Lahore
+            Delivery all over Pakistan
           </p>
           <h1 className="mt-3 text-4xl leading-[1.05] sm:text-5xl xl:text-6xl">
             New and used printers

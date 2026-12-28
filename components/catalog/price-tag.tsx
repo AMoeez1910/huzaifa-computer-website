@@ -13,7 +13,7 @@ export function PriceTag({
   if (!price) {
     return (
       <p className={cn("font-medium", isLarge ? "text-xl" : "text-base")}>
-        Ask for price
+        {isLarge ? "Message us for the price" : "Ask for price"}
       </p>
     );
   }

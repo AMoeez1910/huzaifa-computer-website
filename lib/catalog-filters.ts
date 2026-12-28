@@ -102,8 +102,9 @@ export function applyFilters(items: CatalogItem[], filters: Filters) {
 
   return items
     .filter((item) => {
+      const printers = item.worksWith.map(({ name }) => name).join(" ");
       const text =
-        `${item.name} ${item.brand} ${item.category} ${item.type} ${item.function}`.toLowerCase();
+        `${item.name} ${item.brand} ${item.category} ${item.type} ${item.function} ${printers}`.toLowerCase();
       return (
         words.every((word) => text.includes(word)) &&
         (!filters.offersOnly || Boolean(item.price?.original)) &&

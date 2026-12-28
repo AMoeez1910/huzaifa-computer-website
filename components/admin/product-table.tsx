@@ -265,7 +265,7 @@ function ColumnNames({ kind }: { kind: CatalogKind }) {
       <span className="w-18">% off</span>
       <span className="w-14">In stock</span>
       <span className="w-14">Visible</span>
-      {kind === "printers" && <span className="w-14">Featured</span>}
+      {kind === "printers" && <span className="w-20">Recommended</span>}
       <span className="w-27" />
     </div>
   );
@@ -389,6 +389,7 @@ function ProductRow({
           value={row.price}
           min={1}
           className="w-28"
+          canBeEmpty={kind === "accessories"}
           onSave={(price) => onChange({ price })}
         />
         <NumberCell
@@ -399,7 +400,7 @@ function ProductRow({
           min={0}
           max={90}
           className="w-18"
-          onSave={(discount) => onChange({ discount })}
+          onSave={(discount) => onChange({ discount: discount ?? 0 })}
         />
         <SwitchCell
           label="In stock"
@@ -415,7 +416,8 @@ function ProductRow({
         />
         {kind === "printers" && (
           <SwitchCell
-            label="Featured"
+            label="Recommended"
+            className="lg:w-20"
             name={row.name}
             checked={Boolean(row.is_featured)}
             onChange={(is_featured) => onChange({ is_featured })}
@@ -461,6 +463,7 @@ function NumberCell({
   min,
   max,
   className,
+  canBeEmpty = false,
   onSave,
 }: {
   label: string;
@@ -469,7 +472,9 @@ function NumberCell({
   min: number;
   max?: number;
   className: string;
-  onSave: (value: number) => void;
+  /** Accessories without a price show "Ask for price". */
+  canBeEmpty?: boolean;
+  onSave: (value: number | null) => void;
 }) {
   return (
     <label className="text-xs text-muted-foreground">
@@ -480,6 +485,7 @@ function NumberCell({
         min={min}
         max={max}
         defaultValue={value ?? ""}
+        placeholder={canBeEmpty ? "Ask" : undefined}
         aria-label={`${label} for ${name}`}
         className={cn("h-9 text-foreground tabular-nums", className)}
         onKeyDown={(event) => {
@@ -488,6 +494,10 @@ function NumberCell({
         onBlur={(event) => {
           const field = event.currentTarget;
           if (field.value === String(value ?? "")) return;
+          if (field.value === "" && canBeEmpty && !field.validity.badInput) {
+            onSave(null);
+            return;
+          }
           if (field.value === "" || !field.reportValidity()) {
             field.value = String(value ?? "");
             return;
@@ -503,15 +513,17 @@ function SwitchCell({
   label,
   name,
   checked,
+  className = "lg:w-14",
   onChange,
 }: {
   label: string;
   name: string;
   checked: boolean;
+  className?: string;
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <label className="text-xs text-muted-foreground lg:w-14">
+    <label className={cn("text-xs text-muted-foreground", className)}>
       <span className="mb-1 block lg:hidden">{label}</span>
       <span className="flex h-9 items-center">
         <Switch
