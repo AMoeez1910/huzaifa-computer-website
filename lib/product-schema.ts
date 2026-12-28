@@ -39,7 +39,7 @@ export const productSchemas = {
 /** The fields that can be changed straight from the product list. */
 export const productPatchSchema = z
   .object({
-    price: z.number().positive("Enter a price above 0"),
+    price: z.number().positive("Enter a price above 0").nullable(),
     discount,
     is_active: z.boolean(),
     sold_out: z.boolean(),

@@ -13,7 +13,12 @@ import { ContactLink } from "@/components/contact-link";
 import { JsonLd } from "@/components/json-ld";
 import { Button } from "@/components/ui/button";
 import { functionLabel } from "@/lib/catalog-options";
-import { findItem, getItems, getRelatedItems } from "@/lib/catalog";
+import {
+  findItem,
+  getCartridgesFor,
+  getItems,
+  getRelatedItems,
+} from "@/lib/catalog";
 import { COLLECTIONS, findCollectionFor } from "@/lib/collections";
 import { formatHours, orderMessage, telUrl, whatsappUrl } from "@/lib/contact";
 import { RichTextContent, richTextToPlain } from "@/lib/rich-text";
@@ -30,6 +35,8 @@ import { productJsonLd } from "@/lib/structured-data";
 import type { CatalogItem, CatalogKind } from "@/types/catalog";
 
 const TEXT_LINK = "font-medium text-primary underline underline-offset-4";
+const QUIET_LINK =
+  "underline decoration-foreground/30 underline-offset-4 hover:decoration-current";
 
 export async function productMetadata(
   kind: CatalogKind,
@@ -70,7 +77,7 @@ function SpecValue({ value, items }: { value: string; items: CatalogItem[] }) {
   return (
     <Link
       href={`/collections/${collection.slug}`}
-      className="underline decoration-foreground/30 underline-offset-4 hover:decoration-current"
+      className={QUIET_LINK}
     >
       {text}
     </Link>
@@ -91,9 +98,10 @@ export async function ProductPage({
   if (!item) notFound();
   if (item.href !== `/${kind}/${slug}`) permanentRedirect(item.href);
 
-  const [related, items] = await Promise.all([
+  const [related, items, cartridges] = await Promise.all([
     getRelatedItems(item),
     getItems(kind),
+    kind === "printers" ? getCartridgesFor(item) : [],
   ]);
   const { description, ...summaryItem } = item;
   const collection = COLLECTIONS.find(
@@ -103,11 +111,22 @@ export async function ProductPage({
       c.matches(item),
   );
   const whatsapp = whatsappUrl(store, orderMessage(item));
-  const orderLabel = item.soldOut ? "Ask on WhatsApp" : "Order on WhatsApp";
+  let orderLabel = "Order on WhatsApp";
+  let stockLine = "In stock. Message or call to confirm before you visit.";
+  if (!item.price) {
+    orderLabel = "Ask for the price";
+    stockLine = "In stock.";
+  }
+  if (item.soldOut) {
+    orderLabel = "Ask on WhatsApp";
+    stockLine = "Sold out. Ask us about similar models.";
+  }
+  const hasDescription = richTextToPlain(description) !== "";
 
   return (
     <div className="page-container pt-5 pb-16">
-      <JsonLd data={productJsonLd(item, describeItem(item))} />
+      {/* Search engines report a product without a price as an error. */}
+      {item.price && <JsonLd data={productJsonLd(item, describeItem(item))} />}
       <ViewItemEvent item={summaryItem} />
       <Breadcrumbs
         crumbs={[
@@ -142,9 +161,7 @@ export async function ProductPage({
             )}
           </div>
           <p className="mt-3 font-medium">
-            {item.soldOut
-              ? "Sold out. Ask us about similar models."
-              : "In stock. Message or call to confirm before you visit."}
+            {stockLine}
           </p>
 
           <div className="mt-6 hidden gap-3 sm:flex">
@@ -195,17 +212,38 @@ export async function ProductPage({
                 </dd>
               </div>
             ))}
+            {item.worksWith.length > 0 && (
+              <div className="grid grid-cols-2 gap-4 py-2.5">
+                <dt className="text-muted-foreground">Works with</dt>
+                <dd className="font-medium">
+                  <ul className="space-y-1.5">
+                    {item.worksWith.map(({ name, href }) => (
+                      <li key={href}>
+                        <Link href={href} className={QUIET_LINK}>
+                          {name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            )}
           </dl>
 
-          <h2 className="mt-8 mb-3 text-xl">
-            About this {kind === "printers" ? "printer" : "product"}
-          </h2>
-          {richTextToPlain(description) ? (
-            <RichTextContent value={description} />
-          ) : (
-            <p className="leading-relaxed text-muted-foreground">
-              {summarise(item)}
-            </p>
+          {/* Without a description, "Works with" above already says it all. */}
+          {(hasDescription || item.worksWith.length === 0) && (
+            <>
+              <h2 className="mt-8 mb-3 text-xl">
+                About this {kind === "printers" ? "printer" : "product"}
+              </h2>
+              {hasDescription ? (
+                <RichTextContent value={description} />
+              ) : (
+                <p className="leading-relaxed text-muted-foreground">
+                  {summarise(item)}
+                </p>
+              )}
+            </>
           )}
           {kind === "printers" && (
             <p className="mt-6 text-muted-foreground">
@@ -222,6 +260,15 @@ export async function ProductPage({
           )}
         </div>
       </div>
+
+      {cartridges.length > 0 && (
+        <section className="mt-16" aria-labelledby="cartridges-heading">
+          <h2 id="cartridges-heading" className="text-2xl">
+            {item.category === "Inkjet" ? "Ink" : "Toner"} for this printer
+          </h2>
+          <ProductGrid items={cartridges} className="mt-5" />
+        </section>
+      )}
 
       {related.length > 0 && (
         <section className="mt-16" aria-labelledby="related-heading">

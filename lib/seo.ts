@@ -16,6 +16,11 @@ function truncate(text: string, max = MAX_DESCRIPTION) {
 /** One factual sentence from the product's own fields. */
 export function summarise(item: CatalogItem) {
   if (item.kind === "accessories") {
+    if (item.worksWith.length > 0) {
+      const names = item.worksWith.slice(0, 3).map(({ name }) => name);
+      if (item.worksWith.length > 3) names.push("other printers");
+      return `${item.name} works with ${new Intl.ListFormat("en-GB").format(names)}.`;
+    }
     return `${item.name}, from our ${item.category.toLowerCase()} range.`;
   }
   const machine =
@@ -40,8 +45,8 @@ export function describeItem(item: CatalogItemDetail) {
   return richTextToPlain(item.description) || summarise(item);
 }
 
-export function itemTitle(item: Pick<CatalogItem, "name">) {
-  return `${item.name} price in Pakistan`;
+export function itemTitle(item: Pick<CatalogItem, "name" | "price">) {
+  return `${item.name} ${item.price ? "price " : ""}in Pakistan`;
 }
 
 export function itemMetaDescription(item: CatalogItem) {

@@ -20,11 +20,12 @@ export const metadata: Metadata = pageMetadata({
   path: "/",
 });
 
-const FEATURED_LIMIT = 8;
+const SHOWCASE_LIMIT = 8;
 
 export default async function HomePage() {
-  const [printers, { store }] = await Promise.all([
+  const [printers, accessories, { store }] = await Promise.all([
     getItems("printers"),
+    getItems("accessories"),
     getSettings(),
   ]);
   const available = printers.filter((printer) => !printer.soldOut);
@@ -37,7 +38,7 @@ export default async function HomePage() {
         link: "See all offers",
       }
     : {
-        title: "Featured printers",
+        title: "Our recommendations",
         items: available.filter((printer) => printer.isFeatured),
         href: "/printers",
         link: "See all printers",
@@ -46,7 +47,7 @@ export default async function HomePage() {
   return (
     <>
       <JsonLd data={websiteJsonLd()} />
-      <CategoryRow printers={available} />
+      <CategoryRow printers={available} accessories={accessories} />
       <Hero store={store} />
       <BrandRow />
 
@@ -61,7 +62,7 @@ export default async function HomePage() {
                 <Link href={showcase.href}>{showcase.link}</Link>
               </Button>
             </div>
-            <ProductGrid items={showcase.items.slice(0, FEATURED_LIMIT)} />
+            <ProductGrid items={showcase.items.slice(0, SHOWCASE_LIMIT)} />
           </section>
         )}
 

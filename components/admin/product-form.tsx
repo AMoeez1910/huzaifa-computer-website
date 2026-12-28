@@ -159,13 +159,17 @@ export function ProductForm({
             <Field
               id="name"
               label="Name"
-              hint="Use the full model name, as people search for it."
+              hint={
+                isPrinter
+                  ? "Use the full model name, as people search for it."
+                  : "For toner and ink, include the cartridge number. The website then shows which printers it fits."
+              }
             >
               <Input
                 id="name"
                 required
                 placeholder={
-                  isPrinter ? "HP LaserJet Pro M404dn" : "HP 131A Black Toner"
+                  isPrinter ? "HP LaserJet Pro M404dn" : "HP 85A Black Toner (CE285A)"
                 }
                 value={form.name}
                 onChange={(e) => set({ name: e.target.value })}
@@ -265,7 +269,15 @@ export function ProductForm({
 
         <div className="space-y-6">
           <Section title="Price">
-            <Field id="price" label="Price in PKR">
+            <Field
+              id="price"
+              label="Price in PKR"
+              hint={
+                isPrinter
+                  ? undefined
+                  : "Leave empty and customers see “Ask for price”."
+              }
+            >
               <Input
                 id="price"
                 type="number"
@@ -315,7 +327,7 @@ export function ProductForm({
               <>
                 <SwitchField
                   id="is_featured"
-                  label="Feature on homepage"
+                  label="Show in Our recommendations"
                   checked={form.is_featured}
                   onChange={(is_featured) => set({ is_featured })}
                 />

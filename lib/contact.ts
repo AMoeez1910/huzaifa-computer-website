@@ -16,9 +16,12 @@ export function whatsappUrl(store: StoreDetails, message?: string) {
 
 /** The message a customer sends: names the product and price so staff can reply at once. */
 export function orderMessage(item: CatalogItem) {
-  const opening = item.soldOut
-    ? "Hi, this is sold out on your website. Will it be back, or do you have something similar?"
-    : "Hi, I would like to order this. Is it available?";
+  let opening = "Hi, I would like to order this. Is it available?";
+  if (!item.price) opening = "Hi, what is the price of this? Is it available?";
+  if (item.soldOut) {
+    opening =
+      "Hi, this is sold out on your website. Will it be back, or do you have something similar?";
+  }
   return [
     opening,
     "",
