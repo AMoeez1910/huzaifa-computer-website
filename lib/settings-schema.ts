@@ -86,7 +86,7 @@ export const DEFAULT_STORE: StoreDetails = {
     "Friday",
     "Saturday",
   ],
-  opensAt: "09:00",
+  opensAt: "10:00",
   closesAt: "21:00",
 };
 
