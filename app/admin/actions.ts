@@ -27,9 +27,7 @@ class ActionError extends Error {}
  */
 async function runAsAdmin(
   tag: keyof typeof CACHE_TAGS,
-  change: (
-    supabase: Awaited<ReturnType<typeof createClient>>,
-  ) => Promise<void>,
+  change: (supabase: Awaited<ReturnType<typeof createClient>>) => Promise<void>,
 ): Promise<ActionResult> {
   if (!(await getAdminUser())) {
     return { ok: false, message: "You are signed out. Sign in and try again." };
@@ -52,14 +50,14 @@ async function runAsAdmin(
 
 /**
  * Row-level security hides rows instead of failing, so a write that touched
- * fewer rows than expected was refused.
+ * no rows was refused.
  */
-function assertSaved(
-  result: { data: unknown[] | null; error: { message: string } | null },
-  expected: number,
-) {
+function assertSaved(result: {
+  data: unknown[] | null;
+  error: { message: string } | null;
+}) {
   if (result.error) throw new ActionError(result.error.message);
-  if ((result.data?.length ?? 0) < expected) {
+  if (!result.data?.length) {
     throw new ActionError("Your account is not allowed to make this change.");
   }
 }
@@ -77,24 +75,23 @@ export async function saveProduct(
       id === null
         ? await table.insert(values).select("id")
         : await table.update(values).eq("id", idSchema.parse(id)).select("id");
-    assertSaved(result, 1);
+    assertSaved(result);
   });
 }
 
-export async function updateProducts(
+export async function updateProduct(
   kindInput: string,
-  ids: (string | number)[],
+  id: string | number,
   patch: ProductPatch,
 ): Promise<ActionResult> {
   return runAsAdmin("catalog", async (supabase) => {
     const kind = kindSchema.parse(kindInput);
-    const targets = z.array(idSchema).min(1).parse(ids);
     const result = await supabase
       .from(kind)
       .update(productPatchSchema.parse(patch))
-      .in("id", targets)
+      .eq("id", idSchema.parse(id))
       .select("id");
-    assertSaved(result, targets.length);
+    assertSaved(result);
   });
 }
 
@@ -109,7 +106,7 @@ export async function deleteProduct(
       .delete()
       .eq("id", idSchema.parse(id))
       .select("id");
-    assertSaved(result, 1);
+    assertSaved(result);
   });
 }
 
@@ -128,7 +125,7 @@ export async function saveSetting(
         "The settings table does not exist yet. Run the migration in supabase/migrations first.",
       );
     }
-    assertSaved({ data, error }, 1);
+    assertSaved({ data, error });
   });
 }
 

@@ -14,11 +14,11 @@ const discount = z
 const baseProduct = z.object({
   name: z.string().trim().min(1, "Enter a product name").max(120),
   brand: optionalText,
-  category: z.string().min(1, "Choose a category"),
+  category: z.string().min(1, "Choose LaserJet, Inkjet or Scanner"),
   price: z.number("Enter a price").positive("Enter a price above 0"),
   discount,
   description: z.string(),
-  main_image: z.string().min(1, "Add a main photo"),
+  main_image: z.string().min(1, "Add a photo"),
   images: z.array(z.string()).max(5),
   is_active: z.boolean(),
   sold_out: z.boolean(),
@@ -40,10 +40,8 @@ export const productSchemas = {
 export const productPatchSchema = z
   .object({
     price: z.number().positive("Enter a price above 0").nullable(),
-    discount,
     is_active: z.boolean(),
     sold_out: z.boolean(),
-    is_featured: z.boolean(),
   })
   .partial();
 export type ProductPatch = z.infer<typeof productPatchSchema>;

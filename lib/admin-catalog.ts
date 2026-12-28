@@ -1,4 +1,5 @@
 import "server-only";
+import { richTextToPlain } from "@/lib/rich-text";
 import { createClient } from "@/lib/supabase/server";
 import type { CatalogKind, CatalogRow } from "@/types/catalog";
 
@@ -24,4 +25,14 @@ export async function getAdminRow(
     .eq("id", id)
     .maybeSingle();
   return data;
+}
+
+/** What the product form needs to show which printers a cartridge fits. */
+export async function getPrintersToMatch() {
+  return (await getAdminRows("printers"))
+    .filter((row) => row.is_active)
+    .map((row) => ({
+      name: row.name,
+      description: richTextToPlain(row.description),
+    }));
 }

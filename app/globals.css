@@ -21,6 +21,7 @@
   --sale: oklch(0.54 0.21 27);
   --destructive: oklch(0.54 0.21 27);
   --border: oklch(0.9 0.01 272);
+  --scrollbar: oklch(0.85 0.012 272);
   --input: oklch(0.61 0.03 272);
   --ring: oklch(0.55 0.15 274);
   --radius: 0.75rem;
@@ -56,6 +57,8 @@
 @layer base {
   * {
     @apply border-border outline-ring;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar) transparent;
   }
   body {
     @apply bg-background text-foreground;
