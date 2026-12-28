@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Printer accessories, toner, ink and paper",
   description:
-    "Printer accessories and paper in Lahore, with prices in PKR. Visit Huzaifa Computer in Hafeez Centre or order by phone and WhatsApp.",
+    "Toner, ink and paper for your printer. Send us the printer model and we will find the right one. Delivery all over Pakistan.",
   path: "/accessories",
 });
 

@@ -18,7 +18,7 @@ export interface Collection {
 }
 
 const titles = (noun: string, plural = `${noun}s`) => ({
-  title: `${plural} in Lahore`,
+  title: plural,
   searchTitle: `${noun} price in Pakistan`,
 });
 
@@ -28,7 +28,7 @@ const brandCollection = (brand: string): Collection => ({
   group: "Brand",
   label: brand,
   ...titles(`${brand} printer`),
-  intro: `${brand} printers in stock at our shop in Hafeez Centre, with prices in PKR. Call or message us to check a model before you visit.`,
+  intro: `${brand} printers in stock, with prices in PKR. Call or message us to check a model before you visit.`,
   matches: (item) => item.brand === brand,
 });
 
@@ -104,7 +104,7 @@ export const COLLECTIONS: Collection[] = [
     label: "All-in-one",
     ...titles("All-in-one printer"),
     intro:
-      "Print, scan and copy from one machine. New and used models at our shop in Hafeez Centre, Lahore.",
+      "Print, scan and copy from one machine. New and used models with prices in PKR.",
     matches: (item) => item.function === "All-in-One",
   },
   {

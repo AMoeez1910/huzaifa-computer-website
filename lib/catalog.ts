@@ -1,6 +1,8 @@
 import "server-only";
 import { cache } from "react";
+import { CARTRIDGE_CATEGORIES, cartridgeFits } from "@/lib/cartridges";
 import { getPrice } from "@/lib/pricing";
+import { richTextToPlain } from "@/lib/rich-text";
 import { getLiveCampaign } from "@/lib/settings";
 import type { Campaign } from "@/lib/settings-schema";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -49,10 +51,30 @@ function toCatalogItem(
     soldOut: Boolean(row.sold_out),
     price: getPrice(row, kind, campaign),
     images: [...new Set(images)],
+    worksWith: [],
     createdAt: row.created_at,
     updatedAt: row.updated_at ?? row.created_at,
     description: row.description,
   };
+}
+
+/** Fills in which printers each cartridge fits. */
+async function addPrinters(accessories: CatalogItemDetail[]) {
+  const printers = (await getDetailedItems("printers")).map((printer) => ({
+    name: printer.name,
+    href: printer.href,
+    description: richTextToPlain(printer.description),
+  }));
+  return accessories.map((item) =>
+    CARTRIDGE_CATEGORIES.includes(item.category)
+      ? {
+          ...item,
+          worksWith: printers
+            .filter((printer) => cartridgeFits(item.name, printer))
+            .map(({ name, href }) => ({ name, href })),
+        }
+      : item,
+  );
 }
 
 /**
@@ -72,9 +94,10 @@ const getDetailedItems = cache(
     ]);
     if (error) throw new Error(`Could not load ${kind}: ${error.message}`);
 
-    return (data as CatalogRow[])
+    const items = (data as CatalogRow[])
       .map((row) => toCatalogItem(row, kind, campaign))
       .sort((a, b) => Number(a.soldOut) - Number(b.soldOut));
+    return kind === "accessories" ? addPrinters(items) : items;
   },
 );
 
@@ -97,6 +120,12 @@ export async function findItem(kind: CatalogKind, segment: string) {
     items.find((item) => item.id === segment) ??
     items.find((item) => shortId(item.id) === segment.split("-").at(-1)) ??
     null
+  );
+}
+
+export async function getCartridgesFor(printer: CatalogItem) {
+  return (await getItems("accessories")).filter(({ worksWith }) =>
+    worksWith.some(({ href }) => href === printer.href),
   );
 }
 

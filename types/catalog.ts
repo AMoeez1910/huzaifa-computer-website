@@ -55,6 +55,8 @@ export interface CatalogItem {
   soldOut: boolean;
   price: Price | null;
   images: string[];
+  /** Printers this cartridge fits. Empty for everything else. */
+  worksWith: { name: string; href: string }[];
   createdAt: string;
   updatedAt: string;
 }

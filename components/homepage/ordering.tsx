@@ -24,8 +24,8 @@ export function Ordering({ store }: { store: StoreDetails }) {
       ),
     },
     {
-      title: "Collect it or get it delivered",
-      text: "Pick it up from our shop in Hafeez Centre, or ask us to deliver it.",
+      title: "Get it delivered or collect it",
+      text: "We deliver all over Pakistan. You can also pick it up from our shop.",
       action: (
         <a href="#contact" className={LINK}>
           Find the shop
