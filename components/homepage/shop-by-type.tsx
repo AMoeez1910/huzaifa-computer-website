@@ -12,10 +12,10 @@ const TILES = [
     alt: "HP laser printer on a desk",
   },
   {
-    slug: "inkjet-printers",
-    title: "Inkjet printers",
+    slug: "color-printers",
+    title: "Color printers",
     image: "/images/epson-hero.webp",
-    alt: "Epson inkjet printer printing a color page",
+    alt: "Epson printer printing a color page",
   },
   {
     slug: "all-in-one-printers",
@@ -47,24 +47,26 @@ export function ShopByType({ printers }: { printers: CatalogItem[] }) {
   });
 
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+    <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-6">
       {tiles.map((tile) => (
         <li key={tile.slug}>
           <Link
             href={tile.href}
-            className="flex h-full items-center gap-4 overflow-hidden rounded-xl border bg-card transition-colors hover:border-primary/50 sm:block"
+            className="block h-full overflow-hidden rounded-xl border bg-card transition-colors hover:border-primary/50"
           >
-            <span className="relative block h-28 w-32 shrink-0 overflow-hidden sm:aspect-4/3 sm:h-auto sm:w-auto">
+            <span className="relative block aspect-4/3">
               <Image
                 src={tile.image}
                 alt={tile.alt}
                 fill
-                sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 130px"
-                className="object-cover"
+                sizes="(min-width: 1024px) 300px, 50vw"
+                className="object-cover object-right"
               />
             </span>
-            <span className="block py-3 pr-4 sm:p-4">
-              <span className="block text-lg font-semibold">{tile.title}</span>
+            <span className="block p-3 sm:p-4">
+              <span className="block font-semibold sm:text-lg">
+                {tile.title}
+              </span>
               <span className="mt-0.5 block text-sm text-muted-foreground">
                 {tile.detail}
               </span>

@@ -24,12 +24,6 @@
   --input: oklch(0.61 0.03 272);
   --ring: oklch(0.55 0.15 274);
   --radius: 0.75rem;
-
-  /* Printer ink, used only on the campaign artwork. */
-  --ink-cyan: oklch(0.72 0.14 225);
-  --ink-magenta: oklch(0.62 0.24 355);
-  --ink-yellow: oklch(0.88 0.17 98);
-  --ink-black: oklch(0.22 0.02 272);
 }
 
 @theme inline {

@@ -135,7 +135,7 @@ export function Footer({
               </li>
             </ul>
           </nav>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm whitespace-nowrap text-muted-foreground">
             © {new Date().getFullYear()} {SITE_NAME}
           </p>
         </div>
