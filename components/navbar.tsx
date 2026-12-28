@@ -31,7 +31,7 @@ export function Navbar({
 }) {
   return (
     <header className="sticky top-0 z-40 border-b bg-card">
-      <div className="page-container flex h-16 items-center gap-6 lg:h-20">
+      <div className="page-container flex h-16 items-center gap-3 sm:gap-6 lg:h-20">
         <Logo />
 
         <NavigationMenu className="hidden lg:flex">
@@ -119,7 +119,7 @@ export function Navbar({
               placement="header"
             >
               <SiWhatsapp aria-hidden />
-              <span className="max-[359px]:sr-only">WhatsApp</span>
+              <span className="max-sm:sr-only">WhatsApp</span>
             </ContactLink>
           </Button>
           <MobileMenu menu={menu} />

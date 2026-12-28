@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ContactLink } from "@/components/contact-link";
 import { whatsappUrl } from "@/lib/contact";
 import type { StoreDetails } from "@/lib/settings-schema";
+import { sitePhoto } from "@/lib/site";
 
 const LINK = "font-medium text-primary underline underline-offset-4";
 
@@ -49,8 +50,8 @@ export function Ordering({ store }: { store: StoreDetails }) {
     >
       <div className="relative aspect-3/2 overflow-hidden rounded-xl lg:aspect-auto">
         <Image
-          src="/images/hero-image-2.webp"
-          alt="Technician replacing a toner cartridge"
+          src={sitePhoto("using-printer.webp")}
+          alt="Hand pressing a button on an all-in-one printer"
           fill
           sizes="(min-width: 1024px) 600px, 100vw"
           className="object-cover"

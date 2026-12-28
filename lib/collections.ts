@@ -1,6 +1,7 @@
 import type { CatalogItem, CatalogKind } from "@/types/catalog";
 
-export type CollectionGroup = "Brand" | "Technology" | "Use" | "Accessories";
+export type CollectionGroup =
+  "Brand" | "Technology" | "Use" | "Price" | "Accessories";
 
 export interface Collection {
   slug: string;
@@ -107,6 +108,17 @@ export const COLLECTIONS: Collection[] = [
     matches: (item) => item.function === "All-in-One",
   },
   {
+    slug: "wireless-printers",
+    kind: "printers",
+    group: "Technology",
+    label: "Wi-Fi",
+    ...titles("Wi-Fi printer"),
+    intro:
+      "Wireless printers that print from a phone or laptop without a cable.",
+    // Makers end the model number with a "w" when it has Wi-Fi, as in M130nw.
+    matches: (item) => /\d[a-z]*w$/i.test(item.name),
+  },
+  {
     slug: "home-printers",
     kind: "printers",
     group: "Use",
@@ -132,6 +144,16 @@ export const COLLECTIONS: Collection[] = [
     ...titles("Enterprise printer"),
     intro: "High-volume printers for busy departments and shared networks.",
     matches: (item) => item.usage.includes("Enterprise"),
+  },
+  {
+    slug: "printers-under-25000",
+    kind: "printers",
+    group: "Price",
+    label: "Under PKR 25,000",
+    title: "Printers under PKR 25,000",
+    searchTitle: "Printers under 25,000 in Pakistan",
+    intro: "Our lowest priced printers, for homes, students and small shops.",
+    matches: (item) => item.price !== null && item.price.amount < 25_000,
   },
   ...["HP", "Epson", "Canon", "Pantum", "Samsung", "Ricoh"].map(
     brandCollection,
@@ -160,7 +182,9 @@ export function getCollection(slug: string) {
 /** Collections that have at least one product, so menus never lead nowhere. */
 export function getStockedCollections(items: CatalogItem[]) {
   return COLLECTIONS.filter((collection) =>
-    items.some((item) => item.kind === collection.kind && collection.matches(item)),
+    items.some(
+      (item) => item.kind === collection.kind && collection.matches(item),
+    ),
   );
 }
 

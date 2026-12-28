@@ -15,7 +15,7 @@ export function BrandRow() {
     <div className="border-b bg-card">
       <div className="page-container flex flex-col items-center gap-x-12 gap-y-5 py-7 lg:flex-row">
         <h2 className="text-base tracking-normal">Brands we deal in</h2>
-        <ul className="flex flex-1 flex-wrap items-center justify-center gap-x-9 gap-y-4 lg:justify-between">
+        <ul className="flex flex-1 flex-wrap items-center justify-center gap-x-6 gap-y-4 sm:gap-x-9 lg:gap-x-6 lg:justify-between">
           {BRANDS.map((brand) => (
             <li key={brand.name}>
               <Image

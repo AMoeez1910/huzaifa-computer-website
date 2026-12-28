@@ -17,10 +17,8 @@ export function Logo({ href = "/" }: { href?: string }) {
         loading="eager"
         className="size-10 object-contain lg:size-12"
       />
-      <span className="text-[1.0625rem] leading-[1.05] font-bold tracking-tight text-primary lg:text-xl">
-        Huzaifa
-        <br />
-        Computer
+      <span className="text-[1.0625rem] font-bold tracking-tight whitespace-nowrap text-primary lg:text-xl">
+        {SITE_NAME}
       </span>
     </Link>
   );

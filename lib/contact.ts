@@ -34,6 +34,10 @@ export function orderMessage(item: CatalogItem) {
 export const REPAIR_MESSAGE =
   "Hi, my printer needs a repair.\n\nPrinter model:\nWhat is wrong:";
 
+/** Asks for the two things staff need to price a large order. */
+export const BULK_MESSAGE =
+  "Hi, I want to buy in bulk.\n\nWhat I need:\nHow many:";
+
 function formatTime(time: string) {
   const [hour, minute] = time.split(":").map(Number);
   const suffix = hour < 12 ? "AM" : "PM";

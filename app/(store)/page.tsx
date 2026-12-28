@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ProductGrid } from "@/components/catalog/product-card";
 import { BrandRow } from "@/components/homepage/brand-row";
+import { BulkOrders } from "@/components/homepage/bulk-orders";
 import { Hero } from "@/components/homepage/hero";
 import { Ordering } from "@/components/homepage/ordering";
 import { ShopByType } from "@/components/homepage/shop-by-type";
@@ -9,7 +10,7 @@ import { JsonLd } from "@/components/json-ld";
 import { Button } from "@/components/ui/button";
 import { getItems } from "@/lib/catalog";
 import { pageMetadata } from "@/lib/seo";
-import { getLiveCampaign, getSettings } from "@/lib/settings";
+import { getSettings } from "@/lib/settings";
 import { websiteJsonLd } from "@/lib/structured-data";
 
 export const metadata: Metadata = pageMetadata({
@@ -22,9 +23,8 @@ export const metadata: Metadata = pageMetadata({
 const FEATURED_LIMIT = 8;
 
 export default async function HomePage() {
-  const [printers, campaign, { store }] = await Promise.all([
+  const [printers, { store }] = await Promise.all([
     getItems("printers"),
-    getLiveCampaign(),
     getSettings(),
   ]);
   const available = printers.filter((printer) => !printer.soldOut);
@@ -46,11 +46,7 @@ export default async function HomePage() {
   return (
     <>
       <JsonLd data={websiteJsonLd()} />
-      <Hero
-        store={store}
-        campaign={campaign}
-        printerCount={available.length}
-      />
+      <Hero store={store} printers={available} />
       <BrandRow />
 
       <div className="page-container space-y-16 py-14 lg:space-y-20 lg:py-20">
@@ -75,6 +71,7 @@ export default async function HomePage() {
           </section>
         )}
 
+        <BulkOrders store={store} />
         <Ordering store={store} />
       </div>
     </>
