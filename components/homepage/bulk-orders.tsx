@@ -8,7 +8,7 @@ export function BulkOrders({ store }: { store: StoreDetails }) {
   return (
     <section
       aria-labelledby="bulk-heading"
-      className="flex flex-col gap-5 rounded-xl bg-accent p-6 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:p-8"
+      className="flex flex-col gap-5 rounded-2xl bg-muted p-6 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:p-8"
     >
       <div>
         <h2 id="bulk-heading" className="text-2xl">
