@@ -16,9 +16,6 @@ jobs:
   code:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      # next.config.ts needs an address to load. Nothing here connects to it.
-      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
