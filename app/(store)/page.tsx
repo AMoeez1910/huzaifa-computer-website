@@ -3,9 +3,9 @@ import Link from "next/link";
 import { ProductGrid } from "@/components/catalog/product-card";
 import { BrandRow } from "@/components/homepage/brand-row";
 import { BulkOrders } from "@/components/homepage/bulk-orders";
+import { CategoryRow } from "@/components/homepage/category-row";
 import { Hero } from "@/components/homepage/hero";
 import { Ordering } from "@/components/homepage/ordering";
-import { ShopByType } from "@/components/homepage/shop-by-type";
 import { JsonLd } from "@/components/json-ld";
 import { Button } from "@/components/ui/button";
 import { getItems } from "@/lib/catalog";
@@ -46,17 +46,11 @@ export default async function HomePage() {
   return (
     <>
       <JsonLd data={websiteJsonLd()} />
+      <CategoryRow printers={available} />
       <Hero store={store} />
       <BrandRow />
 
       <div className="page-container space-y-16 py-14 lg:space-y-20 lg:py-20">
-        <section aria-labelledby="types-heading">
-          <h2 id="types-heading" className="mb-6 text-2xl sm:text-3xl">
-            What are you looking for?
-          </h2>
-          <ShopByType printers={available} />
-        </section>
-
         {showcase.items.length > 0 && (
           <section aria-labelledby="showcase-heading">
             <div className="mb-6 flex items-end justify-between gap-4">

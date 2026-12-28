@@ -28,7 +28,7 @@ export function ProductGallery({
 
   if (images.length === 0) {
     return (
-      <div className="grid aspect-4/3 place-items-center rounded-xl border bg-white text-muted-foreground">
+      <div className="grid aspect-4/3 place-items-center rounded-2xl bg-muted text-muted-foreground">
         <span className="flex flex-col items-center gap-2">
           <ImageOff className="size-8" aria-hidden />
           No photo yet
@@ -42,11 +42,11 @@ export function ProductGallery({
       <div className="relative">
         <div
           ref={emblaRef}
-          className="overflow-hidden rounded-xl border bg-white"
+          className="overflow-hidden rounded-2xl"
         >
           <div className="flex">
             {images.map((src, index) => (
-              <div key={src} className="relative aspect-4/3 min-w-0 flex-[0_0_100%]">
+              <div key={src} className="relative aspect-4/3 min-w-0 flex-[0_0_100%] bg-muted">
                 <Image
                   src={src}
                   alt={index === 0 ? name : `${name}, photo ${index + 1}`}
@@ -54,7 +54,7 @@ export function ProductGallery({
                   sizes="(min-width: 1024px) 600px, 100vw"
                   loading={index === 0 ? "eager" : "lazy"}
                   fetchPriority={index === 0 ? "high" : "auto"}
-                  className="object-contain p-4 sm:p-8"
+                  className="object-contain p-4 mix-blend-multiply sm:p-8"
                 />
               </div>
             ))}
@@ -92,8 +92,8 @@ export function ProductGallery({
                 aria-label={`Show photo ${index + 1}`}
                 aria-current={selected === index}
                 className={cn(
-                  "relative block size-16 overflow-hidden rounded-lg border-2 bg-white sm:size-20",
-                  selected === index ? "border-primary" : "border-border",
+                  "relative block size-16 overflow-hidden rounded-lg border-2 bg-muted sm:size-20",
+                  selected === index ? "border-primary" : "border-transparent",
                 )}
               >
                 <Image
@@ -101,7 +101,7 @@ export function ProductGallery({
                   alt=""
                   fill
                   sizes="80px"
-                  className="object-contain p-1"
+                  className="object-contain p-1 mix-blend-multiply"
                 />
               </button>
             </li>
