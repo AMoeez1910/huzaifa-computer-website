@@ -46,7 +46,7 @@ export default async function HomePage() {
   return (
     <>
       <JsonLd data={websiteJsonLd()} />
-      <Hero store={store} printers={available} />
+      <Hero store={store} />
       <BrandRow />
 
       <div className="page-container space-y-16 py-14 lg:space-y-20 lg:py-20">
