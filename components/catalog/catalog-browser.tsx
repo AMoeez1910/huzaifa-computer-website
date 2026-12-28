@@ -211,7 +211,7 @@ export function CatalogBrowser({
         </div>
 
         {visible.length > 0 ? (
-          <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
+          <ul className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3">
             {visible.map((item, index) => (
               <li key={item.id}>
                 <ProductCard item={item} eager={index < EAGER_IMAGES} />
