@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Printer accessories, toner, ink and paper",
   description:
-    "Toner, ink and paper for your printer. Send us the printer model and we will find the right one. Order by phone or WhatsApp.",
+    "Toner, ink and paper for your printer. Send us the printer model and we will find the right one. Delivery all over Pakistan.",
   path: "/accessories",
 });
 

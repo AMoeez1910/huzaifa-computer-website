@@ -52,7 +52,7 @@ export function itemTitle(item: Pick<CatalogItem, "name" | "price">) {
 export function itemMetaDescription(item: CatalogItem) {
   const price = item.price ? `${formatPrice(item.price.amount)} at` : "At";
   return truncate(
-    `${summarise(item)} ${price} ${SITE_NAME}, Hafeez Centre, Lahore. Order by phone or WhatsApp.`,
+    `${summarise(item)} ${price} ${SITE_NAME}. Delivery all over Pakistan. Order by phone or WhatsApp.`,
   );
 }
 

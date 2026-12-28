@@ -91,7 +91,7 @@ export async function siteShareImage() {
           {SITE_NAME}
         </div>
         <div style={{ fontSize: 42, color: MUTED }}>
-          New and used printers. Hafeez Centre, Lahore.
+          New and used printers. Delivery all over Pakistan.
         </div>
       </div>
     </Frame>,
@@ -157,7 +157,7 @@ export async function productShareImage(kind: CatalogKind, slug: string) {
           <img src={logo} width={72} height={72} alt="" />
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontWeight: 600 }}>{SITE_NAME}</div>
-            <div style={{ color: MUTED }}>Hafeez Centre, Lahore</div>
+            <div style={{ color: MUTED }}>Delivery all over Pakistan</div>
           </div>
         </div>
       </div>

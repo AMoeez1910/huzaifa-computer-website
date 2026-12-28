@@ -30,6 +30,7 @@ export function storeJsonLd(store: StoreDetails) {
       longitude: 74.3433854,
     },
     hasMap: MAP_URL,
+    areaServed: { "@type": "Country", name: "Pakistan" },
     openingHoursSpecification: {
       "@type": "OpeningHoursSpecification",
       dayOfWeek: store.openDays,

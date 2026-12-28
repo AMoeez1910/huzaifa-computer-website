@@ -193,8 +193,9 @@ export async function ProductPage({
               </ContactLink>
             </Button>
           </div>
-          <p className="mt-4 text-sm text-muted-foreground">
-            {store.shop}, {store.city}. Open {formatHours(store)}.
+          <p className="mt-4 font-medium">Delivery all over Pakistan</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Or visit us: {store.shop}, {store.city}. Open {formatHours(store)}.
           </p>
 
           <h2 className="mt-8 text-xl">Specifications</h2>
