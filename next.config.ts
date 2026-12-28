@@ -1,15 +1,11 @@
 import type { NextConfig } from "next";
 
-const supabaseUrl = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!);
-
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   agentRules: false,
-  images: {
-    remotePatterns: [
-      new URL("/storage/v1/object/public/**", supabaseUrl),
-    ],
-  },
+  // Photos are served as they are. Vercel resizes only so many a month, then
+  // refuses, and the photos go blank.
+  images: { unoptimized: true },
   async headers() {
     return [
       {
