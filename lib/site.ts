@@ -3,6 +3,16 @@ export const SITE_NAME = "Huzaifa Computer";
 /** The shop's own listing on Google Maps. */
 export const MAP_URL = "https://www.google.com/maps?cid=15558488049574099678";
 
+/** The shop's own pages. Each one shows the shop's phone number and website. */
+export const SOCIAL_LINKS = [
+  {
+    label: "Facebook",
+    href: "https://www.facebook.com/profile.php?id=61585770926709",
+  },
+  { label: "Instagram", href: "https://www.instagram.com/huzaifacomputer/" },
+  { label: "TikTok", href: "https://www.tiktok.com/@huzaifacomputer" },
+];
+
 export const SITE_URL = (
   process.env.NEXT_PUBLIC_BASE_URL || "https://www.huzaifacomputer.pk"
 ).replace(/\/+$/, "");

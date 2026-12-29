@@ -1,5 +1,5 @@
 import type { StoreDetails } from "@/lib/settings-schema";
-import { MAP_URL, SITE_NAME, absoluteUrl } from "@/lib/site";
+import { MAP_URL, SITE_NAME, SOCIAL_LINKS, absoluteUrl } from "@/lib/site";
 import type { CatalogItem } from "@/types/catalog";
 
 const STORE_ID = `${absoluteUrl()}/#store`;
@@ -30,6 +30,7 @@ export function storeJsonLd(store: StoreDetails) {
       longitude: 74.3433854,
     },
     hasMap: MAP_URL,
+    sameAs: SOCIAL_LINKS.map(({ href }) => href),
     areaServed: { "@type": "Country", name: "Pakistan" },
     openingHoursSpecification: {
       "@type": "OpeningHoursSpecification",
