@@ -5,7 +5,7 @@ import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { formatHours, telUrl, whatsappUrl } from "@/lib/contact";
 import { WEEKDAYS, type StoreDetails } from "@/lib/settings-schema";
-import { MAP_URL, SITE_NAME } from "@/lib/site";
+import { MAP_URL, SITE_NAME, SOCIAL_LINKS } from "@/lib/site";
 
 const MAP_EMBED =
   "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4167.470528873578!2d74.3433854!3d31.516092600000004!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3919059ec9c13881%3A0xd7eada72dd063ade!2sHuzaifa%20Computer!5e1!3m2!1sen!2s!4v1768310377814!5m2!1sen!2s";
@@ -133,6 +133,18 @@ export function Footer({
                   {store.email}
                 </a>
               </li>
+              {SOCIAL_LINKS.map(({ label, href }) => (
+                <li key={href}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block py-1.5 text-muted-foreground hover:text-foreground"
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
             </ul>
           </nav>
           <p className="text-sm whitespace-nowrap text-muted-foreground">
