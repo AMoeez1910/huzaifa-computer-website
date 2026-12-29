@@ -43,6 +43,7 @@ export default async function CollectionPage({ params }: Props) {
     <CatalogPage
       kind={collection.kind}
       title={collection.title}
+      priceTitle={collection.searchTitle}
       intro={intro}
       crumbs={[
         parent,
