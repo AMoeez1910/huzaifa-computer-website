@@ -4,7 +4,7 @@ import { formatHours, whatsappUrl } from "@/lib/contact";
 import { formatPrice } from "@/lib/pricing";
 import { summarise } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
-import { SITE_NAME, absoluteUrl } from "@/lib/site";
+import { SITE_NAME, SOCIAL_LINKS, absoluteUrl } from "@/lib/site";
 import type { CatalogItem } from "@/types/catalog";
 
 export const revalidate = 300;
@@ -32,6 +32,7 @@ export async function GET() {
 - Phone: ${store.phone}
 - WhatsApp: ${whatsappUrl(store)}
 - Email: ${store.email}
+${SOCIAL_LINKS.map(({ label, href }) => `- ${label}: ${href}`).join("\n")}
 - Open: ${store.openDays.join(", ")}, ${formatHours(store)}
 - How to order: there is no online checkout. Message on WhatsApp, call, or visit the shop. Staff confirm the printer is available before you pay.
 - Delivery: all over Pakistan, or collect from the shop.
