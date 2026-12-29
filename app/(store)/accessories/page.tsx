@@ -20,6 +20,7 @@ export default async function AccessoriesPage({
     <CatalogPage
       kind="accessories"
       title="Printer accessories"
+      priceTitle="Toner, ink and paper prices in Pakistan"
       intro="Supplies for your printer. If you do not see what you need, send us your printer model and we will check."
       crumbs={[{ label: "Accessories", href: "/accessories" }]}
       items={await getItems("accessories")}

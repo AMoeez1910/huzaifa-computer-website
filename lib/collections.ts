@@ -53,9 +53,9 @@ export const COLLECTIONS: Collection[] = [
     kind: "printers",
     group: "Technology",
     label: "LaserJet",
-    ...titles("LaserJet printer"),
+    ...titles("Laser printer"),
     intro:
-      "Laser printers for fast, sharp text and heavy monthly use. Compare prices online, then call or message to order.",
+      "HP LaserJet and other laser printers for fast, sharp text and heavy monthly use. Call or message to order.",
     matches: (item) => item.category === "LaserJet",
   },
   {
@@ -102,7 +102,8 @@ export const COLLECTIONS: Collection[] = [
     kind: "printers",
     group: "Technology",
     label: "All-in-one",
-    ...titles("All-in-one printer"),
+    title: "All-in-one printers",
+    searchTitle: "All-in-one (3 in 1) printer price in Pakistan",
     intro:
       "Print, scan and copy from one machine. New and used models with prices in PKR.",
     matches: (item) => item.function === "All-in-One",

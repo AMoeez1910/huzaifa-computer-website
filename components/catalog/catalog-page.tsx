@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CatalogBrowser } from "@/components/catalog/catalog-browser";
+import { PriceFacts } from "@/components/catalog/price-facts";
 import { JsonLd } from "@/components/json-ld";
 import { getItems } from "@/lib/catalog";
 import type { Filters } from "@/lib/catalog-filters";
@@ -12,6 +13,7 @@ import type { CatalogItem, CatalogKind } from "@/types/catalog";
 export async function CatalogPage({
   kind,
   title,
+  priceTitle,
   intro,
   crumbs,
   items,
@@ -19,6 +21,8 @@ export async function CatalogPage({
 }: {
   kind: CatalogKind;
   title: string;
+  /** Heading of the price summary, worded the way people search. */
+  priceTitle: string;
   intro: string;
   crumbs: Crumb[];
   items: CatalogItem[];
@@ -44,6 +48,8 @@ export async function CatalogPage({
           initialFilters={initialFilters}
         />
       </div>
+
+      <PriceFacts title={priceTitle} items={items} />
 
       {otherCollections.length > 0 && (
         <nav className="mt-16 border-t pt-8" aria-labelledby="browse-heading">
