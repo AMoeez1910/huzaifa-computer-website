@@ -23,6 +23,44 @@ export function stockSummary(items: CatalogItem[]) {
   return `${inStock} in stock${from ? `, from ${formatPrice(from)}` : ""}.`;
 }
 
+export interface PriceFact {
+  label: string;
+  /** How many models this covers, when that is worth saying. */
+  count?: number;
+  item: CatalogItem;
+  price: number;
+}
+
+/**
+ * The prices people ask about first, worked out from what can be bought today.
+ * Empty when there are too few prices to compare.
+ */
+export function priceFacts(items: CatalogItem[]): PriceFact[] {
+  const priced = items
+    .flatMap((item) =>
+      item.soldOut || !item.price ? [] : { item, price: item.price.amount },
+    )
+    .sort((a, b) => a.price - b.price);
+  if (priced.length < 2) return [];
+
+  // A group that covers the whole list would only repeat the lowest price.
+  const groups = [
+    { label: "Print, scan and copy (3 in 1)", field: "function", value: "All-in-One" },
+    { label: "Color", field: "type", value: "Color" },
+    { label: "New", field: "condition", value: "New" },
+  ] as const;
+  return [
+    { label: "Lowest price", ...priced[0] },
+    { label: "Highest price", ...priced[priced.length - 1] },
+    ...groups.flatMap(({ label, field, value }) => {
+      const matching = priced.filter(({ item }) => item[field] === value);
+      return matching.length > 0 && matching.length < priced.length
+        ? { label, count: matching.length, ...matching[0] }
+        : [];
+    }),
+  ];
+}
+
 function campaignCovers(
   campaign: Campaign,
   kind: CatalogKind,

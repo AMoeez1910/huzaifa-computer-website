@@ -4,8 +4,10 @@ import { getItems } from "@/lib/catalog";
 import { parseFilters, type SearchParams } from "@/lib/catalog-filters";
 import { pageMetadata } from "@/lib/seo";
 
+const PRICE_TITLE = "Printer prices in Pakistan";
+
 export const metadata: Metadata = pageMetadata({
-  title: "Printer prices in Pakistan",
+  title: PRICE_TITLE,
   description:
     "Compare prices for new and used HP, Epson and other printers in PKR. Laser, inkjet and all-in-one models in stock. Delivery all over Pakistan.",
   path: "/printers",
@@ -20,6 +22,7 @@ export default async function PrintersPage({
     <CatalogPage
       kind="printers"
       title="Printers"
+      priceTitle={PRICE_TITLE}
       intro="New and used printers in stock, with prices in PKR. We deliver all over Pakistan."
       crumbs={[{ label: "Printers", href: "/printers" }]}
       items={await getItems("printers")}
