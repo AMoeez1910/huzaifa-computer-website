@@ -381,7 +381,7 @@ export function ProductForm({
             {isPrinter && (
               <SwitchField
                 id="is_featured"
-                label="Show in Our recommendations"
+                label="Show in Recommended"
                 checked={form.is_featured}
                 onChange={(is_featured) => set({ is_featured })}
               />

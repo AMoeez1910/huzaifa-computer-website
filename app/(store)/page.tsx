@@ -38,7 +38,7 @@ export default async function HomePage() {
         link: "See all offers",
       }
     : {
-        title: "Our recommendations",
+        title: "Recommended",
         items: available.filter((printer) => printer.isFeatured),
         href: "/printers",
         link: "See all printers",
