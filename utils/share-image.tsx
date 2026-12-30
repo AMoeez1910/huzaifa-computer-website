@@ -93,7 +93,7 @@ export const drawSiteShareImage = async () =>
 
 const getDetails = (item: CatalogItem) =>
   [
-    item.soldOut && "Sold out",
+    item.soldOut && "Out of stock",
     item.condition,
     item.type,
     item.function === "All-in-One" && "All-in-one",

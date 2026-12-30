@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SiFacebook, SiInstagram, SiTiktok } from "react-icons/si";
 import { Logo } from "@/components/layout/logo";
 import { ContactButton } from "@/components/shared/contact-button";
 import { SOCIAL_LINKS } from "@/constants/navigation";
@@ -10,6 +11,12 @@ import { formatHours, groupOpenDays } from "@/utils/contact";
 
 const FOOTER_LINK =
   "inline-block py-1.5 text-muted-foreground hover:text-foreground";
+
+const SOCIAL_ICONS = {
+  Facebook: SiFacebook,
+  Instagram: SiInstagram,
+  TikTok: SiTiktok,
+};
 
 interface FooterProps {
   store: StoreDetails;
@@ -109,23 +116,31 @@ export const Footer = ({ store, links }: FooterProps) => (
                 {store.email}
               </a>
             </li>
-            {SOCIAL_LINKS.map(({ label, href }) => (
-              <li key={href}>
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={FOOTER_LINK}
-                >
-                  {label}
-                </a>
-              </li>
-            ))}
           </ul>
         </nav>
-        <p className="text-sm whitespace-nowrap text-muted-foreground">
-          © {new Date().getFullYear()} {SITE_NAME}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          <p className="text-sm whitespace-nowrap text-muted-foreground">
+            © {new Date().getFullYear()} {SITE_NAME}
+          </p>
+          <ul className="-mx-3 flex">
+            {SOCIAL_LINKS.map(({ label, href }) => {
+              const Icon = SOCIAL_ICONS[label];
+              return (
+                <li key={href}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="flex size-11 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
+                  >
+                    <Icon className="size-5" aria-hidden />
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
     </div>
   </footer>

@@ -54,7 +54,7 @@ const getItemDescription = (item: CatalogItem) => {
   const price = item.price
     ? `Price ${formatPrice(item.price.amount)}.`
     : "Ask us for the price.";
-  const stock = item.soldOut ? "Sold out." : "In stock.";
+  const stock = item.soldOut ? "Out of stock." : "In stock.";
   return shorten(
     `${price} ${stock} ${getItemSummary(item)} Delivery all over Pakistan.`,
   );

@@ -1,19 +1,19 @@
 export const ORDER_TEXT = {
   available: {
     button: "Order on WhatsApp",
-    stock: "In stock. Message or call to confirm before you visit.",
+    note: "Message or call to confirm before you visit.",
     opening: "Hi, I would like to order this. Is it available?",
   },
   unpriced: {
     button: "Ask for the price",
-    stock: "In stock.",
+    note: null,
     opening: "Hi, what is the price of this? Is it available?",
   },
   soldOut: {
     button: "Ask on WhatsApp",
-    stock: "Sold out. Ask us about similar models.",
+    note: "Ask us about similar models.",
     opening:
-      "Hi, this is sold out on your website. Will it be back, or do you have something similar?",
+      "Hi, this is out of stock on your website. Will it be back, or do you have something similar?",
   },
 } as const;
 

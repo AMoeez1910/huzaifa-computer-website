@@ -17,7 +17,7 @@ const formatProduct = (item: CatalogItem) => {
   const price = item.price
     ? formatPrice(item.price.amount)
     : "Ask for the price";
-  const stock = item.soldOut ? "Sold out" : "In stock";
+  const stock = item.soldOut ? "Out of stock" : "In stock";
   return `- [${item.name}](${getAbsoluteUrl(item.href)}): ${getItemSummary(item)} ${price}. ${stock}.`;
 };
 

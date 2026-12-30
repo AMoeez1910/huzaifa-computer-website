@@ -18,6 +18,8 @@
   --accent-foreground: var(--primary);
   --sale: oklch(0.54 0.21 27);
   --destructive: oklch(0.54 0.21 27);
+  --stock: oklch(0.42 0.11 155);
+  --stock-soft: oklch(0.95 0.045 155);
   --border: oklch(0.9 0.01 272);
   --scrollbar: oklch(0.85 0.012 272);
   --input: oklch(0.61 0.03 272);
@@ -42,6 +44,8 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-sale: var(--sale);
   --color-destructive: var(--destructive);
+  --color-stock: var(--stock);
+  --color-stock-soft: var(--stock-soft);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
