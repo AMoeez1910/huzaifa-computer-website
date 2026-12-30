@@ -4,7 +4,6 @@ import { useMemo, useOptimistic, useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Plus, Search } from "lucide-react";
-import { toast } from "sonner";
 import { updateProduct } from "@/app/admin/actions";
 import { runAction } from "@/components/admin/run-action";
 import { Button } from "@/components/ui/button";
@@ -61,15 +60,17 @@ export function ProductTable({
     return current.filter(
       (row) =>
         VIEWS[view].matches(row) &&
-        `${row.name} ${row.brand} ${row.category}`.toLowerCase().includes(term),
+        [row.name, row.brand, row.category]
+          .join(" ")
+          .toLowerCase()
+          .includes(term),
     );
   }, [current, search, view]);
 
   function change(id: CatalogRow["id"], patch: ProductPatch) {
     startTransition(async () => {
       applyPatch({ id, patch });
-      const isSaved = await runAction(updateProduct(kind, id, patch));
-      if (isSaved) toast.success("Saved");
+      await runAction(updateProduct(kind, id, patch), "Saved");
     });
   }
 

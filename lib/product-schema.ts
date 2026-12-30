@@ -5,18 +5,16 @@ const optionalText = z
   .trim()
   .transform((value) => value || null);
 
-const discount = z
-  .number()
-  .int("Use a whole number")
-  .min(0, "Discount cannot be negative")
-  .max(90, "Discount cannot be more than 90%");
-
 const baseProduct = z.object({
   name: z.string().trim().min(1, "Enter a product name").max(120),
   brand: optionalText,
   category: z.string().min(1, "Choose LaserJet, Inkjet or Scanner"),
   price: z.number("Enter a price").positive("Enter a price above 0"),
-  discount,
+  discount: z
+    .number()
+    .int("Use a whole number")
+    .min(0, "Discount cannot be negative")
+    .max(90, "Discount cannot be more than 90%"),
   description: z.string(),
   main_image: z.string().min(1, "Add a photo"),
   images: z.array(z.string()).max(5),

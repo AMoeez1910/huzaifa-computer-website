@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SiWhatsapp } from "react-icons/si";
 import { ContactLink } from "@/components/contact-link";
+import { TEXT_LINK } from "@/components/link-styles";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { formatHours, telUrl, whatsappUrl } from "@/lib/contact";
@@ -57,7 +58,7 @@ export function Footer({
             href={MAP_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-2 inline-block py-1 font-medium text-primary underline underline-offset-4"
+            className={`mt-2 inline-block py-1 ${TEXT_LINK}`}
           >
             Open in Google Maps
           </a>

@@ -50,6 +50,7 @@ To preview without changing anything, run the workflow by hand from the Actions 
 | `..._lock_catalogue_to_admins` | Lets only admins change products |
 | `..._track_product_updates` | Records when a product last changed, for the sitemap |
 | `..._correct_product_details` | Fills blank descriptions and corrects model names |
+| `..._official_names_and_toner` | Uses official model names and names the toner each printer takes |
 
 The site also works before they run, using the defaults in `lib/settings-schema.ts`.
 
@@ -64,8 +65,8 @@ select id from auth.users where email = 'person@example.com';
 
 Sign in at `/admin/login`.
 
-- **Products**: prices, discounts, stock and visibility, one by one or in bulk. Copy a product to start
-  a similar one, and see the picture people get when its link is shared.
+- **Products**: details, photos, prices, discounts, stock and visibility. Copy a product to start a
+  similar one.
 - **Offers**: the dates, discount and message of the current offer.
 - **Store details**: phone, WhatsApp, address and opening hours, used across the site and in Google results.
 

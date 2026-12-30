@@ -13,13 +13,9 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { MAIN_LINKS } from "@/lib/site";
 
-const MAIN_LINKS = [
-  { label: "All printers", href: "/printers" },
-  { label: "Accessories", href: "/accessories" },
-  { label: "Repairs", href: "/printer-repair" },
-  { label: "Visit us", href: "/#contact" },
-];
+const LINKS = [{ label: "All printers", href: "/printers" }, ...MAIN_LINKS];
 
 export function MobileMenu({ menu }: { menu: MenuGroup[] }) {
   return (
@@ -44,7 +40,7 @@ export function MobileMenu({ menu }: { menu: MenuGroup[] }) {
 
         <nav className="px-4">
           <ul className="border-b pb-3">
-            {MAIN_LINKS.map((link) => (
+            {LINKS.map((link) => (
               <li key={link.href}>
                 <SheetClose asChild>
                   <Link

@@ -9,7 +9,8 @@ const MAX_TITLE = 65;
 
 function shorten(text: string) {
   if (text.length <= MAX_DESCRIPTION) return text;
-  return `${text.slice(0, text.lastIndexOf(" ", MAX_DESCRIPTION - 1)).replace(/[\s,.;:]+$/, "")}…`;
+  const lastSpace = text.lastIndexOf(" ", MAX_DESCRIPTION - 1);
+  return `${text.slice(0, lastSpace).replace(/[\s,.;:]+$/, "")}…`;
 }
 
 /** "Home, Business and Enterprise" */

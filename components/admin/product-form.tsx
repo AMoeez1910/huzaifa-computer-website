@@ -5,7 +5,6 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronDown } from "lucide-react";
-import { toast } from "sonner";
 import { saveProduct } from "@/app/admin/actions";
 import { DeleteProduct } from "@/components/admin/delete-product";
 import {
@@ -186,9 +185,9 @@ export function ProductForm({
           price,
           discount,
         }),
+        row ? "Changes saved" : `Added ${form.name}`,
       );
       if (!isSaved) return;
-      toast.success(row ? "Changes saved" : `Added ${form.name}`);
       if (addAnother) startAnother();
       else router.push(listUrl);
     });

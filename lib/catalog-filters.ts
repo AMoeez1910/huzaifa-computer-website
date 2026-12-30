@@ -72,7 +72,7 @@ export function parseFilters(kind: CatalogKind, params: SearchParams): Filters {
   const sort = String(params.sort);
   return {
     search: toArray(params.search)[0] ?? "",
-    sort: sort in SORT_OPTIONS ? (sort as SortKey) : "newest",
+    sort: Object.hasOwn(SORT_OPTIONS, sort) ? (sort as SortKey) : "newest",
     offersOnly: params.offers === "true",
     selected,
   };
@@ -105,8 +105,17 @@ export function applyFilters(items: CatalogItem[], filters: Filters) {
   return items
     .filter((item) => {
       const printers = item.worksWith.map(({ name }) => name).join(" ");
-      const text =
-        `${item.name} ${item.brand} ${item.category} ${item.type} ${item.function} ${printers}`.toLowerCase();
+      // Joining an array skips details that are missing.
+      const text = [
+        item.name,
+        item.brand,
+        item.category,
+        item.type,
+        item.function,
+        printers,
+      ]
+        .join(" ")
+        .toLowerCase();
       return (
         words.every((word) => text.includes(word)) &&
         (!filters.offersOnly || Boolean(item.price?.original)) &&

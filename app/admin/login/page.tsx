@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Field } from "@/components/admin/field";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { createClient } from "@/lib/supabase/client";
 
 export default function AdminLoginPage() {
@@ -46,8 +46,7 @@ export default function AdminLoginPage() {
         <Logo />
         <h1 className="mt-6 text-2xl">Admin sign in</h1>
         <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+          <Field id="email" label="Email">
             <Input
               id="email"
               name="email"
@@ -56,9 +55,8 @@ export default function AdminLoginPage() {
               required
               className="h-11"
             />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
+          </Field>
+          <Field id="password" label="Password">
             <Input
               id="password"
               name="password"
@@ -67,7 +65,7 @@ export default function AdminLoginPage() {
               required
               className="h-11"
             />
-          </div>
+          </Field>
           {error && (
             <p role="alert" className="text-sm font-medium text-destructive">
               {error}

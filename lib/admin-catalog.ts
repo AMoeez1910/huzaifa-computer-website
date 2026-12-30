@@ -9,6 +9,9 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import type { CatalogKind, CatalogRow } from "@/types/catalog";
 
+/** Postgres: the text is not a valid value of the column's type. */
+const INVALID_ID = "22P02";
+
 /** Every product of a kind, hidden ones included, always fresh. */
 export async function getAdminRows(kind: CatalogKind): Promise<CatalogRow[]> {
   const supabase = await createClient();
@@ -25,11 +28,15 @@ export async function getAdminRow(
   id: string,
 ): Promise<CatalogRow | null> {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from(kind)
     .select("*")
     .eq("id", id)
     .maybeSingle();
+  // An address with a mistyped id is a missing product, not a failed read.
+  if (error && error.code !== INVALID_ID) {
+    throw new Error(`Could not load ${kind} ${id}: ${error.message}`);
+  }
   return data;
 }
 

@@ -3,7 +3,6 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
-import { toast } from "sonner";
 import { deleteProduct } from "@/app/admin/actions";
 import { runAction } from "@/components/admin/run-action";
 import { Button } from "@/components/ui/button";
@@ -32,10 +31,11 @@ export function DeleteProduct({
 
   function confirm() {
     startDeleting(async () => {
-      const isDeleted = await runAction(deleteProduct(kind, row.id));
-      if (!isDeleted) return;
-      toast.success(`Deleted ${row.name}`);
-      router.push(listUrl);
+      const isDeleted = await runAction(
+        deleteProduct(kind, row.id),
+        `Deleted ${row.name}`,
+      );
+      if (isDeleted) router.push(listUrl);
     });
   }
 

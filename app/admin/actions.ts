@@ -19,7 +19,11 @@ export type ActionResult = { ok: true } | { ok: false; message: string };
 const kindSchema = z.enum(CATALOG_KINDS);
 const idSchema = z.union([z.string().min(1), z.number()]);
 
-class ActionError extends Error {}
+/** What Supabase answers to a write that ends in `select`. */
+interface WriteResult {
+  data: unknown[] | null;
+  error: { message: string } | null;
+}
 
 /**
  * Runs a change as a signed-in admin, refreshes the storefront, and turns
@@ -27,44 +31,40 @@ class ActionError extends Error {}
  */
 async function runAsAdmin(
   tag: CacheTag,
-  change: (supabase: Awaited<ReturnType<typeof createClient>>) => Promise<void>,
+  change: (
+    supabase: Awaited<ReturnType<typeof createClient>>,
+  ) => Promise<WriteResult>,
 ): Promise<ActionResult> {
   if (!(await getAdminUser())) {
     return { ok: false, message: "You are signed out. Sign in and try again." };
   }
+  let result: WriteResult;
   try {
-    await change(await createClient());
+    result = await change(await createClient());
   } catch (error) {
     if (error instanceof z.ZodError) {
       return { ok: false, message: error.issues[0].message };
     }
-    if (error instanceof ActionError) {
-      return { ok: false, message: error.message };
-    }
     console.error(error);
     return { ok: false, message: "Something went wrong. Nothing was saved." };
   }
-  updateTag(tag);
-  return { ok: true };
-}
-
-/**
- * Row-level security hides rows instead of failing, so a write that touched
- * no rows was refused.
- */
-function assertSaved(result: {
-  data: unknown[] | null;
-  error: { message: string } | null;
-}) {
   if (result.error) {
     console.error(result.error);
-    throw new ActionError(
-      "Could not save. Try again, or sign out and back in.",
-    );
+    return {
+      ok: false,
+      message: "Could not save. Try again, or sign out and back in.",
+    };
   }
+  // Row-level security hides rows instead of failing, so a write that touched
+  // no rows was refused.
   if (!result.data?.length) {
-    throw new ActionError("Your account is not allowed to make this change.");
+    return {
+      ok: false,
+      message: "Your account is not allowed to make this change.",
+    };
   }
+  updateTag(tag);
+  return { ok: true };
 }
 
 export async function saveProduct(
@@ -76,11 +76,9 @@ export async function saveProduct(
     const kind = kindSchema.parse(kindInput);
     const values = productSchemas[kind].parse(input);
     const table = supabase.from(kind);
-    const result =
-      id === null
-        ? await table.insert(values).select("id")
-        : await table.update(values).eq("id", idSchema.parse(id)).select("id");
-    assertSaved(result);
+    return id === null
+      ? table.insert(values).select("id")
+      : table.update(values).eq("id", idSchema.parse(id)).select("id");
   });
 }
 
@@ -91,12 +89,11 @@ export async function updateProduct(
 ): Promise<ActionResult> {
   return runAsAdmin("catalog", async (supabase) => {
     const kind = kindSchema.parse(kindInput);
-    const result = await supabase
+    return supabase
       .from(kind)
       .update(productPatchSchemas[kind].parse(patch))
       .eq("id", idSchema.parse(id))
       .select("id");
-    assertSaved(result);
   });
 }
 
@@ -106,12 +103,11 @@ export async function deleteProduct(
 ): Promise<ActionResult> {
   return runAsAdmin("catalog", async (supabase) => {
     const kind = kindSchema.parse(kindInput);
-    const result = await supabase
+    return supabase
       .from(kind)
       .delete()
       .eq("id", idSchema.parse(id))
       .select("id");
-    assertSaved(result);
   });
 }
 
@@ -121,11 +117,10 @@ export async function saveSetting(
 ): Promise<ActionResult> {
   return runAsAdmin("settings", async (supabase) => {
     const value = settingSchemas[key].parse(input);
-    const result = await supabase
+    return supabase
       .from("site_settings")
       .upsert({ key, value, updated_at: new Date().toISOString() })
       .select("key");
-    assertSaved(result);
   });
 }
 

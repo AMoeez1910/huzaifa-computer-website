@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/navigation-menu";
 import { telUrl, whatsappUrl } from "@/lib/contact";
 import type { StoreDetails } from "@/lib/settings-schema";
+import { MAIN_LINKS } from "@/lib/site";
 
 export interface MenuGroup {
   heading: string;
@@ -74,30 +75,16 @@ export function Navbar({
                 </div>
               </NavigationMenuContent>
             </NavigationMenuItem>
-            <NavigationMenuItem>
-              <NavigationMenuLink
-                asChild
-                className={navigationMenuTriggerStyle()}
-              >
-                <Link href="/accessories">Accessories</Link>
-              </NavigationMenuLink>
-            </NavigationMenuItem>
-            <NavigationMenuItem>
-              <NavigationMenuLink
-                asChild
-                className={navigationMenuTriggerStyle()}
-              >
-                <Link href="/printer-repair">Repairs</Link>
-              </NavigationMenuLink>
-            </NavigationMenuItem>
-            <NavigationMenuItem>
-              <NavigationMenuLink
-                asChild
-                className={navigationMenuTriggerStyle()}
-              >
-                <Link href="/#contact">Visit us</Link>
-              </NavigationMenuLink>
-            </NavigationMenuItem>
+            {MAIN_LINKS.map(({ label, href }) => (
+              <NavigationMenuItem key={href}>
+                <NavigationMenuLink
+                  asChild
+                  className={navigationMenuTriggerStyle()}
+                >
+                  <Link href={href}>{label}</Link>
+                </NavigationMenuLink>
+              </NavigationMenuItem>
+            ))}
           </NavigationMenuList>
         </NavigationMenu>
 

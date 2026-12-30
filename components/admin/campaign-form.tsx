@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { toast } from "sonner";
 import { saveSetting } from "@/app/admin/actions";
 import {
   Field,
@@ -40,11 +39,10 @@ export function CampaignForm({ initial }: { initial: Campaign }) {
     // The other fields are hidden while the offer is off, so keep them as saved.
     const next = campaign.enabled ? campaign : { ...saved, enabled: false };
     startSaving(async () => {
-      const isSaved = await runAction(saveSetting("campaign", next));
-      if (!isSaved) return;
-      setSaved(next);
-      setCampaign(next);
-      toast.success("Offer saved");
+      if (await runAction(saveSetting("campaign", next), "Offer saved")) {
+        setSaved(next);
+        setCampaign(next);
+      }
     });
   }
 

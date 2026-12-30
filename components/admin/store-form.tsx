@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { toast } from "sonner";
 import { saveSetting } from "@/app/admin/actions";
 import { ChoiceField, Field, Section } from "@/components/admin/field";
 import { runAction } from "@/components/admin/run-action";
@@ -18,8 +17,7 @@ export function StoreForm({ initial }: { initial: StoreDetails }) {
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     startSaving(async () => {
-      const isSaved = await runAction(saveSetting("store", store));
-      if (isSaved) toast.success("Store details saved");
+      await runAction(saveSetting("store", store), "Store details saved");
     });
   }
 

@@ -13,6 +13,13 @@ export const SOCIAL_LINKS = [
   { label: "TikTok", href: "https://www.tiktok.com/@huzaifacomputer" },
 ];
 
+/** Pages in the main menu, after the printers. */
+export const MAIN_LINKS = [
+  { label: "Accessories", href: "/accessories" },
+  { label: "Repairs", href: "/printer-repair" },
+  { label: "Visit us", href: "/#contact" },
+];
+
 export const SITE_URL = (
   process.env.NEXT_PUBLIC_BASE_URL || "https://www.huzaifacomputer.pk"
 ).replace(/\/+$/, "");
