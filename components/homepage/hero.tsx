@@ -18,7 +18,11 @@ export function Hero({ store }: { store: StoreDetails }) {
             New and used printers
           </h1>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild size="lg" className="h-12 px-6 text-base max-sm:w-full">
+            <Button
+              asChild
+              size="lg"
+              className="h-12 px-6 text-base max-sm:w-full"
+            >
               <Link href="/printers">Browse printers</Link>
             </Button>
             <Button

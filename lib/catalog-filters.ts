@@ -64,7 +64,9 @@ export function parseFilters(kind: CatalogKind, params: SearchParams): Filters {
   const selected: Filters["selected"] = {};
   for (const facet of FACETS[kind]) {
     const wanted = toArray(params[facet.key]).map((v) => v.toLowerCase());
-    const values = facet.options.filter((o) => wanted.includes(o.toLowerCase()));
+    const values = facet.options.filter((o) =>
+      wanted.includes(o.toLowerCase()),
+    );
     if (values.length) selected[facet.key] = values;
   }
   const sort = String(params.sort);
@@ -109,7 +111,9 @@ export function applyFilters(items: CatalogItem[], filters: Filters) {
         words.every((word) => text.includes(word)) &&
         (!filters.offersOnly || Boolean(item.price?.original)) &&
         Object.entries(filters.selected).every(([key, wanted]) =>
-          [item[key as Facet["key"]]].flat().some((v) => v && wanted.includes(v)),
+          [item[key as Facet["key"]]]
+            .flat()
+            .some((v) => v && wanted.includes(v)),
         )
       );
     })
@@ -127,8 +131,9 @@ export function getUsefulFacets(kind: CatalogKind, items: CatalogItem[]) {
       options: facet.options
         .map((value) => ({
           value,
-          count: items.filter((item) => [item[facet.key]].flat().includes(value))
-            .length,
+          count: items.filter((item) =>
+            [item[facet.key]].flat().includes(value),
+          ).length,
         }))
         .filter((option) => option.count > 0),
     }))

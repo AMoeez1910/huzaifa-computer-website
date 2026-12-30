@@ -5,7 +5,10 @@ import { absoluteUrl } from "@/lib/site";
 import type { CatalogItem } from "@/types/catalog";
 
 function lastChange(items: CatalogItem[]) {
-  return items.map((item) => item.updatedAt).sort().at(-1);
+  return items
+    .map((item) => item.updatedAt)
+    .sort()
+    .at(-1);
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

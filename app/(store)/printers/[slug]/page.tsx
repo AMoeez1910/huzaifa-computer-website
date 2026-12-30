@@ -1,4 +1,7 @@
-import { ProductPage, productMetadata } from "@/components/catalog/product-page";
+import {
+  ProductPage,
+  productMetadata,
+} from "@/components/catalog/product-page";
 import { getItems } from "@/lib/catalog";
 
 type Props = { params: Promise<{ slug: string }> };

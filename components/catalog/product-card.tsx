@@ -57,7 +57,10 @@ export function ProductCard({
       </div>
       <div className="flex flex-1 flex-col gap-1 px-1 pt-3">
         <h3 className="text-sm leading-snug font-semibold tracking-normal sm:text-base">
-          <Link href={item.href} className="underline-offset-4 outline-none group-hover:underline after:absolute after:inset-0">
+          <Link
+            href={item.href}
+            className="underline-offset-4 outline-none group-hover:underline after:absolute after:inset-0"
+          >
             {item.name}
           </Link>
         </h3>

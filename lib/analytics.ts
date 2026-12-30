@@ -9,10 +9,7 @@ declare global {
 
 /** GA4 events. Names follow Google's recommended list so reports work as is. */
 type AnalyticsEvent =
-  | "generate_lead"
-  | "search"
-  | "select_promotion"
-  | "view_item";
+  "generate_lead" | "search" | "select_promotion" | "view_item";
 
 export function track(
   event: AnalyticsEvent,

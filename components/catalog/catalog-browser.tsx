@@ -51,9 +51,7 @@ export function CatalogBrowser({
   const [filters, setFilters] = useState(initialFilters ?? EMPTY_FILTERS);
   const facets = useMemo(() => getUsefulFacets(kind, items), [kind, items]);
   const visible = useMemo(() => applyFilters(items, filters), [items, filters]);
-  const hasOffers = items.some(
-    (item) => !item.soldOut && item.price?.original,
-  );
+  const hasOffers = items.some((item) => !item.soldOut && item.price?.original);
 
   const activeCount =
     Number(filters.offersOnly) +

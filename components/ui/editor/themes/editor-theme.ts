@@ -1,4 +1,4 @@
-import { EditorThemeClasses } from "lexical"
+import { EditorThemeClasses } from "lexical";
 
 export const editorTheme: EditorThemeClasses = {
   ltr: "text-left",
@@ -45,4 +45,4 @@ export const editorTheme: EditorThemeClasses = {
     underline: "underline",
     underlineStrikethrough: "[text-decoration:underline_line-through]",
   },
-}
+};

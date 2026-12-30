@@ -73,7 +73,12 @@ export default function AdminLoginPage() {
               {error}
             </p>
           )}
-          <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
+          <Button
+            type="submit"
+            size="lg"
+            className="w-full"
+            disabled={isLoading}
+          >
             {isLoading ? "Signing in…" : "Sign in"}
           </Button>
         </form>

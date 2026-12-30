@@ -1,5 +1,10 @@
 import type { Campaign } from "@/lib/settings-schema";
-import type { CatalogItem, CatalogKind, CatalogRow, Price } from "@/types/catalog";
+import type {
+  CatalogItem,
+  CatalogKind,
+  CatalogRow,
+  Price,
+} from "@/types/catalog";
 
 const pkr = new Intl.NumberFormat("en-PK", { maximumFractionDigits: 0 });
 
@@ -45,7 +50,11 @@ export function priceFacts(items: CatalogItem[]): PriceFact[] {
 
   // A group that covers the whole list would only repeat the lowest price.
   const groups = [
-    { label: "Print, scan and copy (3 in 1)", field: "function", value: "All-in-One" },
+    {
+      label: "Print, scan and copy (3 in 1)",
+      field: "function",
+      value: "All-in-One",
+    },
     { label: "Color", field: "type", value: "Color" },
     { label: "New", field: "condition", value: "New" },
   ] as const;

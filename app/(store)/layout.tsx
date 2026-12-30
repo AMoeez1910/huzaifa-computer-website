@@ -72,7 +72,10 @@ export default async function StoreLayout({
           { label: "Printer repair", href: "/printer-repair" },
           ...links
             .filter((link) => link.group === "Brand")
-            .map((link) => ({ label: `${link.label} printers`, href: link.href })),
+            .map((link) => ({
+              label: `${link.label} printers`,
+              href: link.href,
+            })),
         ]}
       />
     </div>

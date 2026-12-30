@@ -126,7 +126,9 @@ export async function productShareImage(kind: CatalogKind, slug: string) {
 
   return new ImageResponse(
     <Frame>
-      {photo && <img src={photo} width={PHOTO_SIZE} height={PHOTO_SIZE} alt="" />}
+      {photo && (
+        <img src={photo} width={PHOTO_SIZE} height={PHOTO_SIZE} alt="" />
+      )}
       <div
         style={{ flex: 1, display: "flex", flexDirection: "column", gap: 22 }}
       >

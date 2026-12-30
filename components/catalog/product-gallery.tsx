@@ -40,13 +40,13 @@ export function ProductGallery({
   return (
     <div className="space-y-3">
       <div className="relative">
-        <div
-          ref={emblaRef}
-          className="overflow-hidden rounded-2xl"
-        >
+        <div ref={emblaRef} className="overflow-hidden rounded-2xl">
           <div className="flex">
             {images.map((src, index) => (
-              <div key={src} className="relative aspect-4/3 min-w-0 flex-[0_0_100%] bg-muted">
+              <div
+                key={src}
+                className="relative aspect-4/3 min-w-0 flex-[0_0_100%] bg-muted"
+              >
                 <Image
                   src={src}
                   alt={index === 0 ? name : `${name}, photo ${index + 1}`}

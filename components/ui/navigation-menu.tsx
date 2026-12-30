@@ -19,7 +19,7 @@ function NavigationMenu({
       data-viewport={viewport}
       className={cn(
         "group/navigation-menu relative flex max-w-max flex-1 items-center justify-center",
-        className
+        className,
       )}
       {...props}
     >
@@ -38,7 +38,7 @@ function NavigationMenuList({
       data-slot="navigation-menu-list"
       className={cn(
         "group flex flex-1 list-none items-center justify-center gap-1",
-        className
+        className,
       )}
       {...props}
     />
@@ -59,7 +59,7 @@ function NavigationMenuItem({
 }
 
 const navigationMenuTriggerStyle = cva(
-  "group inline-flex h-9 w-max items-center justify-center rounded-md bg-transparent px-4 py-2 text-sm font-medium hover:bg-muted hover:text-foreground focus:bg-muted focus:text-foreground disabled:pointer-events-none disabled:opacity-50 data-[state=open]:hover:bg-muted data-[state=open]:text-foreground data-[state=open]:focus:bg-muted data-[state=open]:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-ring"
+  "group inline-flex h-9 w-max items-center justify-center rounded-md bg-transparent px-4 py-2 text-sm font-medium hover:bg-muted hover:text-foreground focus:bg-muted focus:text-foreground disabled:pointer-events-none disabled:opacity-50 data-[state=open]:hover:bg-muted data-[state=open]:text-foreground data-[state=open]:focus:bg-muted data-[state=open]:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-ring",
 );
 
 function NavigationMenuTrigger({
@@ -94,7 +94,7 @@ function NavigationMenuContent({
         "left-0 top-0 w-full p-2 md:absolute md:w-auto",
         // Animations
         "data-[motion^=from-]:animate-in data-[motion^=to-]:animate-out data-[motion^=from-]:fade-in data-[motion^=to-]:fade-out data-[motion=from-end]:slide-in-from-right-52 data-[motion=from-start]:slide-in-from-left-52 data-[motion=to-end]:slide-out-to-right-52 data-[motion=to-start]:slide-out-to-left-52",
-        className
+        className,
       )}
       {...props}
     />
@@ -112,7 +112,7 @@ function NavigationMenuViewport({
           "origin-top-center relative mt-1.5 overflow-hidden rounded-md border shadow-md transition-[width,height] duration-300",
           "bg-background text-popover-foreground",
           "h-(--radix-navigation-menu-viewport-height) w-full md:w-(--radix-navigation-menu-viewport-width)",
-          className
+          className,
         )}
         {...props}
       />
@@ -130,7 +130,7 @@ function NavigationMenuLink({
       className={cn(
         "block select-none space-y-1 rounded-md p-3 leading-none no-underline transition-colors focus-visible:outline-2 focus-visible:outline-ring",
         "hover:bg-muted hover:text-accent-foreground focus:bg-muted focus:text-accent-foreground",
-        className
+        className,
       )}
       {...props}
     />
@@ -145,7 +145,7 @@ function NavigationMenuIndicator({
       data-slot="navigation-menu-indicator"
       className={cn(
         "data-[state=visible]:animate-in data-[state=hidden]:animate-out data-[state=hidden]:fade-out data-[state=visible]:fade-in top-full z-[1] flex h-1.5 items-end justify-center overflow-hidden",
-        className
+        className,
       )}
       {...props}
     >

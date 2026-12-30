@@ -10,7 +10,9 @@ import type { CatalogItem } from "@/types/catalog";
 export const revalidate = 300;
 
 function productLine(item: CatalogItem) {
-  const price = item.price ? formatPrice(item.price.amount) : "Ask for the price";
+  const price = item.price
+    ? formatPrice(item.price.amount)
+    : "Ask for the price";
   const stock = item.soldOut ? "Sold out" : "In stock";
   return `- [${item.name}](${absoluteUrl(item.href)}): ${summarise(item)} ${price}. ${stock}.`;
 }

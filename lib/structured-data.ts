@@ -87,7 +87,11 @@ export function productJsonLd(item: CatalogItem, description: string) {
           item.condition === "Used"
             ? "https://schema.org/UsedCondition"
             : "https://schema.org/NewCondition",
-        seller: { "@id": STORE_ID, "@type": "ElectronicsStore", name: SITE_NAME },
+        seller: {
+          "@id": STORE_ID,
+          "@type": "ElectronicsStore",
+          name: SITE_NAME,
+        },
       },
     }),
   };

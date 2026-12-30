@@ -87,7 +87,10 @@ export function Footer({
             </caption>
             <tbody>
               {groupDays(store.openDays).map(({ days, isOpen }) => (
-                <tr key={days} className={isOpen ? "" : "text-muted-foreground"}>
+                <tr
+                  key={days}
+                  className={isOpen ? "" : "text-muted-foreground"}
+                >
                   <th scope="row" className="py-1 font-normal">
                     {days}
                   </th>

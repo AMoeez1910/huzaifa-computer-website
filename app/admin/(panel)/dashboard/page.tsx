@@ -9,5 +9,7 @@ export default async function ProductsPage({
 }) {
   const { tab } = await searchParams;
   const kind: CatalogKind = tab === "accessories" ? "accessories" : "printers";
-  return <ProductTable key={kind} kind={kind} rows={await getAdminRows(kind)} />;
+  return (
+    <ProductTable key={kind} kind={kind} rows={await getAdminRows(kind)} />
+  );
 }

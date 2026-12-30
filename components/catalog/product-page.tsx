@@ -87,10 +87,7 @@ function SpecValue({
   const collection = findCollectionFor(value, kind, items);
   if (!collection) return text;
   return (
-    <Link
-      href={`/collections/${collection.slug}`}
-      className={QUIET_LINK}
-    >
+    <Link href={`/collections/${collection.slug}`} className={QUIET_LINK}>
       {text}
     </Link>
   );
@@ -173,9 +170,7 @@ export async function ProductPage({
               </span>
             )}
           </div>
-          <p className="mt-3 font-medium">
-            {stockLine}
-          </p>
+          <p className="mt-3 font-medium">{stockLine}</p>
 
           <div className="mt-6 hidden gap-3 sm:flex">
             <Button asChild size="lg" className="h-12 flex-1 text-base">
