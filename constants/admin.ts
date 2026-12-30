@@ -31,7 +31,7 @@ export const PRODUCT_VIEWS = {
     matches: (row: CatalogRow) => Boolean(row.discount),
   },
   soldOut: {
-    label: "Sold out",
+    label: "Out of stock",
     matches: (row: CatalogRow) => Boolean(row.sold_out),
   },
   hidden: { label: "Hidden", matches: (row: CatalogRow) => !row.is_active },

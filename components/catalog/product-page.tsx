@@ -4,6 +4,7 @@ import { PriceTag } from "@/components/catalog/price-tag";
 import { ProductGallery } from "@/components/catalog/product-gallery";
 import { ProductGrid } from "@/components/catalog/product-grid";
 import { ProductSpecs } from "@/components/catalog/product-specs";
+import { StockBadge } from "@/components/catalog/stock-badge";
 import { ViewItemEvent } from "@/components/catalog/view-item-event";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { ContactButton } from "@/components/shared/contact-button";
@@ -108,7 +109,10 @@ export const ProductPage = async ({ kind, slug }: ProductPageProps) => {
               </span>
             )}
           </div>
-          <p className="mt-3 font-medium">{orderText.stock}</p>
+          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <StockBadge soldOut={item.soldOut} className="text-sm" />
+            {orderText.note && <p>{orderText.note}</p>}
+          </div>
 
           <div className="mt-6 hidden gap-3 sm:flex">
             <ContactButton {...orderButton} placement="product" />
