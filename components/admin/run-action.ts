@@ -1,10 +1,10 @@
 import { toast } from "sonner";
 import type { ActionResult } from "@/app/admin/actions";
 
-export async function runAction(
+export const runAction = async (
   action: Promise<ActionResult>,
   successMessage: string,
-) {
+) => {
   const result = await action.catch((error): ActionResult => {
     console.error(error);
     return {
@@ -16,4 +16,4 @@ export async function runAction(
   if (result.ok) toast.success(successMessage);
   else toast.error(result.message);
   return result.ok;
-}
+};

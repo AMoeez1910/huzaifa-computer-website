@@ -8,11 +8,9 @@ import type {
 
 const pkr = new Intl.NumberFormat("en-PK", { maximumFractionDigits: 0 });
 
-export function formatPrice(amount: number) {
-  return `PKR ${pkr.format(amount)}`;
-}
+export const formatPrice = (amount: number) => `PKR ${pkr.format(amount)}`;
 
-export function stockSummary(items: CatalogItem[]) {
+export const stockSummary = (items: CatalogItem[]) => {
   const inStock = items.filter((item) => !item.soldOut);
   if (inStock.length === 0) return "";
   const prices = inStock.flatMap((item) => item.price?.amount ?? []);
@@ -20,7 +18,7 @@ export function stockSummary(items: CatalogItem[]) {
     ? `, from ${formatPrice(Math.min(...prices))}`
     : "";
   return `${inStock.length} in stock${from}.`;
-}
+};
 
 interface PriceFact {
   label: string;
@@ -29,7 +27,7 @@ interface PriceFact {
   price: number;
 }
 
-export function priceFacts(items: CatalogItem[]): PriceFact[] {
+export const priceFacts = (items: CatalogItem[]): PriceFact[] => {
   const priced = items
     .flatMap((item) =>
       item.soldOut || !item.price ? [] : { item, price: item.price.amount },
@@ -56,24 +54,24 @@ export function priceFacts(items: CatalogItem[]): PriceFact[] {
         : [];
     }),
   ];
-}
+};
 
-function campaignCovers(
+const campaignCovers = (
   campaign: Campaign,
   kind: CatalogKind,
   brand: string | null,
-) {
+) => {
   const kindMatches =
     campaign.appliesTo === "all" || campaign.appliesTo === kind;
   const brandMatches = !campaign.brand || campaign.brand === brand;
   return kindMatches && brandMatches;
-}
+};
 
-export function getPrice(
+export const getPrice = (
   row: Pick<CatalogRow, "price" | "discount" | "brand">,
   kind: CatalogKind,
   liveCampaign: Campaign | null,
-): Price | null {
+): Price | null => {
   if (!row.price || row.price <= 0) return null;
 
   const campaignPercent =
@@ -90,4 +88,4 @@ export function getPrice(
     original: row.price,
     percentOff,
   };
-}
+};

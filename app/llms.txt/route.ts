@@ -9,15 +9,15 @@ import type { CatalogItem } from "@/types/catalog";
 
 export const revalidate = 300;
 
-function productLine(item: CatalogItem) {
+const productLine = (item: CatalogItem) => {
   const price = item.price
     ? formatPrice(item.price.amount)
     : "Ask for the price";
   const stock = item.soldOut ? "Sold out" : "In stock";
   return `- [${item.name}](${absoluteUrl(item.href)}): ${summarise(item)} ${price}. ${stock}.`;
-}
+};
 
-export async function GET() {
+export const GET = async () => {
   const [{ store }, printers, accessories] = await Promise.all([
     getSettings(),
     getItems("printers"),
@@ -57,4 +57,4 @@ ${accessories.map(productLine).join("\n")}
   return new Response(text, {
     headers: { "Content-Type": "text/plain; charset=utf-8" },
   });
-}
+};

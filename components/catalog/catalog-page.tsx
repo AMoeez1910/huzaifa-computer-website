@@ -9,15 +9,7 @@ import { getStockedCollections } from "@/lib/collections";
 import { itemListJsonLd, type Crumb } from "@/lib/structured-data";
 import type { CatalogItem, CatalogKind } from "@/types/catalog";
 
-export async function CatalogPage({
-  kind,
-  title,
-  priceTitle,
-  intro,
-  crumbs,
-  items,
-  initialFilters,
-}: {
+interface CatalogPageProps {
   kind: CatalogKind;
   title: string;
   priceTitle: string;
@@ -25,7 +17,17 @@ export async function CatalogPage({
   crumbs: Crumb[];
   items: CatalogItem[];
   initialFilters?: Filters;
-}) {
+}
+
+export const CatalogPage = async ({
+  kind,
+  title,
+  priceTitle,
+  intro,
+  crumbs,
+  items,
+  initialFilters,
+}: CatalogPageProps) => {
   const currentHref = crumbs.at(-1)?.href;
   const otherCollections = getStockedCollections(await getItems(kind))
     .map(({ slug, title }) => ({ href: `/collections/${slug}`, label: title }))
@@ -69,4 +71,4 @@ export async function CatalogPage({
       )}
     </div>
   );
-}
+};

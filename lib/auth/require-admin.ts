@@ -12,6 +12,6 @@ export const getAdminUser = cache(async () => {
   return isAdmin ? data.user : null;
 });
 
-export async function requireAdmin() {
+export const requireAdmin = async () => {
   if (!(await getAdminUser())) redirect("/admin/login");
-}
+};

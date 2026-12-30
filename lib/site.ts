@@ -21,14 +21,13 @@ export const SITE_URL = (
   process.env.NEXT_PUBLIC_BASE_URL || "https://www.huzaifacomputer.pk"
 ).replace(/\/+$/, "");
 
-export function sitePhoto(file: string) {
+export const sitePhoto = (file: string) => {
   const bucket = encodeURIComponent(process.env.NEXT_PUBLIC_SUPABASE_BUCKET!);
   return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${bucket}/site/${file}`;
-}
+};
 
 export const IS_PRODUCTION =
   process.env.NEXT_PUBLIC_ENVIRONMENT === "Production";
 
-export function absoluteUrl(path = "/") {
-  return path === "/" ? SITE_URL : `${SITE_URL}${path}`;
-}
+export const absoluteUrl = (path = "/") =>
+  path === "/" ? SITE_URL : `${SITE_URL}${path}`;

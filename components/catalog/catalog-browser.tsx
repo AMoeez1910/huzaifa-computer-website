@@ -38,15 +38,17 @@ import type { CatalogItem, CatalogKind } from "@/types/catalog";
 
 const EAGER_IMAGES = 4;
 
-export function CatalogBrowser({
-  kind,
-  items,
-  initialFilters,
-}: {
+interface CatalogBrowserProps {
   kind: CatalogKind;
   items: CatalogItem[];
   initialFilters?: Filters;
-}) {
+}
+
+export const CatalogBrowser = ({
+  kind,
+  items,
+  initialFilters,
+}: CatalogBrowserProps) => {
   const [filters, setFilters] = useState(initialFilters ?? EMPTY_FILTERS);
   const facets = useMemo(() => getUsefulFacets(kind, items), [kind, items]);
   const visible = useMemo(() => applyFilters(items, filters), [items, filters]);
@@ -57,7 +59,7 @@ export function CatalogBrowser({
     Object.values(filters.selected).reduce((sum, v) => sum + v.length, 0);
   const isFiltered = activeCount > 0 || filters.search.trim() !== "";
 
-  function update(change: Partial<Filters>) {
+  const update = (change: Partial<Filters>) => {
     const next = { ...filters, ...change };
     setFilters(next);
     window.history.replaceState(
@@ -65,7 +67,7 @@ export function CatalogBrowser({
       "",
       window.location.pathname + toQueryString(next),
     );
-  }
+  };
 
   const readsAddress = !initialFilters;
   useEffect(() => {
@@ -88,7 +90,7 @@ export function CatalogBrowser({
     return () => clearTimeout(timer);
   }, [filters.search, visible.length]);
 
-  function toggle(key: (typeof facets)[number]["key"], value: string) {
+  const toggle = (key: (typeof facets)[number]["key"], value: string) => {
     const current = filters.selected[key] ?? [];
     const next = current.includes(value)
       ? current.filter((v) => v !== value)
@@ -96,7 +98,7 @@ export function CatalogBrowser({
     const selected = { ...filters.selected, [key]: next };
     if (next.length === 0) delete selected[key];
     update({ selected });
-  }
+  };
 
   const clear = () => update({ ...EMPTY_FILTERS, sort: filters.sort });
 
@@ -249,33 +251,33 @@ export function CatalogBrowser({
       </div>
     </div>
   );
-}
+};
 
-function FilterOption({
-  id,
-  label,
-  count,
-  checked,
-  onChange,
-}: {
+interface FilterOptionProps {
   id: string;
   label: string;
   count?: number;
   checked: boolean;
   onChange: () => void;
-}) {
-  return (
-    <label
-      htmlFor={id}
-      className="flex min-h-10 cursor-pointer items-center gap-3 lg:min-h-8 lg:text-sm"
-    >
-      <Checkbox id={id} checked={checked} onCheckedChange={onChange} />
-      {label}
-      {count !== undefined && (
-        <span className="ml-auto text-muted-foreground tabular-nums">
-          {count}
-        </span>
-      )}
-    </label>
-  );
 }
+
+const FilterOption = ({
+  id,
+  label,
+  count,
+  checked,
+  onChange,
+}: FilterOptionProps) => (
+  <label
+    htmlFor={id}
+    className="flex min-h-10 cursor-pointer items-center gap-3 lg:min-h-8 lg:text-sm"
+  >
+    <Checkbox id={id} checked={checked} onCheckedChange={onChange} />
+    {label}
+    {count !== undefined && (
+      <span className="ml-auto text-muted-foreground tabular-nums">
+        {count}
+      </span>
+    )}
+  </label>
+);

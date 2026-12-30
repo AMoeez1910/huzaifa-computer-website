@@ -27,7 +27,7 @@ function ToggleGroupItem(
       data-variant="outline"
       data-size="lg"
       data-spacing={2}
-      className="inline-flex h-10 w-auto min-w-0 shrink-0 items-center justify-center rounded-md border border-input bg-transparent px-3 text-sm font-medium whitespace-nowrap shadow-xs outline-none transition-[color,box-shadow] hover:bg-accent hover:text-accent-foreground focus:z-10 focus-visible:z-10 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+      className="inline-flex h-10 w-auto min-w-0 shrink-0 items-center justify-center rounded-md border border-input bg-transparent px-3 text-sm font-medium whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none hover:bg-accent hover:text-accent-foreground focus:z-10 focus-visible:z-10 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
       {...props}
     />
   );

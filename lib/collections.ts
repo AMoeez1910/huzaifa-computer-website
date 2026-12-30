@@ -201,33 +201,30 @@ export const COLLECTIONS: Collection[] = [
   ),
 ];
 
-export function getCollection(slug: string) {
-  return COLLECTIONS.find((collection) => collection.slug === slug) ?? null;
-}
+export const getCollection = (slug: string) =>
+  COLLECTIONS.find((collection) => collection.slug === slug) ?? null;
 
-export function getStockedCollections(items: CatalogItem[]) {
-  return COLLECTIONS.filter((collection) =>
+export const getStockedCollections = (items: CatalogItem[]) =>
+  COLLECTIONS.filter((collection) =>
     items.some(
       (item) => item.kind === collection.kind && collection.matches(item),
     ),
   );
-}
 
-export function findCollectionFor(
+export const findCollectionFor = (
   detail: string,
   kind: CatalogKind,
   items: CatalogItem[],
-) {
+) => {
   const collection = COLLECTIONS.find(
     (c) => c.kind === kind && c.label.toLowerCase() === detail.toLowerCase(),
   );
   return collection && isWorthIndexing(items.filter(collection.matches))
     ? collection
     : null;
-}
+};
 
 const MIN_ITEMS_FOR_SEARCH = 2;
 
-export function isWorthIndexing(items: CatalogItem[]) {
-  return items.length >= MIN_ITEMS_FOR_SEARCH;
-}
+export const isWorthIndexing = (items: CatalogItem[]) =>
+  items.length >= MIN_ITEMS_FOR_SEARCH;

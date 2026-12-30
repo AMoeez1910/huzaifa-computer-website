@@ -24,12 +24,12 @@ interface WriteResult {
   error: { message: string } | null;
 }
 
-async function runAsAdmin(
+const runAsAdmin = async (
   tag: CacheTag,
   change: (
     supabase: Awaited<ReturnType<typeof createClient>>,
   ) => Promise<WriteResult>,
-): Promise<ActionResult> {
+): Promise<ActionResult> => {
   if (!(await getAdminUser())) {
     return { ok: false, message: "You are signed out. Sign in and try again." };
   }
@@ -58,14 +58,14 @@ async function runAsAdmin(
   }
   updateTag(tag);
   return { ok: true };
-}
+};
 
-export async function saveProduct(
+export const saveProduct = async (
   kindInput: string,
   id: string | number | null,
   input: unknown,
-): Promise<ActionResult> {
-  return runAsAdmin("catalog", async (supabase) => {
+): Promise<ActionResult> =>
+  runAsAdmin("catalog", async (supabase) => {
     const kind = kindSchema.parse(kindInput);
     const values = productSchemas[kind].parse(input);
     const table = supabase.from(kind);
@@ -73,14 +73,13 @@ export async function saveProduct(
       ? table.insert(values).select("id")
       : table.update(values).eq("id", idSchema.parse(id)).select("id");
   });
-}
 
-export async function updateProduct(
+export const updateProduct = async (
   kindInput: string,
   id: string | number,
   patch: ProductPatch,
-): Promise<ActionResult> {
-  return runAsAdmin("catalog", async (supabase) => {
+): Promise<ActionResult> =>
+  runAsAdmin("catalog", async (supabase) => {
     const kind = kindSchema.parse(kindInput);
     return supabase
       .from(kind)
@@ -88,13 +87,12 @@ export async function updateProduct(
       .eq("id", idSchema.parse(id))
       .select("id");
   });
-}
 
-export async function deleteProduct(
+export const deleteProduct = async (
   kindInput: string,
   id: string | number,
-): Promise<ActionResult> {
-  return runAsAdmin("catalog", async (supabase) => {
+): Promise<ActionResult> =>
+  runAsAdmin("catalog", async (supabase) => {
     const kind = kindSchema.parse(kindInput);
     return supabase
       .from(kind)
@@ -102,23 +100,21 @@ export async function deleteProduct(
       .eq("id", idSchema.parse(id))
       .select("id");
   });
-}
 
-export async function saveSetting(
+export const saveSetting = async (
   key: SettingKey,
   input: unknown,
-): Promise<ActionResult> {
-  return runAsAdmin("settings", async (supabase) => {
+): Promise<ActionResult> =>
+  runAsAdmin("settings", async (supabase) => {
     const value = settingSchemas[key].parse(input);
     return supabase
       .from("site_settings")
       .upsert({ key, value, updated_at: new Date().toISOString() })
       .select("key");
   });
-}
 
-export async function signOut() {
+export const signOut = async () => {
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/admin/login");
-}
+};

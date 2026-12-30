@@ -14,20 +14,20 @@ export const metadata: Metadata = pageMetadata({
   path: "/printers",
 });
 
-export default async function PrintersPage({
-  searchParams,
-}: {
+interface PrintersPageProps {
   searchParams: Promise<SearchParams>;
-}) {
-  return (
-    <CatalogPage
-      kind="printers"
-      title="Printers"
-      priceTitle={PRICE_TITLE}
-      intro="New and used printers in stock, with prices in PKR. We deliver all over Pakistan."
-      crumbs={[CATALOG_CRUMBS.printers]}
-      items={await getItems("printers")}
-      initialFilters={parseFilters("printers", await searchParams)}
-    />
-  );
 }
+
+const PrintersPage = async ({ searchParams }: PrintersPageProps) => (
+  <CatalogPage
+    kind="printers"
+    title="Printers"
+    priceTitle={PRICE_TITLE}
+    intro="New and used printers in stock, with prices in PKR. We deliver all over Pakistan."
+    crumbs={[CATALOG_CRUMBS.printers]}
+    items={await getItems("printers")}
+    initialFilters={parseFilters("printers", await searchParams)}
+  />
+);
+
+export default PrintersPage;

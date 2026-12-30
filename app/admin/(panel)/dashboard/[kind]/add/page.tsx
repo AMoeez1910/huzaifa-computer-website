@@ -3,13 +3,15 @@ import { ProductForm } from "@/components/admin/product-form";
 import { getAdminRow, getPrintersToMatch } from "@/lib/admin-catalog";
 import { CATALOG_KINDS } from "@/types/catalog";
 
-export default async function AddProductPage({
-  params,
-  searchParams,
-}: {
+interface AddProductPageProps {
   params: Promise<{ kind: string }>;
   searchParams: Promise<{ copy?: string }>;
-}) {
+}
+
+const AddProductPage = async ({
+  params,
+  searchParams,
+}: AddProductPageProps) => {
   const { kind } = await params;
   const match = CATALOG_KINDS.find((k) => k === kind);
   if (!match) notFound();
@@ -26,4 +28,6 @@ export default async function AddProductPage({
       printers={printers}
     />
   );
-}
+};
+
+export default AddProductPage;

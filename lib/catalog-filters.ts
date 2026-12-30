@@ -58,7 +58,10 @@ export type SearchParams = Record<string, string | string[] | undefined>;
 const toArray = (value: string | string[] | undefined) =>
   value === undefined ? [] : [value].flat();
 
-export function parseFilters(kind: CatalogKind, params: SearchParams): Filters {
+export const parseFilters = (
+  kind: CatalogKind,
+  params: SearchParams,
+): Filters => {
   const selected: Filters["selected"] = {};
   for (const facet of FACETS[kind]) {
     const wanted = toArray(params[facet.key]).map((v) => v.toLowerCase());
@@ -74,9 +77,9 @@ export function parseFilters(kind: CatalogKind, params: SearchParams): Filters {
     offersOnly: params.offers === "true",
     selected,
   };
-}
+};
 
-export function toQueryString(filters: Filters) {
+export const toQueryString = (filters: Filters) => {
   const params = new URLSearchParams();
   if (filters.search.trim()) params.set("search", filters.search.trim());
   if (filters.offersOnly) params.set("offers", "true");
@@ -86,7 +89,7 @@ export function toQueryString(filters: Filters) {
   if (filters.sort !== "newest") params.set("sort", filters.sort);
   const query = params.toString();
   return query && `?${query}`;
-}
+};
 
 const priceOf = (item: CatalogItem) => item.price?.amount ?? Infinity;
 
@@ -97,7 +100,7 @@ const COMPARE: Record<SortKey, (a: CatalogItem, b: CatalogItem) => number> = {
   name: (a, b) => a.name.localeCompare(b.name, "en", { numeric: true }),
 };
 
-export function applyFilters(items: CatalogItem[], filters: Filters) {
+export const applyFilters = (items: CatalogItem[], filters: Filters) => {
   const words = filters.search.toLowerCase().split(/\s+/).filter(Boolean);
 
   return items
@@ -127,10 +130,10 @@ export function applyFilters(items: CatalogItem[], filters: Filters) {
       (a, b) =>
         Number(a.soldOut) - Number(b.soldOut) || COMPARE[filters.sort](a, b),
     );
-}
+};
 
-export function getUsefulFacets(kind: CatalogKind, items: CatalogItem[]) {
-  return FACETS[kind]
+export const getUsefulFacets = (kind: CatalogKind, items: CatalogItem[]) =>
+  FACETS[kind]
     .map((facet) => ({
       ...facet,
       options: facet.options
@@ -143,4 +146,3 @@ export function getUsefulFacets(kind: CatalogKind, items: CatalogItem[]) {
         .filter((option) => option.count > 0),
     }))
     .filter((facet) => facet.options.length > 1);
-}

@@ -5,16 +5,14 @@ import type { CatalogItem } from "@/types/catalog";
 
 const digits = (phone: string) => phone.replace(/\D/g, "");
 
-export function telUrl(store: StoreDetails) {
-  return `tel:+${digits(store.phone)}`;
-}
+export const telUrl = (store: StoreDetails) => `tel:+${digits(store.phone)}`;
 
-export function whatsappUrl(store: StoreDetails, message?: string) {
+export const whatsappUrl = (store: StoreDetails, message?: string) => {
   const url = `https://wa.me/${digits(store.whatsapp)}`;
   return message ? `${url}?text=${encodeURIComponent(message)}` : url;
-}
+};
 
-export function orderMessage(item: CatalogItem) {
+export const orderMessage = (item: CatalogItem) => {
   let opening = "Hi, I would like to order this. Is it available?";
   if (!item.price) opening = "Hi, what is the price of this? Is it available?";
   if (item.soldOut) {
@@ -30,7 +28,7 @@ export function orderMessage(item: CatalogItem) {
   ]
     .filter((line) => line !== null)
     .join("\n");
-}
+};
 
 export const REPAIR_MESSAGE =
   "Hi, my printer needs a repair.\n\nPrinter model:\nWhat is wrong:";
@@ -38,13 +36,12 @@ export const REPAIR_MESSAGE =
 export const BULK_MESSAGE =
   "Hi, I want to buy in bulk.\n\nWhat I need:\nHow many:";
 
-function formatTime(time: string) {
+const formatTime = (time: string) => {
   const [hour, minute] = time.split(":").map(Number);
   const suffix = hour < 12 ? "AM" : "PM";
   const minutes = minute ? `:${String(minute).padStart(2, "0")}` : "";
   return `${hour % 12 || 12}${minutes} ${suffix}`;
-}
+};
 
-export function formatHours(store: StoreDetails) {
-  return `${formatTime(store.opensAt)} to ${formatTime(store.closesAt)}`;
-}
+export const formatHours = (store: StoreDetails) =>
+  `${formatTime(store.opensAt)} to ${formatTime(store.closesAt)}`;

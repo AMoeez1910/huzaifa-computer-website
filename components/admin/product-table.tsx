@@ -39,13 +39,12 @@ const TABS: { kind: CatalogKind; label: string }[] = [
   { kind: "accessories", label: "Toner, ink and paper" },
 ];
 
-export function ProductTable({
-  kind,
-  rows,
-}: {
+interface ProductTableProps {
   kind: CatalogKind;
   rows: CatalogRow[];
-}) {
+}
+
+export const ProductTable = ({ kind, rows }: ProductTableProps) => {
   const [search, setSearch] = useState("");
   const [view, setView] = useState<View>("all");
   const [, startTransition] = useTransition();
@@ -67,12 +66,12 @@ export function ProductTable({
     );
   }, [current, search, view]);
 
-  function change(id: CatalogRow["id"], patch: ProductPatch) {
+  const change = (id: CatalogRow["id"], patch: ProductPatch) => {
     startTransition(async () => {
       applyPatch({ id, patch });
       await runAction(updateProduct(kind, id, patch), "Saved");
     });
-  }
+  };
 
   return (
     <>
@@ -162,31 +161,27 @@ export function ProductTable({
       </div>
     </>
   );
-}
+};
 
-function ColumnNames() {
-  return (
-    <div
-      className="ml-auto hidden gap-x-4 text-xs text-muted-foreground lg:flex"
-      aria-hidden
-    >
-      <span className="w-28">Price</span>
-      <span className="w-14">In stock</span>
-      <span className="w-18">On website</span>
-      <span className="w-16" />
-    </div>
-  );
-}
+const ColumnNames = () => (
+  <div
+    className="ml-auto hidden gap-x-4 text-xs text-muted-foreground lg:flex"
+    aria-hidden
+  >
+    <span className="w-28">Price</span>
+    <span className="w-14">In stock</span>
+    <span className="w-18">On website</span>
+    <span className="w-16" />
+  </div>
+);
 
-function ProductRow({
-  kind,
-  row,
-  onChange,
-}: {
+interface ProductRowProps {
   kind: CatalogKind;
   row: CatalogRow;
   onChange: (patch: ProductPatch) => void;
-}) {
+}
+
+const ProductRow = ({ kind, row, onChange }: ProductRowProps) => {
   const editUrl = `/admin/dashboard/${kind}/edit/${row.id}`;
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3">
@@ -246,74 +241,69 @@ function ProductRow({
       </div>
     </li>
   );
-}
+};
 
-function PriceCell({
-  name,
-  price,
-  canBeEmpty,
-  onSave,
-}: {
+interface PriceCellProps {
   name: string;
   price: number | null;
   canBeEmpty: boolean;
   onSave: (price: number | null) => void;
-}) {
-  return (
-    <label className="text-xs text-muted-foreground">
-      <span className="mb-1 block lg:hidden">Price</span>
-      <Input
-        type="number"
-        inputMode="numeric"
-        min={1}
-        defaultValue={price ?? ""}
-        placeholder={canBeEmpty ? "Ask" : undefined}
-        aria-label={`Price for ${name}`}
-        className="h-9 w-24 text-foreground lg:w-28 tabular-nums"
-        onKeyDown={(event) => {
-          if (event.key === "Enter") event.currentTarget.blur();
-        }}
-        onBlur={(event) => {
-          const field = event.currentTarget;
-          if (field.value === String(price ?? "")) return;
-          if (field.value === "" && canBeEmpty && !field.validity.badInput) {
-            onSave(null);
-            return;
-          }
-          if (field.value === "" || !field.reportValidity()) {
-            field.value = String(price ?? "");
-            return;
-          }
-          onSave(field.valueAsNumber);
-        }}
-      />
-    </label>
-  );
 }
 
-function SwitchCell({
-  label,
-  name,
-  checked,
-  className,
-  onChange,
-}: {
+const PriceCell = ({ name, price, canBeEmpty, onSave }: PriceCellProps) => (
+  <label className="text-xs text-muted-foreground">
+    <span className="mb-1 block lg:hidden">Price</span>
+    <Input
+      type="number"
+      inputMode="numeric"
+      min={1}
+      defaultValue={price ?? ""}
+      placeholder={canBeEmpty ? "Ask" : undefined}
+      aria-label={`Price for ${name}`}
+      className="h-9 w-24 text-foreground tabular-nums lg:w-28"
+      onKeyDown={(event) => {
+        if (event.key === "Enter") event.currentTarget.blur();
+      }}
+      onBlur={(event) => {
+        const field = event.currentTarget;
+        if (field.value === String(price ?? "")) return;
+        if (field.value === "" && canBeEmpty && !field.validity.badInput) {
+          onSave(null);
+          return;
+        }
+        if (field.value === "" || !field.reportValidity()) {
+          field.value = String(price ?? "");
+          return;
+        }
+        onSave(field.valueAsNumber);
+      }}
+    />
+  </label>
+);
+
+interface SwitchCellProps {
   label: string;
   name: string;
   checked: boolean;
   className: string;
   onChange: (checked: boolean) => void;
-}) {
-  return (
-    <label className={cn("text-xs text-muted-foreground", className)}>
-      <span className="mb-1 block lg:hidden">{label}</span>
-      <span className="flex h-9 items-center">
-        <Switch
-          checked={checked}
-          onCheckedChange={onChange}
-          aria-label={`${label}: ${name}`}
-        />
-      </span>
-    </label>
-  );
 }
+
+const SwitchCell = ({
+  label,
+  name,
+  checked,
+  className,
+  onChange,
+}: SwitchCellProps) => (
+  <label className={cn("text-xs text-muted-foreground", className)}>
+    <span className="mb-1 block lg:hidden">{label}</span>
+    <span className="flex h-9 items-center">
+      <Switch
+        checked={checked}
+        onCheckedChange={onChange}
+        aria-label={`${label}: ${name}`}
+      />
+    </span>
+  </label>
+);

@@ -17,63 +17,65 @@ import { MAIN_LINKS } from "@/lib/site";
 
 const LINKS = [{ label: "All printers", href: "/printers" }, ...MAIN_LINKS];
 
-export function MobileMenu({ menu }: { menu: MenuGroup[] }) {
-  return (
-    <Sheet>
-      <SheetTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon-lg"
-          className="lg:hidden"
-          aria-label="Open menu"
-        >
-          <Menu className="size-6" />
-        </Button>
-      </SheetTrigger>
-      <SheetContent className="w-[85%] gap-0 overflow-y-auto pb-8">
-        <SheetHeader>
-          <SheetTitle>Menu</SheetTitle>
-          <SheetDescription className="sr-only">
-            Browse printers and accessories
-          </SheetDescription>
-        </SheetHeader>
-
-        <nav className="px-4">
-          <ul className="border-b pb-3">
-            {LINKS.map((link) => (
-              <li key={link.href}>
-                <SheetClose asChild>
-                  <Link
-                    href={link.href}
-                    className="block py-3 text-lg font-semibold"
-                  >
-                    {link.label}
-                  </Link>
-                </SheetClose>
-              </li>
-            ))}
-          </ul>
-          {menu.map((group) => (
-            <div key={group.heading} className="pt-5">
-              <p className="text-sm text-muted-foreground">{group.heading}</p>
-              <ul className="mt-2 flex flex-wrap gap-2">
-                {group.links.map((link) => (
-                  <li key={link.href}>
-                    <SheetClose asChild>
-                      <Link
-                        href={link.href}
-                        className="flex h-11 items-center rounded-full border px-4 font-medium active:bg-muted"
-                      >
-                        {link.label}
-                      </Link>
-                    </SheetClose>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </nav>
-      </SheetContent>
-    </Sheet>
-  );
+interface MobileMenuProps {
+  menu: MenuGroup[];
 }
+
+export const MobileMenu = ({ menu }: MobileMenuProps) => (
+  <Sheet>
+    <SheetTrigger asChild>
+      <Button
+        variant="ghost"
+        size="icon-lg"
+        className="lg:hidden"
+        aria-label="Open menu"
+      >
+        <Menu className="size-6" />
+      </Button>
+    </SheetTrigger>
+    <SheetContent className="w-[85%] gap-0 overflow-y-auto pb-8">
+      <SheetHeader>
+        <SheetTitle>Menu</SheetTitle>
+        <SheetDescription className="sr-only">
+          Browse printers and accessories
+        </SheetDescription>
+      </SheetHeader>
+
+      <nav className="px-4">
+        <ul className="border-b pb-3">
+          {LINKS.map((link) => (
+            <li key={link.href}>
+              <SheetClose asChild>
+                <Link
+                  href={link.href}
+                  className="block py-3 text-lg font-semibold"
+                >
+                  {link.label}
+                </Link>
+              </SheetClose>
+            </li>
+          ))}
+        </ul>
+        {menu.map((group) => (
+          <div key={group.heading} className="pt-5">
+            <p className="text-sm text-muted-foreground">{group.heading}</p>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {group.links.map((link) => (
+                <li key={link.href}>
+                  <SheetClose asChild>
+                    <Link
+                      href={link.href}
+                      className="flex h-11 items-center rounded-full border px-4 font-medium active:bg-muted"
+                    >
+                      {link.label}
+                    </Link>
+                  </SheetClose>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
+    </SheetContent>
+  </Sheet>
+);

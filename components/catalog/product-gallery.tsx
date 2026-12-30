@@ -7,13 +7,12 @@ import { ChevronLeft, ChevronRight, ImageOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export function ProductGallery({
-  images,
-  name,
-}: {
+interface ProductGalleryProps {
   images: string[];
   name: string;
-}) {
+}
+
+export const ProductGallery = ({ images, name }: ProductGalleryProps) => {
   const [emblaRef, embla] = useEmblaCarousel({ loop: true });
   const [selected, setSelected] = useState(0);
 
@@ -110,4 +109,4 @@ export function ProductGallery({
       )}
     </div>
   );
-}
+};

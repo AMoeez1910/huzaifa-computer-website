@@ -2,13 +2,12 @@ import { cn } from "@/lib/utils";
 import { formatPrice } from "@/lib/pricing";
 import type { Price } from "@/types/catalog";
 
-export function PriceTag({
-  price,
-  size = "sm",
-}: {
+interface PriceTagProps {
   price: Price | null;
   size?: "sm" | "lg";
-}) {
+}
+
+export const PriceTag = ({ price, size = "sm" }: PriceTagProps) => {
   const isLarge = size === "lg";
   if (!price) {
     return (
@@ -42,4 +41,4 @@ export function PriceTag({
       )}
     </p>
   );
-}
+};

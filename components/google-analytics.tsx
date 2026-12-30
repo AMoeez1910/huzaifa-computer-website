@@ -2,7 +2,7 @@ import { IS_PRODUCTION } from "@/lib/site";
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
-export function GoogleAnalytics() {
+export const GoogleAnalytics = () => {
   if (!IS_PRODUCTION || !GA_ID) return null;
 
   return (
@@ -18,4 +18,4 @@ export function GoogleAnalytics() {
       />
     </>
   );
-}
+};

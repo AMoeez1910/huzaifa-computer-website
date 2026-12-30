@@ -56,7 +56,7 @@ const CHECKS = [
   },
 ];
 
-export default async function PrinterRepairPage() {
+const PrinterRepairPage = async () => {
   const [{ store }, printers] = await Promise.all([
     getSettings(),
     getItems("printers"),
@@ -154,4 +154,6 @@ export default async function PrinterRepairPage() {
       </section>
     </div>
   );
-}
+};
+
+export default PrinterRepairPage;

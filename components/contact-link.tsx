@@ -10,26 +10,24 @@ type ContactLinkProps = Omit<React.ComponentProps<"a">, "target" | "rel"> & {
   item?: CatalogItem;
 };
 
-export function ContactLink({
+export const ContactLink = ({
   channel,
   placement,
   item,
   ...props
-}: ContactLinkProps) {
-  return (
-    <a
-      {...props}
-      {...(channel === "whatsapp" && {
-        target: "_blank",
-        rel: "noopener noreferrer",
-      })}
-      onClick={() =>
-        track("generate_lead", {
-          lead_source: channel,
-          placement,
-          ...(item && itemParams(item)),
-        })
-      }
-    />
-  );
-}
+}: ContactLinkProps) => (
+  <a
+    {...props}
+    {...(channel === "whatsapp" && {
+      target: "_blank",
+      rel: "noopener noreferrer",
+    })}
+    onClick={() =>
+      track("generate_lead", {
+        lead_source: channel,
+        placement,
+        ...(item && itemParams(item)),
+      })
+    }
+  />
+);

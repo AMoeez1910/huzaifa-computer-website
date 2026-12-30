@@ -15,10 +15,8 @@ const Player = dynamic(
   { ssr: false },
 );
 
-export function PrintingAnimation() {
-  return (
-    <div className="h-64 w-64">
-      <Player />
-    </div>
-  );
-}
+export const PrintingAnimation = () => (
+  <div className="h-64 w-64">
+    <Player />
+  </div>
+);

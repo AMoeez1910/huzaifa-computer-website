@@ -18,13 +18,12 @@ const CATEGORIES = [
 
 const TONER = getCollection("toner-cartridges")!;
 
-export function CategoryRow({
-  printers,
-  accessories,
-}: {
+interface CategoryRowProps {
   printers: CatalogItem[];
   accessories: CatalogItem[];
-}) {
+}
+
+export const CategoryRow = ({ printers, accessories }: CategoryRowProps) => {
   const toner = accessories.find(
     (item) => TONER.matches(item) && !item.soldOut && item.images.length > 0,
   );
@@ -75,4 +74,4 @@ export function CategoryRow({
       </ul>
     </nav>
   );
-}
+};

@@ -68,47 +68,47 @@ const CONFIG: InitialConfigType = {
 
 const PLACEHOLDER = "Start typing...";
 
-export function DescriptionEditor({
-  initialJson,
-  onChange,
-}: {
+interface DescriptionEditorProps {
   initialJson: string;
   onChange: (json: string) => void;
-}) {
-  return (
-    <div className="bg-background focus-within:border-ring focus-within:ring-ring overflow-hidden rounded-lg border border-input focus-within:ring-1">
-      <LexicalComposer initialConfig={{ ...CONFIG, editorState: initialJson }}>
-        <div className="relative">
-          <Toolbar />
-          <div className="relative">
-            <RichTextPlugin
-              contentEditable={
-                <ContentEditable
-                  className="relative block min-h-28 overflow-auto px-3 py-2.5 focus:outline-none"
-                  aria-placeholder={PLACEHOLDER}
-                  placeholder={
-                    <div className="text-muted-foreground pointer-events-none absolute top-0 left-0 overflow-hidden px-3 py-2.5 text-ellipsis select-none">
-                      {PLACEHOLDER}
-                    </div>
-                  }
-                />
-              }
-              ErrorBoundary={LexicalErrorBoundary}
-            />
-            <HistoryPlugin />
-            <ListPlugin />
-          </div>
-        </div>
-        <OnChangePlugin
-          ignoreSelectionChange
-          onChange={(state) => onChange(JSON.stringify(state))}
-        />
-      </LexicalComposer>
-    </div>
-  );
 }
 
-function Toolbar() {
+export const DescriptionEditor = ({
+  initialJson,
+  onChange,
+}: DescriptionEditorProps) => (
+  <div className="overflow-hidden rounded-lg border border-input bg-background focus-within:border-ring focus-within:ring-1 focus-within:ring-ring">
+    <LexicalComposer initialConfig={{ ...CONFIG, editorState: initialJson }}>
+      <div className="relative">
+        <Toolbar />
+        <div className="relative">
+          <RichTextPlugin
+            contentEditable={
+              <ContentEditable
+                className="relative block min-h-28 overflow-auto px-3 py-2.5 focus:outline-none"
+                aria-placeholder={PLACEHOLDER}
+                placeholder={
+                  <div className="pointer-events-none absolute top-0 left-0 overflow-hidden px-3 py-2.5 text-ellipsis text-muted-foreground select-none">
+                    {PLACEHOLDER}
+                  </div>
+                }
+              />
+            }
+            ErrorBoundary={LexicalErrorBoundary}
+          />
+          <HistoryPlugin />
+          <ListPlugin />
+        </div>
+      </div>
+      <OnChangePlugin
+        ignoreSelectionChange
+        onChange={(state) => onChange(JSON.stringify(state))}
+      />
+    </LexicalComposer>
+  </div>
+);
+
+const Toolbar = () => {
   const [editor] = useLexicalComposerContext();
   const [isBold, setIsBold] = useState(false);
   const [isList, setIsList] = useState(false);
@@ -157,4 +157,4 @@ function Toolbar() {
       </Button>
     </div>
   );
-}
+};

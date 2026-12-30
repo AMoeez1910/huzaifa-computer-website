@@ -23,95 +23,88 @@ export interface MenuGroup {
   links: { label: string; href: string }[];
 }
 
-export function Navbar({
-  store,
-  menu,
-}: {
+interface NavbarProps {
   store: StoreDetails;
   menu: MenuGroup[];
-}) {
-  return (
-    <header className="sticky top-0 z-40 border-b bg-card">
-      <div className="page-container flex h-16 items-center gap-3 sm:gap-6 lg:h-20">
-        <Logo />
-
-        <NavigationMenu className="hidden lg:flex">
-          <NavigationMenuList>
-            <NavigationMenuItem>
-              <NavigationMenuTrigger>Printers</NavigationMenuTrigger>
-              <NavigationMenuContent>
-                <div className="w-136 p-4">
-                  <div className="grid grid-cols-3 gap-4">
-                    {menu.map((group) => (
-                      <div key={group.heading}>
-                        <p className="px-3 pb-1 text-sm text-muted-foreground">
-                          {group.heading}
-                        </p>
-                        <ul>
-                          {group.links.map((link) => (
-                            <li key={link.href}>
-                              <NavigationMenuLink asChild>
-                                <Link
-                                  href={link.href}
-                                  className="py-2 text-sm font-medium"
-                                >
-                                  {link.label}
-                                </Link>
-                              </NavigationMenuLink>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
-                  <NavigationMenuLink asChild>
-                    <Link
-                      href="/printers"
-                      className="mt-3 bg-muted text-center text-sm font-semibold"
-                    >
-                      See all printers
-                    </Link>
-                  </NavigationMenuLink>
-                </div>
-              </NavigationMenuContent>
-            </NavigationMenuItem>
-            {MAIN_LINKS.map(({ label, href }) => (
-              <NavigationMenuItem key={href}>
-                <NavigationMenuLink
-                  asChild
-                  className={navigationMenuTriggerStyle()}
-                >
-                  <Link href={href}>{label}</Link>
-                </NavigationMenuLink>
-              </NavigationMenuItem>
-            ))}
-          </NavigationMenuList>
-        </NavigationMenu>
-
-        <div className="ml-auto flex items-center gap-2">
-          <Button asChild variant="ghost" className="hidden lg:inline-flex">
-            <ContactLink
-              href={telUrl(store)}
-              channel="phone"
-              placement="header"
-            >
-              <Phone aria-hidden />
-              {store.phone}
-            </ContactLink>
-          </Button>
-          <Button asChild>
-            <ContactLink
-              href={whatsappUrl(store)}
-              channel="whatsapp"
-              placement="header"
-            >
-              <SiWhatsapp aria-hidden />
-              <span className="max-sm:sr-only">WhatsApp</span>
-            </ContactLink>
-          </Button>
-          <MobileMenu menu={menu} />
-        </div>
-      </div>
-    </header>
-  );
 }
+
+export const Navbar = ({ store, menu }: NavbarProps) => (
+  <header className="sticky top-0 z-40 border-b bg-card">
+    <div className="page-container flex h-16 items-center gap-3 sm:gap-6 lg:h-20">
+      <Logo />
+
+      <NavigationMenu className="hidden lg:flex">
+        <NavigationMenuList>
+          <NavigationMenuItem>
+            <NavigationMenuTrigger>Printers</NavigationMenuTrigger>
+            <NavigationMenuContent>
+              <div className="w-136 p-4">
+                <div className="grid grid-cols-3 gap-4">
+                  {menu.map((group) => (
+                    <div key={group.heading}>
+                      <p className="px-3 pb-1 text-sm text-muted-foreground">
+                        {group.heading}
+                      </p>
+                      <ul>
+                        {group.links.map((link) => (
+                          <li key={link.href}>
+                            <NavigationMenuLink asChild>
+                              <Link
+                                href={link.href}
+                                className="py-2 text-sm font-medium"
+                              >
+                                {link.label}
+                              </Link>
+                            </NavigationMenuLink>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+                <NavigationMenuLink asChild>
+                  <Link
+                    href="/printers"
+                    className="mt-3 bg-muted text-center text-sm font-semibold"
+                  >
+                    See all printers
+                  </Link>
+                </NavigationMenuLink>
+              </div>
+            </NavigationMenuContent>
+          </NavigationMenuItem>
+          {MAIN_LINKS.map(({ label, href }) => (
+            <NavigationMenuItem key={href}>
+              <NavigationMenuLink
+                asChild
+                className={navigationMenuTriggerStyle()}
+              >
+                <Link href={href}>{label}</Link>
+              </NavigationMenuLink>
+            </NavigationMenuItem>
+          ))}
+        </NavigationMenuList>
+      </NavigationMenu>
+
+      <div className="ml-auto flex items-center gap-2">
+        <Button asChild variant="ghost" className="hidden lg:inline-flex">
+          <ContactLink href={telUrl(store)} channel="phone" placement="header">
+            <Phone aria-hidden />
+            {store.phone}
+          </ContactLink>
+        </Button>
+        <Button asChild>
+          <ContactLink
+            href={whatsappUrl(store)}
+            channel="whatsapp"
+            placement="header"
+          >
+            <SiWhatsapp aria-hidden />
+            <span className="max-sm:sr-only">WhatsApp</span>
+          </ContactLink>
+        </Button>
+        <MobileMenu menu={menu} />
+      </div>
+    </div>
+  </header>
+);

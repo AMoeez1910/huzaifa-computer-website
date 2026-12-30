@@ -61,13 +61,13 @@ const EMPTY_DESCRIPTION = JSON.stringify({
   },
 });
 
-function toEditorJson(value: RichText | undefined) {
+const toEditorJson = (value: RichText | undefined) => {
   try {
     const state = typeof value === "string" ? JSON.parse(value) : value;
     if (state?.root?.children?.length) return JSON.stringify(state);
   } catch {}
   return EMPTY_DESCRIPTION;
-}
+};
 
 const PRINTER = "Printer";
 const MAX_PHOTOS = 6;
@@ -84,38 +84,38 @@ const NAME_EXAMPLES: Record<string, string> = {
   Paper: "A4 Paper 70gsm, 500 sheets",
 };
 
-function toFormValues(row: CatalogRow | null) {
-  return {
-    name: row?.name ?? "",
-    brand: row?.brand ?? "",
-    technology: row?.category ?? "",
-    price: row?.price?.toString() ?? "",
-    discount: row?.discount?.toString() ?? "",
-    photos: [
-      ...new Set([row?.main_image, ...(row?.images ?? [])].filter(Boolean)),
-    ] as string[],
-    is_active: row?.is_active ?? true,
-    sold_out: row?.sold_out ?? false,
-    type: row?.type ?? "",
-    function: row?.function ?? "",
-    usage: row?.usage ?? [],
-    is_featured: row?.is_featured ?? false,
-    is_new: row?.is_new ?? false,
-    description: toEditorJson(row?.description),
-  };
-}
+const toFormValues = (row: CatalogRow | null) => ({
+  name: row?.name ?? "",
+  brand: row?.brand ?? "",
+  technology: row?.category ?? "",
+  price: row?.price?.toString() ?? "",
+  discount: row?.discount?.toString() ?? "",
+  photos: [
+    ...new Set([row?.main_image, ...(row?.images ?? [])].filter(Boolean)),
+  ] as string[],
+  is_active: row?.is_active ?? true,
+  sold_out: row?.sold_out ?? false,
+  type: row?.type ?? "",
+  function: row?.function ?? "",
+  usage: row?.usage ?? [],
+  is_featured: row?.is_featured ?? false,
+  is_new: row?.is_new ?? false,
+  description: toEditorJson(row?.description),
+});
 
-export function ProductForm({
-  startKind,
-  row,
-  copyOf = null,
-  printers,
-}: {
+interface ProductFormProps {
   startKind: CatalogKind;
   row: CatalogRow | null;
   copyOf?: CatalogRow | null;
   printers: { name: string; description: string }[];
-}) {
+}
+
+export const ProductForm = ({
+  startKind,
+  row,
+  copyOf = null,
+  printers,
+}: ProductFormProps) => {
   const start = row ?? copyOf;
   const router = useRouter();
   const nameInput = useRef<HTMLInputElement>(null);
@@ -141,7 +141,7 @@ export function ProductForm({
     ? printers.filter((printer) => cartridgeFits(form.name, printer))
     : null;
 
-  function changeName(name: string) {
+  const changeName = (name: string) => {
     const before = readName(form.name);
     const now = readName(name);
     const follow = (key: keyof typeof now) =>
@@ -152,16 +152,16 @@ export function ProductForm({
       technology: follow("technology"),
       type: follow("type"),
     });
-  }
+  };
 
-  function startAnother() {
+  const startAnother = () => {
     setForm(toFormValues(null));
     setEditorKey((key) => key + 1);
     window.scrollTo({ top: 0 });
     nameInput.current?.focus({ preventScroll: true });
-  }
+  };
 
-  function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
+  const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const button = event.nativeEvent.submitter as HTMLButtonElement | null;
     const addAnother = button?.value === "another";
@@ -183,13 +183,13 @@ export function ProductForm({
       if (addAnother) startAnother();
       else router.push(listUrl);
     });
-  }
+  };
 
-  function ignoreEnter(event: React.KeyboardEvent) {
+  const ignoreEnter = (event: React.KeyboardEvent) => {
     if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
       event.preventDefault();
     }
-  }
+  };
 
   return (
     <form
@@ -424,4 +424,4 @@ export function ProductForm({
       </div>
     </form>
   );
-}
+};

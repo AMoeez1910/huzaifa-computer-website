@@ -4,14 +4,13 @@ import { COLLECTIONS, isWorthIndexing } from "@/lib/collections";
 import { absoluteUrl } from "@/lib/site";
 import type { CatalogItem } from "@/types/catalog";
 
-function lastChange(items: CatalogItem[]) {
-  return items
+const lastChange = (items: CatalogItem[]) =>
+  items
     .map((item) => item.updatedAt)
     .sort()
     .at(-1);
-}
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
   const [printers, accessories] = await Promise.all([
     getItems("printers"),
     getItems("accessories"),
@@ -40,4 +39,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       images: item.images,
     })),
   ];
-}
+};
+
+export default sitemap;

@@ -21,14 +21,14 @@ export const BRANDS = [
   "Ricoh",
 ] as const;
 
-export function readName(name: string) {
+export const readName = (name: string) => {
   const says = (word: string) => new RegExp(`\\b${word}\\b`, "i").test(name);
   return {
     brand: BRANDS.find(says) ?? "",
     technology: PRINTER_CATEGORIES.find(says) ?? "",
     type: says("Color") ? "Color" : "",
   };
-}
+};
 
 const FUNCTION_LABELS: Record<string, string> = {
   Printer: "Print only",
@@ -36,6 +36,5 @@ const FUNCTION_LABELS: Record<string, string> = {
   Scan: "Scan only",
 };
 
-export function functionLabel(value: string | null) {
-  return value && (FUNCTION_LABELS[value] ?? value);
-}
+export const functionLabel = (value: string | null) =>
+  value && (FUNCTION_LABELS[value] ?? value);

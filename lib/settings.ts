@@ -34,7 +34,7 @@ export const getSettings = cache(async (): Promise<Settings> => {
   };
 });
 
-export async function getLiveCampaign(): Promise<Campaign | null> {
+export const getLiveCampaign = async (): Promise<Campaign | null> => {
   const { campaign } = await getSettings();
   return getCampaignStatus(campaign) === "live" ? campaign : null;
-}
+};

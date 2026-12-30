@@ -13,22 +13,19 @@ import type {
   CatalogRow,
 } from "@/types/catalog";
 
-function slugify(text: string) {
-  return text
+const slugify = (text: string) =>
+  text
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
-}
 
-function shortId(id: string) {
-  return id.split("-")[0];
-}
+const shortId = (id: string) => id.split("-")[0];
 
-function toCatalogItem(
+const toCatalogItem = (
   row: CatalogRow,
   kind: CatalogKind,
   campaign: Campaign | null,
-): CatalogItemDetail {
+): CatalogItemDetail => {
   const id = String(row.id);
   const name = row.name.trim().replace(/\s+/g, " ");
   const images = [row.main_image, ...(row.images ?? [])].filter(
@@ -55,9 +52,9 @@ function toCatalogItem(
     updatedAt: row.updated_at ?? row.created_at,
     description: row.description,
   };
-}
+};
 
-async function addPrinters(accessories: CatalogItemDetail[]) {
+const addPrinters = async (accessories: CatalogItemDetail[]) => {
   const printers = (await getDetailedItems("printers")).map((printer) => ({
     name: printer.name,
     href: printer.href,
@@ -73,7 +70,7 @@ async function addPrinters(accessories: CatalogItemDetail[]) {
         }
       : item,
   );
-}
+};
 
 const getDetailedItems = cache(
   async (kind: CatalogKind): Promise<CatalogItemDetail[]> => {
@@ -94,37 +91,33 @@ const getDetailedItems = cache(
   },
 );
 
-function withoutDescription(item: CatalogItemDetail): CatalogItem {
+const withoutDescription = (item: CatalogItemDetail): CatalogItem => {
   const { description: _description, ...rest } = item;
   return rest;
-}
+};
 
-export async function getItems(kind: CatalogKind): Promise<CatalogItem[]> {
-  return (await getDetailedItems(kind)).map(withoutDescription);
-}
+export const getItems = async (kind: CatalogKind): Promise<CatalogItem[]> =>
+  (await getDetailedItems(kind)).map(withoutDescription);
 
-export function itemSlug(item: CatalogItem) {
-  return item.href.split("/").at(-1)!;
-}
+export const itemSlug = (item: CatalogItem) => item.href.split("/").at(-1)!;
 
-export async function findItem(kind: CatalogKind, segment: string) {
+export const findItem = async (kind: CatalogKind, segment: string) => {
   const items = await getDetailedItems(kind);
   return (
     items.find((item) => item.id === segment) ??
     items.find((item) => shortId(item.id) === segment.split("-").at(-1)) ??
     null
   );
-}
+};
 
-export async function getCartridgesFor(printer: CatalogItem) {
-  return (await getItems("accessories")).filter(({ worksWith }) =>
+export const getCartridgesFor = async (printer: CatalogItem) =>
+  (await getItems("accessories")).filter(({ worksWith }) =>
     worksWith.some(({ href }) => href === printer.href),
   );
-}
 
 const MAX_RELATED = 4;
 
-export async function getRelatedItems(item: CatalogItem) {
+export const getRelatedItems = async (item: CatalogItem) => {
   const score = (other: CatalogItem) =>
     (other.category === item.category ? 0 : 4) +
     (other.type === item.type ? 0 : 2) +
@@ -136,4 +129,4 @@ export async function getRelatedItems(item: CatalogItem) {
     .filter((other) => other.id !== item.id && !other.soldOut)
     .sort((a, b) => score(a) - score(b) || priceGap(a) - priceGap(b))
     .slice(0, MAX_RELATED);
-}
+};

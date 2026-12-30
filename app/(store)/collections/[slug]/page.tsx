@@ -11,19 +11,20 @@ type Props = { params: Promise<{ slug: string }> };
 
 export const dynamicParams = false;
 
-export function generateStaticParams() {
-  return COLLECTIONS.map(({ slug }) => ({ slug }));
-}
+export const generateStaticParams = () =>
+  COLLECTIONS.map(({ slug }) => ({ slug }));
 
-async function loadCollection(params: Props["params"]) {
+const loadCollection = async (params: Props["params"]) => {
   const collection = getCollection((await params).slug);
   if (!collection) notFound();
   const items = (await getItems(collection.kind)).filter(collection.matches);
   const intro = `${collection.intro} ${stockSummary(items)}`.trim();
   return { collection, items, intro };
-}
+};
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export const generateMetadata = async ({
+  params,
+}: Props): Promise<Metadata> => {
   const { collection, items, intro } = await loadCollection(params);
   return pageMetadata({
     title: collection.searchTitle,
@@ -31,9 +32,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: `/collections/${collection.slug}`,
     index: isWorthIndexing(items),
   });
-}
+};
 
-export default async function CollectionPage({ params }: Props) {
+const CollectionPage = async ({ params }: Props) => {
   const { collection, items, intro } = await loadCollection(params);
 
   return (
@@ -49,4 +50,6 @@ export default async function CollectionPage({ params }: Props) {
       items={items}
     />
   );
-}
+};
+
+export default CollectionPage;

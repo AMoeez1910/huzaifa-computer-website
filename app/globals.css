@@ -63,7 +63,7 @@
   h1,
   h2,
   h3 {
-    @apply text-balance font-semibold tracking-tight;
+    @apply font-semibold tracking-tight text-balance;
   }
   :target {
     scroll-margin-top: 6rem;

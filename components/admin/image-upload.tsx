@@ -8,22 +8,24 @@ import { Button } from "@/components/ui/button";
 import { SMALL_PHOTO } from "@/lib/shrink-image";
 import { uploadProductImage } from "@/lib/supabase/storage";
 
-export function ImageUpload({
-  images,
-  onChange,
-  max,
-  isUploading,
-  onUploadingChange,
-}: {
+interface ImageUploadProps {
   images: string[];
   onChange: (images: string[]) => void;
   max: number;
   isUploading: boolean;
   onUploadingChange: (isUploading: boolean) => void;
-}) {
+}
+
+export const ImageUpload = ({
+  images,
+  onChange,
+  max,
+  isUploading,
+  onUploadingChange,
+}: ImageUploadProps) => {
   const input = useRef<HTMLInputElement>(null);
 
-  async function handleFiles(event: React.ChangeEvent<HTMLInputElement>) {
+  const handleFiles = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = [...(event.target.files ?? [])].slice(0, max - images.length);
     event.target.value = "";
     if (files.length === 0) return;
@@ -46,7 +48,7 @@ export function ImageUpload({
         `A photo is under ${SMALL_PHOTO} pixels wide and may look blurry.`,
       );
     }
-  }
+  };
 
   return (
     <div>
@@ -123,4 +125,4 @@ export function ImageUpload({
       />
     </div>
   );
-}
+};

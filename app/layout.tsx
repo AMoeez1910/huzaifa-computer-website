@@ -34,15 +34,13 @@ export const viewport: Viewport = {
   themeColor: "#ffffff",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
-  return (
-    <html lang="en" className={metropolis.variable}>
-      <body className="font-sans antialiased">
-        {children}
-        <Analytics />
-      </body>
-    </html>
-  );
-}
+const RootLayout = ({ children }: Readonly<{ children: React.ReactNode }>) => (
+  <html lang="en" className={metropolis.variable}>
+    <body className="font-sans antialiased">
+      {children}
+      <Analytics />
+    </body>
+  </html>
+);
+
+export default RootLayout;

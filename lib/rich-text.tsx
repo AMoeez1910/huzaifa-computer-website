@@ -14,7 +14,7 @@ const ITALIC = 2;
 const STRIKETHROUGH = 4;
 const UNDERLINE = 8;
 
-function parse(value: RichText): RichTextNode[] {
+const parse = (value: RichText): RichTextNode[] => {
   if (!value) return [];
   try {
     const state = typeof value === "string" ? JSON.parse(value) : value;
@@ -24,20 +24,19 @@ function parse(value: RichText): RichTextNode[] {
       { type: "paragraph", children: [{ type: "text", text: String(value) }] },
     ];
   }
-}
+};
 
-function collectText(node: RichTextNode): string {
+const collectText = (node: RichTextNode): string => {
   if (node.type === "linebreak") return " ";
   if (node.text) return node.text;
   const text = (node.children ?? []).map(collectText).join("");
   return node.type === "text" ? text : `${text} `;
-}
+};
 
-export function richTextToPlain(value: RichText) {
-  return parse(value).map(collectText).join(" ").replace(/\s+/g, " ").trim();
-}
+export const richTextToPlain = (value: RichText) =>
+  parse(value).map(collectText).join(" ").replace(/\s+/g, " ").trim();
 
-function renderText(node: RichTextNode): ReactNode {
+const renderText = (node: RichTextNode): ReactNode => {
   const format = typeof node.format === "number" ? node.format : 0;
   let content: ReactNode = node.text;
   if (format & BOLD) content = <strong>{content}</strong>;
@@ -45,9 +44,9 @@ function renderText(node: RichTextNode): ReactNode {
   if (format & STRIKETHROUGH) content = <s>{content}</s>;
   if (format & UNDERLINE) content = <u>{content}</u>;
   return content;
-}
+};
 
-function renderNode(node: RichTextNode): ReactNode {
+const renderNode = (node: RichTextNode): ReactNode => {
   const children = node.children?.map((child, index) => (
     <Fragment key={index}>{renderNode(child)}</Fragment>
   ));
@@ -70,14 +69,16 @@ function renderNode(node: RichTextNode): ReactNode {
     default:
       return children;
   }
+};
+
+interface RichTextContentProps {
+  value: RichText;
 }
 
-export function RichTextContent({ value }: { value: RichText }) {
-  return (
-    <div className="rich-text">
-      {parse(value).map((node, index) => (
-        <Fragment key={index}>{renderNode(node)}</Fragment>
-      ))}
-    </div>
-  );
-}
+export const RichTextContent = ({ value }: RichTextContentProps) => (
+  <div className="rich-text">
+    {parse(value).map((node, index) => (
+      <Fragment key={index}>{renderNode(node)}</Fragment>
+    ))}
+  </div>
+);

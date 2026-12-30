@@ -22,7 +22,7 @@ export const metadata: Metadata = pageMetadata({
 
 const SHOWCASE_LIMIT = 8;
 
-export default async function HomePage() {
+const HomePage = async () => {
   const [printers, accessories, { store }] = await Promise.all([
     getItems("printers"),
     getItems("accessories"),
@@ -71,4 +71,6 @@ export default async function HomePage() {
       </div>
     </>
   );
-}
+};
+
+export default HomePage;

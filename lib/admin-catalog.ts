@@ -11,7 +11,9 @@ import type { CatalogKind, CatalogRow } from "@/types/catalog";
 
 const INVALID_ID_CODES = ["22P02", "22003"];
 
-export async function getAdminRows(kind: CatalogKind): Promise<CatalogRow[]> {
+export const getAdminRows = async (
+  kind: CatalogKind,
+): Promise<CatalogRow[]> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from(kind)
@@ -19,12 +21,12 @@ export async function getAdminRows(kind: CatalogKind): Promise<CatalogRow[]> {
     .order("created_at", { ascending: false });
   if (error) throw new Error(`Could not load ${kind}: ${error.message}`);
   return data;
-}
+};
 
-export async function getAdminRow(
+export const getAdminRow = async (
   kind: CatalogKind,
   id: string,
-): Promise<CatalogRow | null> {
+): Promise<CatalogRow | null> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from(kind)
@@ -35,9 +37,9 @@ export async function getAdminRow(
     throw new Error(`Could not load ${kind} ${id}: ${error.message}`);
   }
   return data;
-}
+};
 
-async function getAdminSetting(key: SettingKey) {
+const getAdminSetting = async (key: SettingKey) => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("site_settings")
@@ -46,23 +48,22 @@ async function getAdminSetting(key: SettingKey) {
     .maybeSingle();
   if (error) throw new Error(`Could not load ${key}: ${error.message}`);
   return data?.value;
-}
+};
 
-export async function getAdminStore() {
+export const getAdminStore = async () => {
   const saved = await getAdminSetting("store");
   return saved ? settingSchemas.store.parse(saved) : DEFAULT_STORE;
-}
+};
 
-export async function getAdminCampaign() {
+export const getAdminCampaign = async () => {
   const saved = await getAdminSetting("campaign");
   return saved ? settingSchemas.campaign.parse(saved) : DEFAULT_CAMPAIGN;
-}
+};
 
-export async function getPrintersToMatch() {
-  return (await getAdminRows("printers"))
+export const getPrintersToMatch = async () =>
+  (await getAdminRows("printers"))
     .filter((row) => row.is_active)
     .map((row) => ({
       name: row.name,
       description: richTextToPlain(row.description),
     }));
-}

@@ -1,7 +1,7 @@
 const MAX_SIDE = 1600;
 export const SMALL_PHOTO = 600;
 
-export async function shrinkImage(file: File) {
+export const shrinkImage = async (file: File) => {
   const bitmap = await createImageBitmap(file).catch(() => {
     throw new Error(`${file.name} is not a photo this browser can open.`);
   });
@@ -22,4 +22,4 @@ export async function shrinkImage(file: File) {
   );
   if (!blob) throw new Error(`${file.name} could not be prepared.`);
   return { blob, isSmall: longestSide < SMALL_PHOTO };
-}
+};

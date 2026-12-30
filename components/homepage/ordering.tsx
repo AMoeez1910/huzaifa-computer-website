@@ -6,7 +6,11 @@ import { whatsappUrl } from "@/lib/contact";
 import type { StoreDetails } from "@/lib/settings-schema";
 import { sitePhoto } from "@/lib/site";
 
-export function Ordering({ store }: { store: StoreDetails }) {
+interface OrderingProps {
+  store: StoreDetails;
+}
+
+export const Ordering = ({ store }: OrderingProps) => {
   const rows = [
     {
       title: "Order by WhatsApp or phone",
@@ -72,4 +76,4 @@ export function Ordering({ store }: { store: StoreDetails }) {
       </div>
     </section>
   );
-}
+};

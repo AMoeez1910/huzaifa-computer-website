@@ -27,14 +27,18 @@ const STATUS_TEXT = {
   ended: (c: Campaign) => `Ended on ${formatDay(c.endsOn)}.`,
 };
 
-export function CampaignForm({ initial }: { initial: Campaign }) {
+interface CampaignFormProps {
+  initial: Campaign;
+}
+
+export const CampaignForm = ({ initial }: CampaignFormProps) => {
   const [saved, setSaved] = useState(initial);
   const [campaign, setCampaign] = useState(initial);
   const [isSaving, startSaving] = useTransition();
   const set = (change: Partial<Campaign>) =>
     setCampaign((current) => ({ ...current, ...change }));
 
-  function handleSubmit(event: React.FormEvent) {
+  const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     const next = campaign.enabled ? campaign : { ...saved, enabled: false };
     startSaving(async () => {
@@ -43,7 +47,7 @@ export function CampaignForm({ initial }: { initial: Campaign }) {
         setCampaign(next);
       }
     });
-  }
+  };
 
   return (
     <form onSubmit={handleSubmit} className="max-w-3xl">
@@ -164,4 +168,4 @@ export function CampaignForm({ initial }: { initial: Campaign }) {
       </div>
     </form>
   );
-}
+};

@@ -16,12 +16,12 @@ const NAVY = "#2a2a72";
 const INK = "#14152b";
 const MUTED = "#4b4d68";
 
-async function readLogo() {
+const readLogo = async () => {
   const file = join(process.cwd(), "public/web-app-manifest-512x512.png");
   return `data:image/png;base64,${await readFile(file, "base64")}`;
-}
+};
 
-async function imageOptions() {
+const imageOptions = async () => {
   const [medium, semiBold] = await Promise.all([
     readFile(join(process.cwd(), "app/fonts/Metropolis-Medium.otf")),
     readFile(join(process.cwd(), "app/fonts/Metropolis-SemiBold.otf")),
@@ -33,9 +33,9 @@ async function imageOptions() {
       { name: "Metropolis", data: semiBold, weight: 600 as const },
     ],
   };
-}
+};
 
-async function readPhoto(url: string | undefined) {
+const readPhoto = async (url: string | undefined) => {
   if (!url) return null;
   try {
     const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
@@ -51,32 +51,34 @@ async function readPhoto(url: string | undefined) {
     console.warn(`Could not read ${url} for a share image`, error);
     return null;
   }
+};
+
+interface FrameProps {
+  children: React.ReactNode;
 }
 
-function Frame({ children }: { children: React.ReactNode }) {
-  return (
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        alignItems: "center",
-        gap: 50,
-        padding: "0 60px",
-        background: "#ffffff",
-        borderBottom: `28px solid ${NAVY}`,
-        color: INK,
-        fontFamily: "Metropolis",
-        fontWeight: 500,
-      }}
-    >
-      {children}
-    </div>
-  );
-}
+const Frame = ({ children }: FrameProps) => (
+  <div
+    style={{
+      width: "100%",
+      height: "100%",
+      display: "flex",
+      alignItems: "center",
+      gap: 50,
+      padding: "0 60px",
+      background: "#ffffff",
+      borderBottom: `28px solid ${NAVY}`,
+      color: INK,
+      fontFamily: "Metropolis",
+      fontWeight: 500,
+    }}
+  >
+    {children}
+  </div>
+);
 
-export async function siteShareImage() {
-  return new ImageResponse(
+export const siteShareImage = async () =>
+  new ImageResponse(
     <Frame>
       <div style={{ display: "flex", flexDirection: "column", gap: 36 }}>
         <img src={await readLogo()} width={150} height={150} alt="" />
@@ -90,14 +92,11 @@ export async function siteShareImage() {
     </Frame>,
     await imageOptions(),
   );
-}
 
-export function shareImageFile(item: CatalogItem) {
-  return `${itemSlug(item)}.png`;
-}
+export const shareImageFile = (item: CatalogItem) => `${itemSlug(item)}.png`;
 
-function describe(item: CatalogItem) {
-  return [
+const describe = (item: CatalogItem) =>
+  [
     item.soldOut && "Sold out",
     item.condition,
     item.type,
@@ -105,9 +104,8 @@ function describe(item: CatalogItem) {
   ]
     .filter(Boolean)
     .join(", ");
-}
 
-export async function productShareImage(kind: CatalogKind, slug: string) {
+export const productShareImage = async (kind: CatalogKind, slug: string) => {
   const item = await findItem(kind, slug);
   if (!item) return null;
   const [logo, photo] = await Promise.all([
@@ -157,4 +155,4 @@ export async function productShareImage(kind: CatalogKind, slug: string) {
     </Frame>,
     await imageOptions(),
   );
-}
+};

@@ -9,18 +9,18 @@ import { getLiveCampaign, getSettings } from "@/lib/settings";
 import type { Campaign } from "@/lib/settings-schema";
 import { storeJsonLd } from "@/lib/structured-data";
 
-function campaignHref({ discountPercent, appliesTo }: Campaign) {
+const campaignHref = ({ discountPercent, appliesTo }: Campaign) => {
   const path = appliesTo === "accessories" ? "/accessories" : "/printers";
   return discountPercent > 0 ? `${path}?offers=true` : path;
-}
+};
 
 const MENU_GROUPS = ["Technology", "Brand", "Use"] as const;
 
-export default async function StoreLayout({
-  children,
-}: {
+interface StoreLayoutProps {
   children: React.ReactNode;
-}) {
+}
+
+const StoreLayout = async ({ children }: StoreLayoutProps) => {
   const [{ store }, campaign, printers, accessories] = await Promise.all([
     getSettings(),
     getLiveCampaign(),
@@ -79,4 +79,6 @@ export default async function StoreLayout({
       />
     </div>
   );
-}
+};
+
+export default StoreLayout;

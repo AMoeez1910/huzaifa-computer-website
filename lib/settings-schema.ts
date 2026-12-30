@@ -79,29 +79,25 @@ export const DEFAULT_STORE: StoreDetails = {
   closesAt: "21:00",
 };
 
-function todayInPakistan(now: Date) {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(
-    now,
-  );
-}
+const todayInPakistan = (now: Date) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(now);
 
 type CampaignStatus = "off" | "scheduled" | "live" | "ended";
 
-export function getCampaignStatus(
+export const getCampaignStatus = (
   campaign: Campaign,
   now = new Date(),
-): CampaignStatus {
+): CampaignStatus => {
   if (!campaign.enabled) return "off";
   const today = todayInPakistan(now);
   if (today < campaign.startsOn) return "scheduled";
   if (today > campaign.endsOn) return "ended";
   return "live";
-}
+};
 
-export function formatDay(isoDay: string) {
-  return new Intl.DateTimeFormat("en-GB", {
+export const formatDay = (isoDay: string) =>
+  new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
     month: "long",
     timeZone: "UTC",
   }).format(new Date(`${isoDay}T00:00:00Z`));
-}

@@ -5,8 +5,8 @@ export type CacheTag = "catalog" | "settings";
 
 const REVALIDATE_SECONDS = 300;
 
-export function createPublicClient(tag: CacheTag) {
-  return createClient(
+export const createPublicClient = (tag: CacheTag) =>
+  createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
@@ -20,4 +20,3 @@ export function createPublicClient(tag: CacheTag) {
       },
     },
   );
-}

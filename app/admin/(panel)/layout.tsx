@@ -5,11 +5,11 @@ import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { requireAdmin } from "@/lib/auth/require-admin";
 
-export default async function AdminPanelLayout({
-  children,
-}: {
+interface AdminPanelLayoutProps {
   children: React.ReactNode;
-}) {
+}
+
+const AdminPanelLayout = async ({ children }: AdminPanelLayoutProps) => {
   await requireAdmin();
 
   return (
@@ -37,4 +37,6 @@ export default async function AdminPanelLayout({
       <main className="page-container py-6 sm:py-8">{children}</main>
     </div>
   );
-}
+};
+
+export default AdminPanelLayout;

@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const LOGIN_PATH = "/admin/login";
 
-export async function proxy(request: NextRequest) {
+export const proxy = async (request: NextRequest) => {
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -31,6 +31,6 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL(LOGIN_PATH, request.url));
   }
   return response;
-}
+};
 
 export const config = { matcher: ["/admin/:path*"] };

@@ -8,12 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
 
-export default function AdminLoginPage() {
+const AdminLoginPage = () => {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setIsLoading(true);
@@ -37,7 +37,7 @@ export default function AdminLoginPage() {
       return;
     }
     router.replace("/admin/dashboard");
-  }
+  };
 
   return (
     <main className="grid min-h-screen place-items-center p-4">
@@ -82,4 +82,6 @@ export default function AdminLoginPage() {
       </div>
     </main>
   );
-}
+};
+
+export default AdminLoginPage;

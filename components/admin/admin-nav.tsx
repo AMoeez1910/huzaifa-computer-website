@@ -10,7 +10,7 @@ const LINKS = [
   { href: "/admin/store", label: "Store details" },
 ];
 
-export function AdminNav() {
+export const AdminNav = () => {
   const pathname = usePathname();
   return (
     <nav aria-label="Admin">
@@ -37,4 +37,4 @@ export function AdminNav() {
       </ul>
     </nav>
   );
-}
+};

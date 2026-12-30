@@ -3,13 +3,12 @@ import { QUIET_LINK } from "@/components/link-styles";
 import { formatPrice, priceFacts } from "@/lib/pricing";
 import type { CatalogItem } from "@/types/catalog";
 
-export function PriceFacts({
-  title,
-  items,
-}: {
+interface PriceFactsProps {
   title: string;
   items: CatalogItem[];
-}) {
+}
+
+export const PriceFacts = ({ title, items }: PriceFactsProps) => {
   const facts = priceFacts(items);
   if (facts.length === 0) return null;
 
@@ -40,4 +39,4 @@ export function PriceFacts({
       </dl>
     </section>
   );
-}
+};

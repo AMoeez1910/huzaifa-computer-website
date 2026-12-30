@@ -16,20 +16,18 @@ import {
 } from "@/components/ui/dialog";
 import type { CatalogKind, CatalogRow } from "@/types/catalog";
 
-export function DeleteProduct({
-  kind,
-  row,
-  listUrl,
-}: {
+interface DeleteProductProps {
   kind: CatalogKind;
   row: CatalogRow;
   listUrl: string;
-}) {
+}
+
+export const DeleteProduct = ({ kind, row, listUrl }: DeleteProductProps) => {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [isDeleting, startDeleting] = useTransition();
 
-  function confirm() {
+  const confirm = () => {
     startDeleting(async () => {
       const isDeleted = await runAction(
         deleteProduct(kind, row.id),
@@ -37,7 +35,7 @@ export function DeleteProduct({
       );
       if (isDeleted) router.push(listUrl);
     });
-  }
+  };
 
   return (
     <>
@@ -75,4 +73,4 @@ export function DeleteProduct({
       </Dialog>
     </>
   );
-}
+};

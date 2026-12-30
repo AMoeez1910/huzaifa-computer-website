@@ -38,10 +38,10 @@ import { getSettings } from "@/lib/settings";
 import { CATALOG_CRUMBS, productJsonLd } from "@/lib/structured-data";
 import type { CatalogItem, CatalogKind } from "@/types/catalog";
 
-export async function productMetadata(
+export const productMetadata = async (
   kind: CatalogKind,
   slug: string,
-): Promise<Metadata> {
+): Promise<Metadata> => {
   const item = await findItem(kind, slug);
   if (!item) return { title: "Page not found" };
   return pageMetadata({
@@ -50,9 +50,9 @@ export async function productMetadata(
     path: item.href,
     image: itemShareImage(item),
   });
-}
+};
 
-function getSpecs(item: CatalogItem) {
+const getSpecs = (item: CatalogItem) => {
   const specs: [string, (string | null)[]][] = [
     ["Brand", [item.brand]],
     [item.kind === "printers" ? "Technology" : "Type", [item.category]],
@@ -67,17 +67,15 @@ function getSpecs(item: CatalogItem) {
       values: values.filter((value) => value !== null),
     }))
     .filter(({ values }) => values.length > 0);
-}
+};
 
-function SpecValue({
-  value,
-  kind,
-  items,
-}: {
+interface SpecValueProps {
   value: string;
   kind: CatalogKind;
   items: CatalogItem[];
-}) {
+}
+
+const SpecValue = ({ value, kind, items }: SpecValueProps) => {
   const text = functionLabel(value);
   const collection = findCollectionFor(value, kind, items);
   if (!collection) return text;
@@ -86,15 +84,14 @@ function SpecValue({
       {text}
     </Link>
   );
-}
+};
 
-export async function ProductPage({
-  kind,
-  slug,
-}: {
+interface ProductPageProps {
   kind: CatalogKind;
   slug: string;
-}) {
+}
+
+export const ProductPage = async ({ kind, slug }: ProductPageProps) => {
   const [item, { store }] = await Promise.all([
     findItem(kind, slug),
     getSettings(),
@@ -309,4 +306,4 @@ export async function ProductPage({
       </div>
     </div>
   );
-}
+};

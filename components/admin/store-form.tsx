@@ -10,16 +10,20 @@ import { WEEKDAYS, type StoreDetails } from "@/lib/settings-schema";
 
 type TextKey = Exclude<keyof StoreDetails, "openDays">;
 
-export function StoreForm({ initial }: { initial: StoreDetails }) {
+interface StoreFormProps {
+  initial: StoreDetails;
+}
+
+export const StoreForm = ({ initial }: StoreFormProps) => {
   const [store, setStore] = useState(initial);
   const [isSaving, startSaving] = useTransition();
 
-  function handleSubmit(event: React.FormEvent) {
+  const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     startSaving(async () => {
       await runAction(saveSetting("store", store), "Store details saved");
     });
-  }
+  };
 
   const textField = (
     key: TextKey,
@@ -96,4 +100,4 @@ export function StoreForm({ initial }: { initial: StoreDetails }) {
       </div>
     </form>
   );
-}
+};

@@ -3,7 +3,11 @@ import { ChevronRight } from "lucide-react";
 import { JsonLd } from "@/components/json-ld";
 import { breadcrumbJsonLd, type Crumb } from "@/lib/structured-data";
 
-export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
+interface BreadcrumbsProps {
+  crumbs: Crumb[];
+}
+
+export const Breadcrumbs = ({ crumbs }: BreadcrumbsProps) => {
   const trail = [{ label: "Home", href: "/" }, ...crumbs];
   return (
     <nav aria-label="Breadcrumb">
@@ -29,4 +33,4 @@ export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
       </ol>
     </nav>
   );
-}
+};
