@@ -1,14 +1,17 @@
 "use client";
 
 import { useEffect } from "react";
-import { itemParams, track } from "@/lib/analytics";
 import type { CatalogItem } from "@/types/catalog";
+import { getItemParams, track } from "@/utils/analytics";
 
-export function ViewItemEvent({ item }: { item: CatalogItem }) {
+interface ViewItemEventProps {
+  item: CatalogItem;
+}
+
+export const ViewItemEvent = ({ item }: ViewItemEventProps) => {
   useEffect(() => {
-    track("view_item", itemParams(item));
-    // Only a different product counts as a new view.
+    track("view_item", getItemParams(item));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item.id]);
   return null;
-}
+};

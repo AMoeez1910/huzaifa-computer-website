@@ -1,14 +1,13 @@
-import { cn } from "@/lib/utils";
-import { formatPrice } from "@/lib/pricing";
 import type { Price } from "@/types/catalog";
+import { cn } from "@/utils/cn";
+import { formatPrice } from "@/utils/pricing";
 
-export function PriceTag({
-  price,
-  size = "sm",
-}: {
+interface PriceTagProps {
   price: Price | null;
   size?: "sm" | "lg";
-}) {
+}
+
+export const PriceTag = ({ price, size = "sm" }: PriceTagProps) => {
   const isLarge = size === "lg";
   if (!price) {
     return (
@@ -23,7 +22,7 @@ export function PriceTag({
         className={cn(
           "font-semibold tabular-nums",
           isLarge ? "text-3xl sm:text-4xl" : "text-lg",
-          price.original && "text-sale",
+          { "text-sale": price.original },
         )}
       >
         {price.original && <span className="sr-only">Now </span>}
@@ -42,4 +41,4 @@ export function PriceTag({
       )}
     </p>
   );
-}
+};

@@ -1,21 +1,24 @@
-import { getItems } from "@/lib/catalog";
-import { productShareImage, shareImageFile } from "@/lib/share-image";
-import { CATALOG_KINDS } from "@/types/catalog";
+import { CATALOG_KINDS } from "@/constants/catalog";
+import { findItem, getItems } from "@/services/catalog";
+import { toCatalogKind } from "@/utils/catalog";
+import { drawProductShareImage } from "@/utils/share-image";
 
-type Props = { params: Promise<{ kind: string; file: string }> };
+interface RouteProps {
+  params: Promise<{ kind: string; file: string }>;
+}
 
-// Photos and prices change, so pictures refresh along with the pages.
 export const revalidate = 300;
 
-export async function generateStaticParams() {
+export const generateStaticParams = async () => {
   const items = (await Promise.all(CATALOG_KINDS.map(getItems))).flat();
-  return items.map((item) => ({ kind: item.kind, file: shareImageFile(item) }));
-}
+  return items.map(({ kind, slug }) => ({ kind, file: `${slug}.png` }));
+};
 
-export async function GET(_request: Request, { params }: Props) {
+export const GET = async (_request: Request, { params }: RouteProps) => {
   const { kind, file } = await params;
-  const match = CATALOG_KINDS.find((k) => k === kind);
-  const image =
-    match && (await productShareImage(match, file.replace(/\.png$/, "")));
-  return image || new Response("Not found", { status: 404 });
-}
+  const match = toCatalogKind(kind);
+  const item = match && (await findItem(match, file.replace(/\.png$/, "")));
+  return item
+    ? drawProductShareImage(item)
+    : new Response("Not found", { status: 404 });
+};

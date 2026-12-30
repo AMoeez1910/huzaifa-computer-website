@@ -1,5 +1,3 @@
-// Runs every migration on an in-memory Postgres and checks who can do what.
-// Usage: npm test
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { before, test } from "node:test";
@@ -12,7 +10,6 @@ const LATE_SIGN_UP = "33333333-3333-3333-3333-333333333333";
 const SAMSUNG = "aadb1f87";
 const NO_DESCRIPTION = "638281e2";
 const SALES_TALK = "33ed7269";
-/** The wording the live P2015 had when the migration was written. */
 const OLD_WORDS = JSON.stringify({
   root: {
     children: [
@@ -26,7 +23,6 @@ const OLD_WORDS = JSON.stringify({
 
 const db = new PGlite();
 
-/** The parts of a Supabase project that existed before the first migration. */
 const EXISTING_PROJECT = `
   create role anon;
   create role authenticated;
@@ -73,7 +69,6 @@ async function runMigrations() {
   }
 }
 
-/** Runs one statement as a visitor (no uid) or a signed-in user. */
 function as(uid, sql) {
   return db.transaction(async (tx) => {
     await tx.query("select set_config('test.uid', $1, true)", [uid ?? ""]);
@@ -85,7 +80,7 @@ function as(uid, sql) {
 before(async () => {
   await db.exec(EXISTING_PROJECT);
   await runMigrations();
-  await runMigrations(); // Running them again must change nothing.
+  await runMigrations();
   await db.exec(
     `insert into auth.users values ('${STRANGER}', 'stranger@example.test')`,
   );
@@ -93,7 +88,10 @@ before(async () => {
 
 test("visitors see visible products only", async () => {
   const rows = await as(null, "select id from printers");
-  assert.deepEqual(rows.map((r) => r.id.slice(0, 8)), [SAMSUNG]);
+  assert.deepEqual(
+    rows.map((r) => r.id.slice(0, 8)),
+    [SAMSUNG],
+  );
 });
 
 for (const [who, uid] of [
@@ -102,45 +100,79 @@ for (const [who, uid] of [
   ["accounts made just before the migration ran", LATE_SIGN_UP],
 ]) {
   test(`${who} cannot change anything`, async () => {
-    assert.equal((await as(uid, "update printers set price = 1 returning id")).length, 0);
-    assert.equal((await as(uid, "delete from accessories returning id")).length, 0);
-    await assert.rejects(as(uid, "insert into accessories (name) values ('x')"));
-    await assert.rejects(as(uid, "insert into site_settings values ('store', '{}')"));
-    if (uid) await assert.rejects(as(uid, `insert into admins values ('${uid}')`));
+    assert.equal(
+      (await as(uid, "update printers set price = 1 returning id")).length,
+      0,
+    );
+    assert.equal(
+      (await as(uid, "delete from accessories returning id")).length,
+      0,
+    );
+    await assert.rejects(
+      as(uid, "insert into accessories (name) values ('x')"),
+    );
+    await assert.rejects(
+      as(uid, "insert into site_settings values ('store', '{}')"),
+    );
+    if (uid)
+      await assert.rejects(as(uid, `insert into admins values ('${uid}')`));
     assert.equal((await as(uid, "select * from admins")).length, 0);
   });
 }
 
 test("accounts from before the migration are admins", async () => {
   assert.equal((await as(ADMIN, "select id from printers")).length, 3);
-  assert.equal((await as(ADMIN, "update accessories set price = 1100 returning id")).length, 1);
+  assert.equal(
+    (await as(ADMIN, "update accessories set price = 1100 returning id"))
+      .length,
+    1,
+  );
   await as(ADMIN, "insert into site_settings values ('store', '{}')");
   assert.equal((await as(null, "select key from site_settings")).length, 1);
 });
 
 test("changing a product updates its date", async () => {
-  await as(ADMIN, `update printers set price = 5 where id::text like '${NO_DESCRIPTION}%'`);
-  const [row] = await as(ADMIN, `select updated_at > created_at as newer from printers where id::text like '${NO_DESCRIPTION}%'`);
+  await as(
+    ADMIN,
+    `update printers set price = 5 where id::text like '${NO_DESCRIPTION}%'`,
+  );
+  const [row] = await as(
+    ADMIN,
+    `select updated_at > created_at as newer from printers where id::text like '${NO_DESCRIPTION}%'`,
+  );
   assert.equal(row.newer, true);
 });
 
 test("product details are corrected without touching what staff wrote", async () => {
-  const rows = await as(ADMIN, "select id, name, brand, description from printers");
+  const rows = await as(
+    ADMIN,
+    "select id, name, brand, description from printers",
+  );
   const find = (id) => rows.find((row) => row.id.startsWith(id));
   assert.equal(find(SAMSUNG).name, "Samsung ProXpress");
   assert.equal(find(SAMSUNG).brand, "Samsung");
   assert.match(find(SAMSUNG).description, /Written by staff/);
-  assert.equal(JSON.parse(find(NO_DESCRIPTION).description).root.children[0].type, "list");
+  assert.equal(
+    JSON.parse(find(NO_DESCRIPTION).description).root.children[0].type,
+    "list",
+  );
   assert.match(find(SALES_TALK).description, /Made for daily use/);
 });
 
 test("products get their official name and one toner line", async () => {
   const rows = await as(ADMIN, "select id, name, description from printers");
   const find = (id) => rows.find((row) => row.id.startsWith(id));
-  const points = (id) => JSON.parse(find(id).description).root.children[0].children;
+  const points = (id) =>
+    JSON.parse(find(id).description).root.children[0].children;
   assert.equal(find(NO_DESCRIPTION).name, "HP LaserJet 1020");
-  assert.deepEqual(points(NO_DESCRIPTION).map((point) => point.value), [1, 2, 3]);
-  assert.match(JSON.stringify(points(NO_DESCRIPTION).at(-1)), /HP 12A \(Q2612A\)/);
+  assert.deepEqual(
+    points(NO_DESCRIPTION).map((point) => point.value),
+    [1, 2, 3],
+  );
+  assert.match(
+    JSON.stringify(points(NO_DESCRIPTION).at(-1)),
+    /HP 12A \(Q2612A\)/,
+  );
   assert.equal(find(SALES_TALK).description.match(/Q7553A/g).length, 1);
   assert.doesNotMatch(find(SAMSUNG).description, /Toner/);
 });

@@ -6,15 +6,15 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function AdminLayout({
-  children,
-}: {
+interface AdminLayoutProps {
   children: React.ReactNode;
-}) {
-  return (
-    <>
-      {children}
-      <Toaster position="top-center" />
-    </>
-  );
 }
+
+const AdminLayout = ({ children }: AdminLayoutProps) => (
+  <>
+    {children}
+    <Toaster />
+  </>
+);
+
+export default AdminLayout;

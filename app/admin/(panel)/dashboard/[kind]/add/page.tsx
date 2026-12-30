@@ -1,17 +1,19 @@
 import { notFound } from "next/navigation";
 import { ProductForm } from "@/components/admin/product-form";
-import { getAdminRow, getPrintersToMatch } from "@/lib/admin-catalog";
-import { CATALOG_KINDS } from "@/types/catalog";
+import { getAdminRow, getPrintersToMatch } from "@/services/admin-catalog";
+import { toCatalogKind } from "@/utils/catalog";
 
-export default async function AddProductPage({
-  params,
-  searchParams,
-}: {
+interface AddProductPageProps {
   params: Promise<{ kind: string }>;
   searchParams: Promise<{ copy?: string }>;
-}) {
+}
+
+const AddProductPage = async ({
+  params,
+  searchParams,
+}: AddProductPageProps) => {
   const { kind } = await params;
-  const match = CATALOG_KINDS.find((k) => k === kind);
+  const match = toCatalogKind(kind);
   if (!match) notFound();
   const { copy } = await searchParams;
   const [copyOf, printers] = await Promise.all([
@@ -26,4 +28,6 @@ export default async function AddProductPage({
       printers={printers}
     />
   );
-}
+};
+
+export default AddProductPage;

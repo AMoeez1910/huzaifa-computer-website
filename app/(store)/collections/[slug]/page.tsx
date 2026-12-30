@@ -1,43 +1,49 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CatalogPage } from "@/components/catalog/catalog-page";
-import { getItems } from "@/lib/catalog";
-import { COLLECTIONS, getCollection, isWorthIndexing } from "@/lib/collections";
-import { stockSummary } from "@/lib/pricing";
-import { pageMetadata } from "@/lib/seo";
+import { COLLECTIONS } from "@/constants/collections";
+import { CATALOG_LINKS } from "@/constants/navigation";
+import { getItems } from "@/services/catalog";
+import {
+  checkIsWorthIndexing,
+  getCollection,
+  getCollectionLink,
+} from "@/utils/collections";
+import { getStockSummary } from "@/utils/pricing";
+import { makeCollectionRoute } from "@/utils/routes";
+import { getPageMetadata } from "@/utils/seo";
 
-type Props = { params: Promise<{ slug: string }> };
+interface PageProps {
+  params: Promise<{ slug: string }>;
+}
 
 export const dynamicParams = false;
 
-export function generateStaticParams() {
-  return COLLECTIONS.map(({ slug }) => ({ slug }));
-}
+export const generateStaticParams = () =>
+  COLLECTIONS.map(({ slug }) => ({ slug }));
 
-async function loadCollection(params: Props["params"]) {
+const loadCollection = async (params: PageProps["params"]) => {
   const collection = getCollection((await params).slug);
   if (!collection) notFound();
   const items = (await getItems(collection.kind)).filter(collection.matches);
-  const intro = `${collection.intro} ${stockSummary(items)}`.trim();
+  const intro = `${collection.intro} ${getStockSummary(items)}`.trim();
   return { collection, items, intro };
-}
+};
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export const generateMetadata = async ({
+  params,
+}: PageProps): Promise<Metadata> => {
   const { collection, items, intro } = await loadCollection(params);
-  return pageMetadata({
+  return getPageMetadata({
     title: collection.searchTitle,
     description: intro,
-    path: `/collections/${collection.slug}`,
-    index: isWorthIndexing(items),
+    path: makeCollectionRoute(collection.slug),
+    index: checkIsWorthIndexing(items),
   });
-}
+};
 
-export default async function CollectionPage({ params }: Props) {
+const CollectionPage = async ({ params }: PageProps) => {
   const { collection, items, intro } = await loadCollection(params);
-  const parent =
-    collection.kind === "printers"
-      ? { label: "Printers", href: "/printers" }
-      : { label: "Accessories", href: "/accessories" };
 
   return (
     <CatalogPage
@@ -45,11 +51,10 @@ export default async function CollectionPage({ params }: Props) {
       title={collection.title}
       priceTitle={collection.searchTitle}
       intro={intro}
-      crumbs={[
-        parent,
-        { label: collection.label, href: `/collections/${collection.slug}` },
-      ]}
+      crumbs={[CATALOG_LINKS[collection.kind], getCollectionLink(collection)]}
       items={items}
     />
   );
-}
+};
+
+export default CollectionPage;

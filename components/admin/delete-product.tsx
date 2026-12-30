@@ -1,11 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
-import { toast } from "sonner";
 import { deleteProduct } from "@/app/admin/actions";
-import { runAction } from "@/components/admin/run-action";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,32 +13,25 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useAdminAction } from "@/hooks/use-admin-action";
 import type { CatalogKind, CatalogRow } from "@/types/catalog";
+import { makeAdminProductsRoute } from "@/utils/routes";
 
-export function DeleteProduct({
-  kind,
-  row,
-  listUrl,
-}: {
+interface DeleteProductProps {
   kind: CatalogKind;
   row: CatalogRow;
-  listUrl: string;
-}) {
+}
+
+export const DeleteProduct = ({ kind, row }: DeleteProductProps) => {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
-  const [isDeleting, startDeleting] = useTransition();
+  const { isRunning, run } = useAdminAction();
 
-  function confirm() {
-    startDeleting(async () => {
-      const result = await runAction(deleteProduct(kind, row.id));
-      if (!result.ok) {
-        toast.error(result.message);
-        return;
-      }
-      toast.success(`Deleted ${row.name}`);
-      router.push(listUrl);
+  const handleDelete = () =>
+    run(() => deleteProduct(kind, row.id), {
+      successMessage: `Deleted ${row.name}`,
+      onSuccess: () => router.push(makeAdminProductsRoute(kind)),
     });
-  }
 
   return (
     <>
@@ -68,14 +59,14 @@ export function DeleteProduct({
             </Button>
             <Button
               variant="destructive"
-              onClick={confirm}
-              disabled={isDeleting}
+              onClick={handleDelete}
+              disabled={isRunning}
             >
-              {isDeleting ? "Deleting…" : "Delete"}
+              {isRunning ? "Deleting…" : "Delete"}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
     </>
   );
-}
+};

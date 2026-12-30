@@ -1,7 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
-import { IS_PRODUCTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import {
+  GOOGLE_SITE_VERIFICATION,
+  IS_PRODUCTION,
+  SITE_URL,
+} from "@/constants/env";
+import { SITE_NAME } from "@/constants/site";
 import "./globals.css";
 
 const metropolis = localFont({
@@ -22,11 +27,10 @@ export const metadata: Metadata = {
   },
   applicationName: SITE_NAME,
   appleWebApp: { title: "HC" },
-  // Preview and local builds must never compete with the live site in search.
   robots: IS_PRODUCTION
     ? { index: true, follow: true, "max-image-preview": "large" }
     : { index: false, follow: false },
-  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
+  verification: { google: GOOGLE_SITE_VERIFICATION },
 };
 
 export const viewport: Viewport = {
@@ -35,15 +39,13 @@ export const viewport: Viewport = {
   themeColor: "#ffffff",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
-  return (
-    <html lang="en" className={metropolis.variable}>
-      <body className="font-sans antialiased">
-        {children}
-        <Analytics />
-      </body>
-    </html>
-  );
-}
+const RootLayout = ({ children }: Readonly<{ children: React.ReactNode }>) => (
+  <html lang="en" className={metropolis.variable}>
+    <body className="font-sans antialiased">
+      {children}
+      <Analytics />
+    </body>
+  </html>
+);
+
+export default RootLayout;
