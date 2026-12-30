@@ -34,8 +34,11 @@ import {
 import { getPrice } from "@/lib/pricing";
 import type { CatalogKind, CatalogRow, RichText } from "@/types/catalog";
 
-const Editor = dynamic(
-  () => import("@/components/ui/blocks/editor-00/editor").then((m) => m.Editor),
+const DescriptionEditor = dynamic(
+  () =>
+    import("@/components/admin/description-editor").then(
+      (m) => m.DescriptionEditor,
+    ),
   { ssr: false },
 );
 
@@ -102,6 +105,7 @@ function toFormValues(row: CatalogRow | null) {
     usage: row?.usage ?? [],
     is_featured: row?.is_featured ?? false,
     is_new: row?.is_new ?? false,
+    description: toEditorJson(row?.description),
   };
 }
 
@@ -130,11 +134,8 @@ export function ProductForm({
       : (start?.category ?? "Toner Cartridges"),
   );
   const [form, setForm] = useState(() => toFormValues(start));
-  const [description, setDescription] = useState(() =>
-    toEditorJson(start?.description),
-  );
   // The editor only reads its text once, so a new one is mounted to clear it.
-  const [editor, setEditor] = useState({ key: 0, text: description });
+  const [editorKey, setEditorKey] = useState(0);
   const set = (change: Partial<typeof form>) =>
     setForm((current) => ({ ...current, ...change }));
 
@@ -164,8 +165,7 @@ export function ProductForm({
 
   function startAnother() {
     setForm(toFormValues(null));
-    setDescription(EMPTY_DESCRIPTION);
-    setEditor(({ key }) => ({ key: key + 1, text: EMPTY_DESCRIPTION }));
+    setEditorKey((key) => key + 1);
     window.scrollTo({ top: 0 });
     nameInput.current?.focus({ preventScroll: true });
   }
@@ -185,7 +185,6 @@ export function ProductForm({
           images,
           price,
           discount,
-          description,
         }),
       );
       if (!result.ok) {
@@ -359,12 +358,10 @@ export function ProductForm({
               : undefined
           }
         >
-          <Editor
-            key={editor.key}
-            editorSerializedState={JSON.parse(editor.text)}
-            onSerializedChange={(state) =>
-              setDescription(JSON.stringify(state))
-            }
+          <DescriptionEditor
+            key={editorKey}
+            initialJson={form.description}
+            onChange={(description) => set({ description })}
           />
         </Section>
 
