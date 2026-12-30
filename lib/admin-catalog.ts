@@ -9,8 +9,8 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import type { CatalogKind, CatalogRow } from "@/types/catalog";
 
-/** Postgres: the text is not a valid value of the column's type. */
-const INVALID_ID = "22P02";
+/** Postgres codes for an id that is not a number or UUID, or is too large. */
+const INVALID_ID_CODES = ["22P02", "22003"];
 
 /** Every product of a kind, hidden ones included, always fresh. */
 export async function getAdminRows(kind: CatalogKind): Promise<CatalogRow[]> {
@@ -34,7 +34,7 @@ export async function getAdminRow(
     .eq("id", id)
     .maybeSingle();
   // An address with a mistyped id is a missing product, not a failed read.
-  if (error && error.code !== INVALID_ID) {
+  if (error && !INVALID_ID_CODES.includes(error.code)) {
     throw new Error(`Could not load ${kind} ${id}: ${error.message}`);
   }
   return data;
