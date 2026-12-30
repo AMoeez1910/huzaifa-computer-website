@@ -110,6 +110,11 @@ export async function getItems(kind: CatalogKind): Promise<CatalogItem[]> {
   return (await getDetailedItems(kind)).map(withoutDescription);
 }
 
+/** The last part of a product's address, such as "hp-laserjet-5200-e0961da6". */
+export function itemSlug(item: CatalogItem) {
+  return item.href.split("/").at(-1)!;
+}
+
 /**
  * Finds a product by its URL segment. Also accepts the bare id used by older
  * links; compare `href` to know when to redirect.
@@ -129,8 +134,10 @@ export async function getCartridgesFor(printer: CatalogItem) {
   );
 }
 
+const MAX_RELATED = 4;
+
 /** Similar products: same category first, then same function, closest price. */
-export async function getRelatedItems(item: CatalogItem, limit = 4) {
+export async function getRelatedItems(item: CatalogItem) {
   const score = (other: CatalogItem) =>
     (other.category === item.category ? 0 : 4) +
     (other.type === item.type ? 0 : 2) +
@@ -141,5 +148,5 @@ export async function getRelatedItems(item: CatalogItem, limit = 4) {
   return (await getItems(item.kind))
     .filter((other) => other.id !== item.id && !other.soldOut)
     .sort((a, b) => score(a) - score(b) || priceGap(a) - priceGap(b))
-    .slice(0, limit);
+    .slice(0, MAX_RELATED);
 }

@@ -29,9 +29,8 @@ export default async function StoreLayout({
   ]);
 
   const links = getStockedCollections([...printers, ...accessories]).map(
-    ({ label, title, slug, group }) => ({
+    ({ label, slug, group }) => ({
       label,
-      title,
       group,
       href: `/collections/${slug}`,
     }),

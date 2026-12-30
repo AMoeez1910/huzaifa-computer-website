@@ -3,6 +3,7 @@ import { CatalogPage } from "@/components/catalog/catalog-page";
 import { getItems } from "@/lib/catalog";
 import { parseFilters, type SearchParams } from "@/lib/catalog-filters";
 import { pageMetadata } from "@/lib/seo";
+import { CATALOG_CRUMBS } from "@/lib/structured-data";
 
 const PRICE_TITLE = "Printer prices in Pakistan";
 
@@ -24,7 +25,7 @@ export default async function PrintersPage({
       title="Printers"
       priceTitle={PRICE_TITLE}
       intro="New and used printers in stock, with prices in PKR. We deliver all over Pakistan."
-      crumbs={[{ label: "Printers", href: "/printers" }]}
+      crumbs={[CATALOG_CRUMBS.printers]}
       items={await getItems("printers")}
       initialFilters={parseFilters("printers", await searchParams)}
     />

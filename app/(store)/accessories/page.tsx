@@ -3,6 +3,7 @@ import { CatalogPage } from "@/components/catalog/catalog-page";
 import { getItems } from "@/lib/catalog";
 import { parseFilters, type SearchParams } from "@/lib/catalog-filters";
 import { pageMetadata } from "@/lib/seo";
+import { CATALOG_CRUMBS } from "@/lib/structured-data";
 
 export const metadata: Metadata = pageMetadata({
   title: "Printer accessories, toner, ink and paper",
@@ -22,7 +23,7 @@ export default async function AccessoriesPage({
       title="Printer accessories"
       priceTitle="Toner, ink and paper prices in Pakistan"
       intro="Supplies for your printer. If you do not see what you need, send us your printer model and we will check."
-      crumbs={[{ label: "Accessories", href: "/accessories" }]}
+      crumbs={[CATALOG_CRUMBS.accessories]}
       items={await getItems("accessories")}
       initialFilters={parseFilters("accessories", await searchParams)}
     />

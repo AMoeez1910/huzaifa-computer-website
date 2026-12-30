@@ -11,6 +11,7 @@ import { ProductGallery } from "@/components/catalog/product-gallery";
 import { ViewItemEvent } from "@/components/catalog/view-item-event";
 import { ContactLink } from "@/components/contact-link";
 import { JsonLd } from "@/components/json-ld";
+import { QUIET_LINK, TEXT_LINK } from "@/components/link-styles";
 import { Button } from "@/components/ui/button";
 import { functionLabel } from "@/lib/catalog-options";
 import {
@@ -27,7 +28,6 @@ import {
 import { formatHours, orderMessage, telUrl, whatsappUrl } from "@/lib/contact";
 import { RichTextContent, richTextToPlain } from "@/lib/rich-text";
 import {
-  describeItem,
   itemMetaDescription,
   itemShareImage,
   itemTitle,
@@ -35,12 +35,8 @@ import {
   summarise,
 } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
-import { productJsonLd } from "@/lib/structured-data";
+import { CATALOG_CRUMBS, productJsonLd } from "@/lib/structured-data";
 import type { CatalogItem, CatalogKind } from "@/types/catalog";
-
-const TEXT_LINK = "font-medium text-primary underline underline-offset-4";
-const QUIET_LINK =
-  "underline decoration-foreground/30 underline-offset-4 hover:decoration-current";
 
 export async function productMetadata(
   kind: CatalogKind,
@@ -131,18 +127,20 @@ export async function ProductPage({
     orderLabel = "Ask on WhatsApp";
     stockLine = "Sold out. Ask us about similar models.";
   }
-  const hasDescription = richTextToPlain(description) !== "";
+  const plainDescription = richTextToPlain(description);
 
   return (
     <div className="page-container pt-5 pb-16">
       {/* Search engines report a product without a price as an error. */}
-      {item.price && <JsonLd data={productJsonLd(item, describeItem(item))} />}
+      {item.price && (
+        <JsonLd
+          data={productJsonLd(item, plainDescription || summarise(item))}
+        />
+      )}
       <ViewItemEvent item={summaryItem} />
       <Breadcrumbs
         crumbs={[
-          kind === "printers"
-            ? { label: "Printers", href: "/printers" }
-            : { label: "Accessories", href: "/accessories" },
+          CATALOG_CRUMBS[kind],
           ...(collection
             ? [
                 {
@@ -240,12 +238,12 @@ export async function ProductPage({
           </dl>
 
           {/* Without a description, "Works with" above already says it all. */}
-          {(hasDescription || item.worksWith.length === 0) && (
+          {(plainDescription || item.worksWith.length === 0) && (
             <>
               <h2 className="mt-8 mb-3 text-xl">
                 About this {kind === "printers" ? "printer" : "product"}
               </h2>
-              {hasDescription ? (
+              {plainDescription ? (
                 <RichTextContent value={description} />
               ) : (
                 <p className="leading-relaxed text-muted-foreground">

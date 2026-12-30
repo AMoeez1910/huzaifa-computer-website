@@ -10,6 +10,9 @@ import { MAP_URL, SITE_NAME, SOCIAL_LINKS } from "@/lib/site";
 const MAP_EMBED =
   "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4167.470528873578!2d74.3433854!3d31.516092600000004!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3919059ec9c13881%3A0xd7eada72dd063ade!2sHuzaifa%20Computer!5e1!3m2!1sen!2s!4v1768310377814!5m2!1sen!2s";
 
+const FOOTER_LINK =
+  "inline-block py-1.5 text-muted-foreground hover:text-foreground";
+
 /** Joins days in a row that are all open or all closed, as "Monday to Saturday". */
 function groupDays(openDays: StoreDetails["openDays"]) {
   const groups: { first: string; last: string; isOpen: boolean }[] = [];
@@ -120,19 +123,13 @@ export function Footer({
             <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
               {links.map((link) => (
                 <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="inline-block py-1.5 text-muted-foreground hover:text-foreground"
-                  >
+                  <Link href={link.href} className={FOOTER_LINK}>
                     {link.label}
                   </Link>
                 </li>
               ))}
               <li>
-                <a
-                  href={`mailto:${store.email}`}
-                  className="inline-block py-1.5 text-muted-foreground hover:text-foreground"
-                >
+                <a href={`mailto:${store.email}`} className={FOOTER_LINK}>
                   {store.email}
                 </a>
               </li>
@@ -142,7 +139,7 @@ export function Footer({
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-block py-1.5 text-muted-foreground hover:text-foreground"
+                    className={FOOTER_LINK}
                   >
                     {label}
                   </a>

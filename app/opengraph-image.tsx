@@ -1,4 +1,5 @@
-import { SHARE_IMAGE_SIZE, siteShareImage } from "@/lib/share-image";
+import { SHARE_IMAGE_SIZE } from "@/lib/seo";
+import { siteShareImage } from "@/lib/share-image";
 import { SITE_NAME } from "@/lib/site";
 
 export const alt = `${SITE_NAME}, new and used printers`;

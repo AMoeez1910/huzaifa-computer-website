@@ -5,6 +5,7 @@ import { getItems } from "@/lib/catalog";
 import { COLLECTIONS, getCollection, isWorthIndexing } from "@/lib/collections";
 import { stockSummary } from "@/lib/pricing";
 import { pageMetadata } from "@/lib/seo";
+import { CATALOG_CRUMBS } from "@/lib/structured-data";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -34,10 +35,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CollectionPage({ params }: Props) {
   const { collection, items, intro } = await loadCollection(params);
-  const parent =
-    collection.kind === "printers"
-      ? { label: "Printers", href: "/printers" }
-      : { label: "Accessories", href: "/accessories" };
 
   return (
     <CatalogPage
@@ -46,7 +43,7 @@ export default async function CollectionPage({ params }: Props) {
       priceTitle={collection.searchTitle}
       intro={intro}
       crumbs={[
-        parent,
+        CATALOG_CRUMBS[collection.kind],
         { label: collection.label, href: `/collections/${collection.slug}` },
       ]}
       items={items}

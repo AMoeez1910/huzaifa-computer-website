@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
 import { formatPrice } from "@/lib/pricing";
-import { richTextToPlain } from "@/lib/rich-text";
 import { SITE_NAME } from "@/lib/site";
-import type { CatalogItem, CatalogItemDetail } from "@/types/catalog";
+import type { CatalogItem } from "@/types/catalog";
 
 const MAX_DESCRIPTION = 158;
 /** Google cuts titles at roughly this length. */
 const MAX_TITLE = 65;
 
-function truncate(text: string, max = MAX_DESCRIPTION) {
-  if (text.length <= max) return text;
-  return `${text.slice(0, text.lastIndexOf(" ", max - 1)).replace(/[\s,.;:]+$/, "")}…`;
+function shorten(text: string) {
+  if (text.length <= MAX_DESCRIPTION) return text;
+  return `${text.slice(0, text.lastIndexOf(" ", MAX_DESCRIPTION - 1)).replace(/[\s,.;:]+$/, "")}…`;
 }
+
+/** "Home, Business and Enterprise" */
+const sentenceList = new Intl.ListFormat("en-GB");
 
 /** One factual sentence from the product's own fields. */
 export function summarise(item: CatalogItem) {
@@ -19,7 +21,7 @@ export function summarise(item: CatalogItem) {
     if (item.worksWith.length > 0) {
       const names = item.worksWith.slice(0, 3).map(({ name }) => name);
       if (item.worksWith.length > 3) names.push("other printers");
-      return `${item.name} works with ${new Intl.ListFormat("en-GB").format(names)}.`;
+      return `${item.name} works with ${sentenceList.format(names)}.`;
     }
     return `${item.name}, from our ${item.category.toLowerCase()} range.`;
   }
@@ -35,18 +37,12 @@ export function summarise(item: CatalogItem) {
           .filter(Boolean)
           .join(" ");
   const usage = item.usage.map((use) => use.toLowerCase());
-  const audience = usage.length
-    ? ` for ${usage.length > 1 ? `${usage.slice(0, -1).join(", ")} and ${usage.at(-1)}` : usage[0]} use`
-    : "";
+  const audience = usage.length ? ` for ${sentenceList.format(usage)} use` : "";
   return `${item.name} is a ${item.condition?.toLowerCase()} ${machine}${audience}.`;
 }
 
-export function describeItem(item: CatalogItemDetail) {
-  return richTextToPlain(item.description) || summarise(item);
-}
-
 /** "HP LaserJet P1005 price in Pakistan: PKR 20,000", as far as it fits. */
-export function itemTitle(item: Pick<CatalogItem, "name" | "price">) {
+export function itemTitle(item: CatalogItem) {
   if (!item.price) return `${item.name} in Pakistan`;
   const title = `${item.name} price in Pakistan`;
   const withPrice = `${title}: ${formatPrice(item.price.amount)}`;
@@ -59,13 +55,13 @@ export function itemMetaDescription(item: CatalogItem) {
     ? `Price ${formatPrice(item.price.amount)}.`
     : "Ask us for the price.";
   const stock = item.soldOut ? "Sold out." : "In stock.";
-  return truncate(
+  return shorten(
     `${price} ${stock} ${summarise(item)} Delivery all over Pakistan.`,
   );
 }
 
-/** Every share picture is this size, see lib/share-image.tsx. */
-const SHARE_IMAGE = { width: 1200, height: 630, type: "image/png" };
+/** The size WhatsApp, Facebook, X and LinkedIn show in full width. */
+export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 };
 
 /** The product's own picture: its photo, name and price. */
 export function itemShareImage(item: CatalogItem) {
@@ -89,7 +85,8 @@ export function pageMetadata({
   // The layout adds the shop name to titles, unless that makes them too long.
   const fitsShopName = `${title} | ${SITE_NAME}`.length <= MAX_TITLE;
   const shareImage = {
-    ...SHARE_IMAGE,
+    ...SHARE_IMAGE_SIZE,
+    type: "image/png",
     ...(image ?? { url: "/opengraph-image", alt: SITE_NAME }),
   };
   return {

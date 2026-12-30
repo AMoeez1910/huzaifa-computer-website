@@ -1,11 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ContactLink } from "@/components/contact-link";
+import { TEXT_LINK } from "@/components/link-styles";
 import { whatsappUrl } from "@/lib/contact";
 import type { StoreDetails } from "@/lib/settings-schema";
 import { sitePhoto } from "@/lib/site";
-
-const LINK = "font-medium text-primary underline underline-offset-4";
 
 export function Ordering({ store }: { store: StoreDetails }) {
   const rows = [
@@ -17,7 +16,7 @@ export function Ordering({ store }: { store: StoreDetails }) {
           href={whatsappUrl(store)}
           channel="whatsapp"
           placement="ordering"
-          className={LINK}
+          className={TEXT_LINK}
         >
           Message us
         </ContactLink>
@@ -27,7 +26,7 @@ export function Ordering({ store }: { store: StoreDetails }) {
       title: "Get it delivered or collect it",
       text: "We deliver all over Pakistan. You can also pick it up from our shop.",
       action: (
-        <a href="#contact" className={LINK}>
+        <a href="#contact" className={TEXT_LINK}>
           Find the shop
         </a>
       ),
@@ -36,7 +35,7 @@ export function Ordering({ store }: { store: StoreDetails }) {
       title: "Printer repairs",
       text: "Tell us the model and the problem, and we will have a look.",
       action: (
-        <Link href="/printer-repair" className={LINK}>
+        <Link href="/printer-repair" className={TEXT_LINK}>
           Get a printer repaired
         </Link>
       ),

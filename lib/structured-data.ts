@@ -1,8 +1,14 @@
 import type { StoreDetails } from "@/lib/settings-schema";
 import { MAP_URL, SITE_NAME, SOCIAL_LINKS, absoluteUrl } from "@/lib/site";
-import type { CatalogItem } from "@/types/catalog";
+import type { CatalogItem, CatalogKind } from "@/types/catalog";
 
 const STORE_ID = `${absoluteUrl()}/#store`;
+/** Points at the full details that `storeJsonLd` puts on every page. */
+const STORE_REFERENCE = {
+  "@id": STORE_ID,
+  "@type": "ElectronicsStore",
+  name: SITE_NAME,
+};
 
 export function storeJsonLd(store: StoreDetails) {
   return {
@@ -60,7 +66,7 @@ export function repairJsonLd(description: string) {
     description,
     url: absoluteUrl("/printer-repair"),
     areaServed: { "@type": "City", name: "Lahore" },
-    provider: { "@id": STORE_ID, "@type": "ElectronicsStore", name: SITE_NAME },
+    provider: STORE_REFERENCE,
   };
 }
 
@@ -87,11 +93,7 @@ export function productJsonLd(item: CatalogItem, description: string) {
           item.condition === "Used"
             ? "https://schema.org/UsedCondition"
             : "https://schema.org/NewCondition",
-        seller: {
-          "@id": STORE_ID,
-          "@type": "ElectronicsStore",
-          name: SITE_NAME,
-        },
+        seller: STORE_REFERENCE,
       },
     }),
   };
@@ -101,6 +103,11 @@ export interface Crumb {
   label: string;
   href: string;
 }
+
+export const CATALOG_CRUMBS: Record<CatalogKind, Crumb> = {
+  printers: { label: "Printers", href: "/printers" },
+  accessories: { label: "Accessories", href: "/accessories" },
+};
 
 export function breadcrumbJsonLd(crumbs: Crumb[]) {
   return {

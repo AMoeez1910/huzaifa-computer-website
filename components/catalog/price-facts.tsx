@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { QUIET_LINK } from "@/components/link-styles";
 import { formatPrice, priceFacts } from "@/lib/pricing";
 import type { CatalogItem } from "@/types/catalog";
 
@@ -31,10 +32,7 @@ export function PriceFacts({
                 {formatPrice(price)}
               </span>
               {", "}
-              <Link
-                href={item.href}
-                className="underline decoration-foreground/30 underline-offset-4 hover:decoration-current"
-              >
+              <Link href={item.href} className={QUIET_LINK}>
                 {item.name}
               </Link>
             </dd>

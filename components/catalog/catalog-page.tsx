@@ -30,7 +30,7 @@ export async function CatalogPage({
 }) {
   const currentHref = crumbs.at(-1)?.href;
   const otherCollections = getStockedCollections(await getItems(kind))
-    .map(({ slug, title }) => ({ href: `/collections/${slug}`, title }))
+    .map(({ slug, title }) => ({ href: `/collections/${slug}`, label: title }))
     .filter(({ href }) => href !== currentHref);
 
   return (
@@ -57,7 +57,7 @@ export async function CatalogPage({
             Browse by type
           </h2>
           <ul className="mt-4 flex flex-wrap gap-2">
-            {otherCollections.map(({ href, title: label }) => (
+            {otherCollections.map(({ href, label }) => (
               <li key={href}>
                 <Link
                   href={href}

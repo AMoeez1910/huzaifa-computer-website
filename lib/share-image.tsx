@@ -4,13 +4,12 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
-import { findItem } from "@/lib/catalog";
+import { findItem, itemSlug } from "@/lib/catalog";
 import { formatPrice } from "@/lib/pricing";
+import { SHARE_IMAGE_SIZE } from "@/lib/seo";
 import { SITE_NAME } from "@/lib/site";
 import type { CatalogItem, CatalogKind } from "@/types/catalog";
 
-/** The size WhatsApp, Facebook, X and LinkedIn show in full width. */
-export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 };
 const PHOTO_SIZE = 510;
 
 const NAVY = "#2a2a72";
@@ -101,7 +100,7 @@ export async function siteShareImage() {
 
 /** "hp-laserjet-5200-e0961da6.png" */
 export function shareImageFile(item: CatalogItem) {
-  return `${item.href.split("/").at(-1)}.png`;
+  return `${itemSlug(item)}.png`;
 }
 
 function describe(item: CatalogItem) {
