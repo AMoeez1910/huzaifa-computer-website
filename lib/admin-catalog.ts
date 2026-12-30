@@ -4,6 +4,7 @@ import {
   DEFAULT_CAMPAIGN,
   DEFAULT_STORE,
   settingSchemas,
+  type SettingKey,
 } from "@/lib/settings-schema";
 import { createClient } from "@/lib/supabase/server";
 import type { CatalogKind, CatalogRow } from "@/types/catalog";
@@ -36,7 +37,7 @@ export async function getAdminRow(
  * One saved setting. Fails rather than showing defaults that the admin could
  * save over the real values.
  */
-async function getAdminSetting(key: keyof typeof settingSchemas) {
+async function getAdminSetting(key: SettingKey) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("site_settings")

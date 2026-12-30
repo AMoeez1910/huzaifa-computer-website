@@ -10,7 +10,7 @@ import {
   type ProductPatch,
 } from "@/lib/product-schema";
 import { settingSchemas, type SettingKey } from "@/lib/settings-schema";
-import { CACHE_TAGS } from "@/lib/supabase/public";
+import type { CacheTag } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { CATALOG_KINDS } from "@/types/catalog";
 
@@ -26,7 +26,7 @@ class ActionError extends Error {}
  * failures into a message the admin can act on.
  */
 async function runAsAdmin(
-  tag: keyof typeof CACHE_TAGS,
+  tag: CacheTag,
   change: (supabase: Awaited<ReturnType<typeof createClient>>) => Promise<void>,
 ): Promise<ActionResult> {
   if (!(await getAdminUser())) {
@@ -44,7 +44,7 @@ async function runAsAdmin(
     console.error(error);
     return { ok: false, message: "Something went wrong. Nothing was saved." };
   }
-  updateTag(CACHE_TAGS[tag]);
+  updateTag(tag);
   return { ok: true };
 }
 
@@ -121,11 +121,11 @@ export async function saveSetting(
 ): Promise<ActionResult> {
   return runAsAdmin("settings", async (supabase) => {
     const value = settingSchemas[key].parse(input);
-    const { data, error } = await supabase
+    const result = await supabase
       .from("site_settings")
       .upsert({ key, value, updated_at: new Date().toISOString() })
       .select("key");
-    assertSaved({ data, error });
+    assertSaved(result);
   });
 }
 
