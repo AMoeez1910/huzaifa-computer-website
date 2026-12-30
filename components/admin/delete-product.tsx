@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { deleteProduct } from "@/app/admin/actions";
+import { runAction } from "@/components/admin/run-action";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -31,7 +32,7 @@ export function DeleteProduct({
 
   function confirm() {
     startDeleting(async () => {
-      const result = await deleteProduct(kind, row.id);
+      const result = await runAction(deleteProduct(kind, row.id));
       if (!result.ok) {
         toast.error(result.message);
         return;

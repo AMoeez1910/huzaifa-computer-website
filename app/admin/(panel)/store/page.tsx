@@ -1,7 +1,6 @@
 import { StoreForm } from "@/components/admin/store-form";
-import { getSettings } from "@/lib/settings";
+import { getAdminStore } from "@/lib/admin-catalog";
 
 export default async function StorePage() {
-  const { store } = await getSettings();
-  return <StoreForm initial={store} />;
+  return <StoreForm initial={await getAdminStore()} />;
 }

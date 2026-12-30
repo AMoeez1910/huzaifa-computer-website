@@ -45,14 +45,22 @@ export function describeItem(item: CatalogItemDetail) {
   return richTextToPlain(item.description) || summarise(item);
 }
 
+/** "HP LaserJet P1005 price in Pakistan: PKR 20,000", as far as it fits. */
 export function itemTitle(item: Pick<CatalogItem, "name" | "price">) {
-  return `${item.name} ${item.price ? "price " : ""}in Pakistan`;
+  if (!item.price) return `${item.name} in Pakistan`;
+  const title = `${item.name} price in Pakistan`;
+  const withPrice = `${title}: ${formatPrice(item.price.amount)}`;
+  return withPrice.length <= MAX_TITLE ? withPrice : title;
 }
 
+/** Starts with the price and stock, so search results never cut them off. */
 export function itemMetaDescription(item: CatalogItem) {
-  const price = item.price ? `${formatPrice(item.price.amount)} at` : "At";
+  const price = item.price
+    ? `Price ${formatPrice(item.price.amount)}.`
+    : "Ask us for the price.";
+  const stock = item.soldOut ? "Sold out." : "In stock.";
   return truncate(
-    `${summarise(item)} ${price} ${SITE_NAME}. Delivery all over Pakistan. Order by phone or WhatsApp.`,
+    `${price} ${stock} ${summarise(item)} Delivery all over Pakistan.`,
   );
 }
 

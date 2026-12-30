@@ -29,6 +29,7 @@ import {
   SORT_OPTIONS,
   applyFilters,
   getUsefulFacets,
+  parseFilters,
   toQueryString,
   type Filters,
   type SortKey,
@@ -40,16 +41,19 @@ const EAGER_IMAGES = 4;
 export function CatalogBrowser({
   kind,
   items,
-  initialFilters = EMPTY_FILTERS,
+  initialFilters,
 }: {
   kind: CatalogKind;
   items: CatalogItem[];
+  /** Left out on pages built ahead of time, which read the address instead. */
   initialFilters?: Filters;
 }) {
-  const [filters, setFilters] = useState(initialFilters);
+  const [filters, setFilters] = useState(initialFilters ?? EMPTY_FILTERS);
   const facets = useMemo(() => getUsefulFacets(kind, items), [kind, items]);
   const visible = useMemo(() => applyFilters(items, filters), [items, filters]);
-  const hasOffers = items.some((item) => item.price?.original);
+  const hasOffers = items.some(
+    (item) => !item.soldOut && item.price?.original,
+  );
 
   const activeCount =
     Number(filters.offersOnly) +
@@ -66,6 +70,18 @@ export function CatalogBrowser({
       window.location.pathname + toQueryString(next),
     );
   }
+
+  // Keeps the filters after a reload, the back button or a shared link.
+  const readsAddress = !initialFilters;
+  useEffect(() => {
+    if (!readsAddress || !window.location.search) return;
+    const params = new URLSearchParams(window.location.search);
+    const values = Object.fromEntries(
+      [...params.keys()].map((key) => [key, params.getAll(key)]),
+    );
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address is only known in the browser
+    setFilters(parseFilters(kind, values));
+  }, [kind, readsAddress]);
 
   useEffect(() => {
     const term = filters.search.trim();

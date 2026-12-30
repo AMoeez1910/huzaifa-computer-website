@@ -33,15 +33,17 @@ export const productSchemas = {
     is_featured: z.boolean(),
     is_new: z.boolean(),
   }),
-  accessories: baseProduct.extend({ price: z.number().positive().nullable() }),
+  // Toner, ink and paper can go online before their price or photo is known.
+  accessories: baseProduct.extend({
+    price: baseProduct.shape.price.nullable(),
+    main_image: z.string(),
+  }),
 };
 
 /** The fields that can be changed straight from the product list. */
-export const productPatchSchema = z
-  .object({
-    price: z.number().positive("Enter a price above 0").nullable(),
-    is_active: z.boolean(),
-    sold_out: z.boolean(),
-  })
-  .partial();
-export type ProductPatch = z.infer<typeof productPatchSchema>;
+const IN_LIST = { price: true, is_active: true, sold_out: true } as const;
+export const productPatchSchemas = {
+  printers: productSchemas.printers.pick(IN_LIST).partial(),
+  accessories: productSchemas.accessories.pick(IN_LIST).partial(),
+};
+export type ProductPatch = z.infer<typeof productPatchSchemas.accessories>;

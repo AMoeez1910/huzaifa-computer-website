@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getAdminUser } from "@/lib/auth/require-admin";
 import {
-  productPatchSchema,
+  productPatchSchemas,
   productSchemas,
   type ProductPatch,
 } from "@/lib/product-schema";
@@ -56,7 +56,12 @@ function assertSaved(result: {
   data: unknown[] | null;
   error: { message: string } | null;
 }) {
-  if (result.error) throw new ActionError(result.error.message);
+  if (result.error) {
+    console.error(result.error);
+    throw new ActionError(
+      "Could not save. Try again, or sign out and back in.",
+    );
+  }
   if (!result.data?.length) {
     throw new ActionError("Your account is not allowed to make this change.");
   }
@@ -88,7 +93,7 @@ export async function updateProduct(
     const kind = kindSchema.parse(kindInput);
     const result = await supabase
       .from(kind)
-      .update(productPatchSchema.parse(patch))
+      .update(productPatchSchemas[kind].parse(patch))
       .eq("id", idSchema.parse(id))
       .select("id");
     assertSaved(result);
@@ -120,11 +125,6 @@ export async function saveSetting(
       .from("site_settings")
       .upsert({ key, value, updated_at: new Date().toISOString() })
       .select("key");
-    if (error?.code === "PGRST205") {
-      throw new ActionError(
-        "The settings table does not exist yet. Run the migration in supabase/migrations first.",
-      );
-    }
     assertSaved({ data, error });
   });
 }

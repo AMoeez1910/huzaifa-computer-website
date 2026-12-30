@@ -1,5 +1,10 @@
 import "server-only";
 import { richTextToPlain } from "@/lib/rich-text";
+import {
+  DEFAULT_CAMPAIGN,
+  DEFAULT_STORE,
+  settingSchemas,
+} from "@/lib/settings-schema";
 import { createClient } from "@/lib/supabase/server";
 import type { CatalogKind, CatalogRow } from "@/types/catalog";
 
@@ -25,6 +30,31 @@ export async function getAdminRow(
     .eq("id", id)
     .maybeSingle();
   return data;
+}
+
+/**
+ * One saved setting. Fails rather than showing defaults that the admin could
+ * save over the real values.
+ */
+async function getAdminSetting(key: keyof typeof settingSchemas) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", key)
+    .maybeSingle();
+  if (error) throw new Error(`Could not load ${key}: ${error.message}`);
+  return data?.value;
+}
+
+export async function getAdminStore() {
+  const saved = await getAdminSetting("store");
+  return saved ? settingSchemas.store.parse(saved) : DEFAULT_STORE;
+}
+
+export async function getAdminCampaign() {
+  const saved = await getAdminSetting("campaign");
+  return saved ? settingSchemas.campaign.parse(saved) : DEFAULT_CAMPAIGN;
 }
 
 /** What the product form needs to show which printers a cartridge fits. */

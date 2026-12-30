@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import Image from "next/image";
 import { Loader2, Upload, X } from "lucide-react";
 import { toast } from "sonner";
@@ -13,12 +13,16 @@ export function ImageUpload({
   images,
   onChange,
   max,
+  isUploading,
+  onUploadingChange,
 }: {
   images: string[];
   onChange: (images: string[]) => void;
   max: number;
+  /** Kept by the form, which must not save or change photos meanwhile. */
+  isUploading: boolean;
+  onUploadingChange: (isUploading: boolean) => void;
 }) {
-  const [isUploading, setIsUploading] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
   async function handleFiles(event: React.ChangeEvent<HTMLInputElement>) {
@@ -26,9 +30,9 @@ export function ImageUpload({
     event.target.value = "";
     if (files.length === 0) return;
 
-    setIsUploading(true);
+    onUploadingChange(true);
     const results = await Promise.allSettled(files.map(uploadProductImage));
-    setIsUploading(false);
+    onUploadingChange(false);
 
     const uploaded = results.flatMap((r) =>
       r.status === "fulfilled" ? r.value : [],
@@ -65,6 +69,7 @@ export function ImageUpload({
                 size="icon-sm"
                 aria-label={`Remove photo ${index + 1}`}
                 className="absolute top-1.5 right-1.5"
+                disabled={isUploading}
                 onClick={() => onChange(images.filter((_, i) => i !== index))}
               >
                 <X />
@@ -81,6 +86,7 @@ export function ImageUpload({
                   variant="link"
                   size="sm"
                   aria-label={`Make photo ${index + 1} the main photo`}
+                  disabled={isUploading}
                   onClick={() =>
                     onChange([src, ...images.filter((_, i) => i !== index)])
                   }

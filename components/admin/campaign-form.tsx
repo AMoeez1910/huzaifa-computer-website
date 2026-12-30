@@ -9,6 +9,7 @@ import {
   SelectField,
   SwitchField,
 } from "@/components/admin/field";
+import { runAction } from "@/components/admin/run-action";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { BRANDS } from "@/lib/catalog-options";
@@ -36,13 +37,16 @@ export function CampaignForm({ initial }: { initial: Campaign }) {
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
+    // The other fields are hidden while the offer is off, so keep them as saved.
+    const next = campaign.enabled ? campaign : { ...saved, enabled: false };
     startSaving(async () => {
-      const result = await saveSetting("campaign", campaign);
+      const result = await runAction(saveSetting("campaign", next));
       if (!result.ok) {
         toast.error(result.message);
         return;
       }
-      setSaved(campaign);
+      setSaved(next);
+      setCampaign(next);
       toast.success("Offer saved");
     });
   }
