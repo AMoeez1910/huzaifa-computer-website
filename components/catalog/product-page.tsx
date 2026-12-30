@@ -19,7 +19,11 @@ import {
   getItems,
   getRelatedItems,
 } from "@/lib/catalog";
-import { COLLECTIONS, findCollectionFor } from "@/lib/collections";
+import {
+  COLLECTIONS,
+  findCollectionFor,
+  isWorthIndexing,
+} from "@/lib/collections";
 import { formatHours, orderMessage, telUrl, whatsappUrl } from "@/lib/contact";
 import { RichTextContent, richTextToPlain } from "@/lib/rich-text";
 import {
@@ -70,9 +74,17 @@ function getSpecs(item: CatalogItem) {
 }
 
 /** A detail of the product, linked to the other products that share it. */
-function SpecValue({ value, items }: { value: string; items: CatalogItem[] }) {
+function SpecValue({
+  value,
+  kind,
+  items,
+}: {
+  value: string;
+  kind: CatalogKind;
+  items: CatalogItem[];
+}) {
   const text = functionLabel(value);
-  const collection = findCollectionFor(value, items);
+  const collection = findCollectionFor(value, kind, items);
   if (!collection) return text;
   return (
     <Link
@@ -108,7 +120,8 @@ export async function ProductPage({
     (c) =>
       (c.group === "Technology" || c.group === "Accessories") &&
       c.kind === kind &&
-      c.matches(item),
+      c.matches(item) &&
+      isWorthIndexing(items.filter(c.matches)),
   );
   const whatsapp = whatsappUrl(store, orderMessage(item));
   let orderLabel = "Order on WhatsApp";
@@ -154,7 +167,7 @@ export async function ProductPage({
           <h1 className="text-3xl leading-tight sm:text-4xl">{item.name}</h1>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <PriceTag price={item.price} size="lg" />
-            {item.price?.original && (
+            {!item.soldOut && item.price?.original && (
               <span className="rounded-full bg-sale px-3 py-1 text-sm font-semibold text-white">
                 {item.price.percentOff}% off
               </span>
@@ -207,7 +220,7 @@ export async function ProductPage({
                   {values.map((value, index) => (
                     <Fragment key={value}>
                       {index > 0 && ", "}
-                      <SpecValue value={value} items={items} />
+                      <SpecValue value={value} kind={kind} items={items} />
                     </Fragment>
                   ))}
                 </dd>

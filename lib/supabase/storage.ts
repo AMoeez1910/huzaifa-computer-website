@@ -16,6 +16,9 @@ export async function uploadProductImage(file: File) {
     cacheControl: ONE_YEAR,
     contentType: blob.type,
   });
-  if (error) throw new Error(`${file.name} did not upload: ${error.message}`);
+  if (error) {
+    console.error(error);
+    throw new Error("A photo did not upload. Try adding it again.");
+  }
   return { url: bucket.getPublicUrl(data.path).data.publicUrl, isSmall };
 }

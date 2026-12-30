@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
-import { Toaster } from "@/components/ui/sonner";
 import { IS_PRODUCTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -44,7 +43,6 @@ export default function RootLayout({
       <body className="font-sans antialiased">
         {children}
         <Analytics />
-        <Toaster position="top-center" />
       </body>
     </html>
   );

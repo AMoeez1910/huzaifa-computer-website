@@ -8,7 +8,6 @@ import { OnChangePlugin } from "@lexical/react/LexicalOnChangePlugin";
 import { EditorState, SerializedEditorState } from "lexical";
 
 import { editorTheme } from "@/components/ui/editor/themes/editor-theme";
-import { TooltipProvider } from "@/components/ui/tooltip";
 
 import { nodes } from "./nodes";
 import { Plugins } from "./plugins";
@@ -44,17 +43,14 @@ export function Editor({
             : {}),
         }}
       >
-        <TooltipProvider>
-          <Plugins />
-
-          <OnChangePlugin
-            ignoreSelectionChange={true}
-            onChange={(editorState) => {
-              onChange?.(editorState);
-              onSerializedChange?.(editorState.toJSON());
-            }}
-          />
-        </TooltipProvider>
+        <Plugins />
+        <OnChangePlugin
+          ignoreSelectionChange={true}
+          onChange={(editorState) => {
+            onChange?.(editorState);
+            onSerializedChange?.(editorState.toJSON());
+          }}
+        />
       </LexicalComposer>
     </div>
   );

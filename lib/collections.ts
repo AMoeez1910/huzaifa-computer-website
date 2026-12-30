@@ -1,7 +1,8 @@
+import { BRANDS } from "@/lib/catalog-options";
 import type { CatalogItem, CatalogKind } from "@/types/catalog";
 
 export type CollectionGroup =
-  "Brand" | "Technology" | "Use" | "Price" | "Accessories";
+  "Brand" | "Technology" | "Use" | "Price" | "Condition" | "Accessories";
 
 export interface Collection {
   slug: string;
@@ -117,7 +118,18 @@ export const COLLECTIONS: Collection[] = [
     intro:
       "Wireless printers that print from a phone or laptop without a cable.",
     // Makers end the model number with a "w" when it has Wi-Fi, as in M130nw.
-    matches: (item) => /\d[a-z]*w$/i.test(item.name),
+    matches: (item) => /\d[a-z]*w\b/i.test(item.name),
+  },
+  {
+    slug: "duplex-printers",
+    kind: "printers",
+    group: "Technology",
+    label: "Two-sided",
+    ...titles("Duplex printer"),
+    intro:
+      "Printers that print on both sides of the page by themselves, which saves paper on long documents.",
+    // A "d" after the model number means automatic two-sided, as in M404dn.
+    matches: (item) => /\d[a-z]*d[a-z]*\b/i.test(item.name),
   },
   {
     slug: "home-printers",
@@ -156,9 +168,31 @@ export const COLLECTIONS: Collection[] = [
     intro: "Our lowest priced printers, for homes, students and small shops.",
     matches: (item) => item.price !== null && item.price.amount < 25_000,
   },
-  ...["HP", "Epson", "Canon", "Pantum", "Samsung", "Ricoh"].map(
-    brandCollection,
-  ),
+  {
+    slug: "printers-25000-to-50000",
+    kind: "printers",
+    group: "Price",
+    label: "PKR 25,000 to 50,000",
+    title: "Printers from PKR 25,000 to 50,000",
+    searchTitle: "Printers from 25,000 to 50,000 in Pakistan",
+    intro:
+      "Faster printers, all-in-one models and color laser printers in the middle of our price range.",
+    matches: (item) =>
+      item.price !== null &&
+      item.price.amount >= 25_000 &&
+      item.price.amount <= 50_000,
+  },
+  {
+    slug: "used-printers",
+    kind: "printers",
+    group: "Condition",
+    label: "Used",
+    ...titles("Used printer"),
+    intro:
+      "Used printers for homes, shops and offices. Call or message us to ask about a model, or see it in our shop before you buy.",
+    matches: (item) => item.condition === "Used",
+  },
+  ...BRANDS.map(brandCollection),
   accessoryCollection(
     "Ink Cartridges",
     "Ink cartridges for home and office inkjet printers. Send us your printer model and we will match the right one.",
@@ -193,9 +227,13 @@ export function getStockedCollections(items: CatalogItem[]) {
  * The list for one of a product's own details, such as "HP" or "All-in-One".
  * Null when there is none, or when it would only show the product itself.
  */
-export function findCollectionFor(detail: string, items: CatalogItem[]) {
+export function findCollectionFor(
+  detail: string,
+  kind: CatalogKind,
+  items: CatalogItem[],
+) {
   const collection = COLLECTIONS.find(
-    ({ label }) => label.toLowerCase() === detail.toLowerCase(),
+    (c) => c.kind === kind && c.label.toLowerCase() === detail.toLowerCase(),
   );
   return collection && isWorthIndexing(items.filter(collection.matches))
     ? collection

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 import { updateProduct } from "@/app/admin/actions";
+import { runAction } from "@/components/admin/run-action";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -67,7 +68,7 @@ export function ProductTable({
   function change(id: CatalogRow["id"], patch: ProductPatch) {
     startTransition(async () => {
       applyPatch({ id, patch });
-      const result = await updateProduct(kind, id, patch);
+      const result = await runAction(updateProduct(kind, id, patch));
       if (result.ok) toast.success("Saved");
       else toast.error(result.message);
     });

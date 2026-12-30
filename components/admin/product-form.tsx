@@ -16,6 +16,7 @@ import {
   SwitchField,
 } from "@/components/admin/field";
 import { ImageUpload } from "@/components/admin/image-upload";
+import { runAction } from "@/components/admin/run-action";
 import { PriceTag } from "@/components/catalog/price-tag";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -121,6 +122,7 @@ export function ProductForm({
   const router = useRouter();
   const nameInput = useRef<HTMLInputElement>(null);
   const [isSaving, startSaving] = useTransition();
+  const [isUploading, setIsUploading] = useState(false);
   /** "Printer", or the accessory's category. */
   const [product, setProduct] = useState(
     startKind === "printers"
@@ -175,15 +177,17 @@ export function ProductForm({
     startSaving(async () => {
       const { technology, photos, ...values } = form;
       const [main_image = "", ...images] = photos;
-      const result = await saveProduct(kind, row?.id ?? null, {
-        ...values,
-        category: isPrinter ? technology : product,
-        main_image,
-        images,
-        price,
-        discount,
-        description,
-      });
+      const result = await runAction(
+        saveProduct(kind, row?.id ?? null, {
+          ...values,
+          category: isPrinter ? technology : product,
+          main_image,
+          images,
+          price,
+          discount,
+          description,
+        }),
+      );
       if (!result.ok) {
         toast.error(result.message);
         return;
@@ -194,8 +198,19 @@ export function ProductForm({
     });
   }
 
+  /** Enter moves on from a field. Only the buttons save. */
+  function ignoreEnter(event: React.KeyboardEvent) {
+    if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
+      event.preventDefault();
+    }
+  }
+
   return (
-    <form onSubmit={handleSubmit} className="mx-auto max-w-2xl">
+    <form
+      onSubmit={handleSubmit}
+      onKeyDown={ignoreEnter}
+      className="mx-auto max-w-2xl"
+    >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h1 className="text-2xl">{row ? row.name : "Add product"}</h1>
         {row && (
@@ -237,7 +252,7 @@ export function ProductForm({
               fits?.length
                 ? `Fits ${fits.map((printer) => printer.name).join(", ")}.`
                 : fits
-                  ? "Include the cartridge number or printer model, and the website shows which printers it fits."
+                  ? "Write the cartridge number without spaces, like 12A or Q2612A, and the website shows which printers it fits."
                   : undefined
             }
           >
@@ -326,11 +341,13 @@ export function ProductForm({
           </Field>
         </Section>
 
-        <Section title="Photos">
+        <Section title={isPrinter ? "Photos" : "Photos (optional)"}>
           <ImageUpload
             images={form.photos}
             onChange={(photos) => set({ photos })}
             max={MAX_PHOTOS}
+            isUploading={isUploading}
+            onUploadingChange={setIsUploading}
           />
         </Section>
 
@@ -404,7 +421,7 @@ export function ProductForm({
 
       {/* Always in reach, however long the form is. */}
       <div className="sticky bottom-0 z-10 mt-6 flex flex-wrap gap-2 border-t bg-background py-4">
-        <Button type="submit" size="lg" disabled={isSaving}>
+        <Button type="submit" size="lg" disabled={isSaving || isUploading}>
           {isSaving ? "Saving…" : "Save"}
         </Button>
         {!row && (
@@ -413,7 +430,7 @@ export function ProductForm({
             value="another"
             size="lg"
             variant="outline"
-            disabled={isSaving}
+            disabled={isSaving || isUploading}
           >
             Save and add another
           </Button>
