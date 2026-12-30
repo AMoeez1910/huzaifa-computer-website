@@ -3,8 +3,6 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   agentRules: false,
-  // Photos are served as they are. Vercel resizes only so many a month, then
-  // refuses, and the photos go blank.
   images: { unoptimized: true },
   async headers() {
     return [

@@ -1,22 +1,27 @@
-import { getItems } from "@/lib/catalog";
-import { getStockedCollections } from "@/lib/collections";
-import { formatHours, whatsappUrl } from "@/lib/contact";
-import { formatPrice } from "@/lib/pricing";
-import { summarise } from "@/lib/seo";
-import { getSettings } from "@/lib/settings";
-import { SITE_NAME, SOCIAL_LINKS, absoluteUrl } from "@/lib/site";
+import { SOCIAL_LINKS } from "@/constants/navigation";
+import { ROUTES } from "@/constants/routes";
+import { SITE_NAME } from "@/constants/site";
+import { getItems } from "@/services/catalog";
+import { getSettings } from "@/services/settings";
 import type { CatalogItem } from "@/types/catalog";
+import { getStockedCollections } from "@/utils/collections";
+import { formatHours, getWhatsappUrl } from "@/utils/contact";
+import { formatPrice } from "@/utils/pricing";
+import { makeCollectionRoute } from "@/utils/routes";
+import { getItemSummary } from "@/utils/seo";
+import { getAbsoluteUrl } from "@/utils/url";
 
 export const revalidate = 300;
 
-function productLine(item: CatalogItem) {
-  const price = item.price ? formatPrice(item.price.amount) : "Ask for the price";
+const formatProduct = (item: CatalogItem) => {
+  const price = item.price
+    ? formatPrice(item.price.amount)
+    : "Ask for the price";
   const stock = item.soldOut ? "Sold out" : "In stock";
-  return `- [${item.name}](${absoluteUrl(item.href)}): ${summarise(item)} ${price}. ${stock}.`;
-}
+  return `- [${item.name}](${getAbsoluteUrl(item.href)}): ${getItemSummary(item)} ${price}. ${stock}.`;
+};
 
-/** A plain summary of the shop for AI assistants. See https://llmstxt.org */
-export async function GET() {
+export const GET = async () => {
   const [{ store }, printers, accessories] = await Promise.all([
     getSettings(),
     getItems("printers"),
@@ -30,7 +35,7 @@ export async function GET() {
 
 - Address: ${store.shop}, ${store.street}, ${store.city} ${store.postalCode}, Pakistan
 - Phone: ${store.phone}
-- WhatsApp: ${whatsappUrl(store)}
+- WhatsApp: ${getWhatsappUrl(store)}
 - Email: ${store.email}
 ${SOCIAL_LINKS.map(({ label, href }) => `- ${label}: ${href}`).join("\n")}
 - Open: ${store.openDays.join(", ")}, ${formatHours(store)}
@@ -40,20 +45,20 @@ ${SOCIAL_LINKS.map(({ label, href }) => `- ${label}: ${href}`).join("\n")}
 
 ## Main pages
 
-- [All printers](${absoluteUrl("/printers")}): every printer with its price
-- [Accessories](${absoluteUrl("/accessories")}): toner, ink and paper
-- [Printer repair](${absoluteUrl("/printer-repair")}): how to get a printer repaired, and what to check first
-${collections.map((c) => `- [${c.title}](${absoluteUrl(`/collections/${c.slug}`)}): ${c.intro}`).join("\n")}
+- [All printers](${getAbsoluteUrl(ROUTES.PRINTERS)}): every printer with its price
+- [Accessories](${getAbsoluteUrl(ROUTES.ACCESSORIES)}): toner, ink and paper
+- [Printer repair](${getAbsoluteUrl(ROUTES.PRINTER_REPAIR)}): how to get a printer repaired, and what to check first
+${collections.map((c) => `- [${c.title}](${getAbsoluteUrl(makeCollectionRoute(c.slug))}): ${c.intro}`).join("\n")}
 
 ## Printers
 
-${printers.map(productLine).join("\n")}
+${printers.map(formatProduct).join("\n")}
 
 ## Accessories
 
-${accessories.map(productLine).join("\n")}
+${accessories.map(formatProduct).join("\n")}
 `;
   return new Response(text, {
     headers: { "Content-Type": "text/plain; charset=utf-8" },
   });
-}
+};

@@ -1,5 +1,8 @@
 import { redirect } from "next/navigation";
+import { ROUTES } from "@/constants/routes";
 
-export default function AdminPage() {
-  redirect("/admin/dashboard");
-}
+const AdminPage = () => {
+  redirect(ROUTES.ADMIN_PRODUCTS);
+};
+
+export default AdminPage;

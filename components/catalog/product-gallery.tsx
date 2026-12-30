@@ -5,15 +5,14 @@ import Image from "next/image";
 import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight, ImageOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/cn";
 
-export function ProductGallery({
-  images,
-  name,
-}: {
+interface ProductGalleryProps {
   images: string[];
   name: string;
-}) {
+}
+
+export const ProductGallery = ({ images, name }: ProductGalleryProps) => {
   const [emblaRef, embla] = useEmblaCarousel({ loop: true });
   const [selected, setSelected] = useState(0);
 
@@ -40,13 +39,13 @@ export function ProductGallery({
   return (
     <div className="space-y-3">
       <div className="relative">
-        <div
-          ref={emblaRef}
-          className="overflow-hidden rounded-2xl"
-        >
+        <div ref={emblaRef} className="overflow-hidden rounded-2xl">
           <div className="flex">
             {images.map((src, index) => (
-              <div key={src} className="relative aspect-4/3 min-w-0 flex-[0_0_100%] bg-muted">
+              <div
+                key={src}
+                className="relative aspect-4/3 min-w-0 flex-[0_0_100%] bg-muted"
+              >
                 <Image
                   src={src}
                   alt={index === 0 ? name : `${name}, photo ${index + 1}`}
@@ -110,4 +109,4 @@ export function ProductGallery({
       )}
     </div>
   );
-}
+};

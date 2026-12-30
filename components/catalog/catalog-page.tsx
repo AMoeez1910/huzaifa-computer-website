@@ -1,16 +1,26 @@
 import Link from "next/link";
-import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CatalogBrowser } from "@/components/catalog/catalog-browser";
 import { PriceFacts } from "@/components/catalog/price-facts";
-import { JsonLd } from "@/components/json-ld";
-import { getItems } from "@/lib/catalog";
-import type { Filters } from "@/lib/catalog-filters";
-import { getStockedCollections } from "@/lib/collections";
-import { itemListJsonLd, type Crumb } from "@/lib/structured-data";
-import type { CatalogItem, CatalogKind } from "@/types/catalog";
+import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { JsonLd } from "@/components/shared/json-ld";
+import { getItems } from "@/services/catalog";
+import type { CatalogItem, CatalogKind, Filters } from "@/types/catalog";
+import type { PageLink } from "@/types/navigation";
+import { getStockedCollections } from "@/utils/collections";
+import { makeCollectionRoute } from "@/utils/routes";
+import { getItemListJsonLd } from "@/utils/structured-data";
 
-/** Shared layout for the full catalogue and for collection pages. */
-export async function CatalogPage({
+interface CatalogPageProps {
+  kind: CatalogKind;
+  title: string;
+  priceTitle: string;
+  intro: string;
+  crumbs: PageLink[];
+  items: CatalogItem[];
+  initialFilters?: Filters;
+}
+
+export const CatalogPage = async ({
   kind,
   title,
   priceTitle,
@@ -18,30 +28,23 @@ export async function CatalogPage({
   crumbs,
   items,
   initialFilters,
-}: {
-  kind: CatalogKind;
-  title: string;
-  /** Heading of the price summary, worded the way people search. */
-  priceTitle: string;
-  intro: string;
-  crumbs: Crumb[];
-  items: CatalogItem[];
-  initialFilters?: Filters;
-}) {
+}: CatalogPageProps) => {
   const currentHref = crumbs.at(-1)?.href;
   const otherCollections = getStockedCollections(await getItems(kind))
-    .map(({ slug, title }) => ({ href: `/collections/${slug}`, title }))
+    .map(({ slug, title }) => ({
+      label: title,
+      href: makeCollectionRoute(slug),
+    }))
     .filter(({ href }) => href !== currentHref);
 
   return (
     <div className="page-container pt-5 pb-16">
-      {items.length > 0 && <JsonLd data={itemListJsonLd(items)} />}
+      {items.length > 0 && <JsonLd data={getItemListJsonLd(items)} />}
       <Breadcrumbs crumbs={crumbs} />
       <h1 className="mt-4 text-3xl sm:text-4xl">{title}</h1>
       <p className="mt-2 max-w-2xl text-muted-foreground">{intro}</p>
       <div className="mt-8">
         <CatalogBrowser
-          // Following a link to different filters starts from those filters.
           key={JSON.stringify(initialFilters)}
           kind={kind}
           items={items}
@@ -57,7 +60,7 @@ export async function CatalogPage({
             Browse by type
           </h2>
           <ul className="mt-4 flex flex-wrap gap-2">
-            {otherCollections.map(({ href, title: label }) => (
+            {otherCollections.map(({ href, label }) => (
               <li key={href}>
                 <Link
                   href={href}
@@ -72,4 +75,4 @@ export async function CatalogPage({
       )}
     </div>
   );
-}
+};

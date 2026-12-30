@@ -1,16 +1,15 @@
 import Link from "next/link";
-import { formatPrice, priceFacts } from "@/lib/pricing";
+import { QUIET_LINK } from "@/constants/styles";
 import type { CatalogItem } from "@/types/catalog";
+import { formatPrice, getPriceFacts } from "@/utils/pricing";
 
-/** A short price summary under a list, so nobody has to scan every card. */
-export function PriceFacts({
-  title,
-  items,
-}: {
+interface PriceFactsProps {
   title: string;
   items: CatalogItem[];
-}) {
-  const facts = priceFacts(items);
+}
+
+export const PriceFacts = ({ title, items }: PriceFactsProps) => {
+  const facts = getPriceFacts(items);
   if (facts.length === 0) return null;
 
   return (
@@ -31,10 +30,7 @@ export function PriceFacts({
                 {formatPrice(price)}
               </span>
               {", "}
-              <Link
-                href={item.href}
-                className="underline decoration-foreground/30 underline-offset-4 hover:decoration-current"
-              >
+              <Link href={item.href} className={QUIET_LINK}>
                 {item.name}
               </Link>
             </dd>
@@ -43,4 +39,4 @@ export function PriceFacts({
       </dl>
     </section>
   );
-}
+};

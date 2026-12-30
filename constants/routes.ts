@@ -1,0 +1,16 @@
+export const ROUTES = {
+  HOME: "/",
+  PRINTERS: "/printers",
+  ACCESSORIES: "/accessories",
+  COLLECTIONS: "/collections",
+  PRINTER_REPAIR: "/printer-repair",
+  CONTACT: "/#contact",
+  SHARE: "/share",
+  SHARE_IMAGE: "/opengraph-image",
+  SITEMAP: "/sitemap.xml",
+  ADMIN: "/admin",
+  ADMIN_LOGIN: "/admin/login",
+  ADMIN_PRODUCTS: "/admin/dashboard",
+  ADMIN_OFFERS: "/admin/offers",
+  ADMIN_STORE: "/admin/store",
+} as const;

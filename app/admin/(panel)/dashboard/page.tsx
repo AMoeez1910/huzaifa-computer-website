@@ -1,13 +1,17 @@
 import { ProductTable } from "@/components/admin/product-table";
-import { getAdminRows } from "@/lib/admin-catalog";
-import type { CatalogKind } from "@/types/catalog";
+import { getAdminRows } from "@/services/admin-catalog";
+import { toCatalogKind } from "@/utils/catalog";
 
-export default async function ProductsPage({
-  searchParams,
-}: {
+interface ProductsPageProps {
   searchParams: Promise<{ tab?: string }>;
-}) {
-  const { tab } = await searchParams;
-  const kind: CatalogKind = tab === "accessories" ? "accessories" : "printers";
-  return <ProductTable key={kind} kind={kind} rows={await getAdminRows(kind)} />;
 }
+
+const ProductsPage = async ({ searchParams }: ProductsPageProps) => {
+  const { tab } = await searchParams;
+  const kind = toCatalogKind(tab) ?? "printers";
+  return (
+    <ProductTable key={kind} kind={kind} rows={await getAdminRows(kind)} />
+  );
+};
+
+export default ProductsPage;

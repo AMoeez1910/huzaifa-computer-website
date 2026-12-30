@@ -1,14 +1,19 @@
 import type { MetadataRoute } from "next";
-import { getItems } from "@/lib/catalog";
-import { COLLECTIONS, isWorthIndexing } from "@/lib/collections";
-import { absoluteUrl } from "@/lib/site";
+import { COLLECTIONS } from "@/constants/collections";
+import { ROUTES } from "@/constants/routes";
+import { getItems } from "@/services/catalog";
 import type { CatalogItem } from "@/types/catalog";
+import { checkIsWorthIndexing } from "@/utils/collections";
+import { makeCollectionRoute } from "@/utils/routes";
+import { getAbsoluteUrl } from "@/utils/url";
 
-function lastChange(items: CatalogItem[]) {
-  return items.map((item) => item.updatedAt).sort().at(-1);
-}
+const lastChange = (items: CatalogItem[]) =>
+  items
+    .map((item) => item.updatedAt)
+    .sort()
+    .at(-1);
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
   const [printers, accessories] = await Promise.all([
     getItems("printers"),
     getItems("accessories"),
@@ -17,24 +22,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const collections = COLLECTIONS.map(({ slug, kind, matches }) => ({
     slug,
     items: catalog[kind].filter(matches),
-  })).filter(({ items }) => isWorthIndexing(items));
+  })).filter(({ items }) => checkIsWorthIndexing(items));
 
   return [
-    { url: absoluteUrl("/"), lastModified: lastChange(printers) },
-    { url: absoluteUrl("/printers"), lastModified: lastChange(printers) },
+    { url: getAbsoluteUrl(ROUTES.HOME), lastModified: lastChange(printers) },
     {
-      url: absoluteUrl("/accessories"),
+      url: getAbsoluteUrl(ROUTES.PRINTERS),
+      lastModified: lastChange(printers),
+    },
+    {
+      url: getAbsoluteUrl(ROUTES.ACCESSORIES),
       lastModified: lastChange(accessories),
     },
-    { url: absoluteUrl("/printer-repair") },
+    { url: getAbsoluteUrl(ROUTES.PRINTER_REPAIR) },
     ...collections.map(({ slug, items }) => ({
-      url: absoluteUrl(`/collections/${slug}`),
+      url: getAbsoluteUrl(makeCollectionRoute(slug)),
       lastModified: lastChange(items),
     })),
     ...[...printers, ...accessories].map((item) => ({
-      url: absoluteUrl(item.href),
+      url: getAbsoluteUrl(item.href),
       lastModified: item.updatedAt,
       images: item.images,
     })),
   ];
-}
+};
+
+export default sitemap;

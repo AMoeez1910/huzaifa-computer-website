@@ -1,15 +1,15 @@
 import { notFound } from "next/navigation";
 import { ProductForm } from "@/components/admin/product-form";
-import { getAdminRow, getPrintersToMatch } from "@/lib/admin-catalog";
-import { CATALOG_KINDS } from "@/types/catalog";
+import { getAdminRow, getPrintersToMatch } from "@/services/admin-catalog";
+import { toCatalogKind } from "@/utils/catalog";
 
-export default async function EditProductPage({
-  params,
-}: {
+interface EditProductPageProps {
   params: Promise<{ kind: string; id: string }>;
-}) {
+}
+
+const EditProductPage = async ({ params }: EditProductPageProps) => {
   const { kind, id } = await params;
-  const match = CATALOG_KINDS.find((k) => k === kind);
+  const match = toCatalogKind(kind);
   const row = match && (await getAdminRow(match, id));
   if (!match || !row) notFound();
   return (
@@ -20,4 +20,6 @@ export default async function EditProductPage({
       printers={match === "accessories" ? await getPrintersToMatch() : []}
     />
   );
-}
+};
+
+export default EditProductPage;

@@ -1,17 +1,19 @@
-import { ProductPage, productMetadata } from "@/components/catalog/product-page";
-import { getItems } from "@/lib/catalog";
+import { ProductPage } from "@/components/catalog/product-page";
+import { findItem, getItems } from "@/services/catalog";
+import { getItemMetadata } from "@/utils/seo";
 
-type Props = { params: Promise<{ slug: string }> };
-
-export async function generateStaticParams() {
-  const items = await getItems("printers");
-  return items.map((item) => ({ slug: item.href.split("/").at(-1)! }));
+interface PageProps {
+  params: Promise<{ slug: string }>;
 }
 
-export async function generateMetadata({ params }: Props) {
-  return productMetadata("printers", (await params).slug);
-}
+export const generateStaticParams = async () =>
+  (await getItems("printers")).map(({ slug }) => ({ slug }));
 
-export default async function Page({ params }: Props) {
-  return <ProductPage kind="printers" slug={(await params).slug} />;
-}
+export const generateMetadata = async ({ params }: PageProps) =>
+  getItemMetadata(await findItem("printers", (await params).slug));
+
+const PrinterPage = async ({ params }: PageProps) => (
+  <ProductPage kind="printers" slug={(await params).slug} />
+);
+
+export default PrinterPage;
