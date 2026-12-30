@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { SMALL_PHOTO } from "@/lib/shrink-image";
 import { uploadProductImage } from "@/lib/supabase/storage";
 
-/** One list of photos. The first is the one shown in product lists. */
 export function ImageUpload({
   images,
   onChange,
@@ -19,7 +18,6 @@ export function ImageUpload({
   images: string[];
   onChange: (images: string[]) => void;
   max: number;
-  /** Kept by the form, which must not save or change photos meanwhile. */
   isUploading: boolean;
   onUploadingChange: (isUploading: boolean) => void;
 }) {

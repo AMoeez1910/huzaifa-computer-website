@@ -16,10 +16,6 @@ interface Settings {
   store: StoreDetails;
 }
 
-/**
- * Reads admin-managed settings. The storefront must keep working when nothing
- * is saved yet, so anything missing or invalid falls back to the defaults.
- */
 export const getSettings = cache(async (): Promise<Settings> => {
   const { data, error } = await createPublicClient("settings")
     .from("site_settings")

@@ -4,7 +4,6 @@ import { CATALOG_KINDS } from "@/types/catalog";
 
 type Props = { params: Promise<{ kind: string; file: string }> };
 
-// Photos and prices change, so pictures refresh along with the pages.
 export const revalidate = 300;
 
 export async function generateStaticParams() {

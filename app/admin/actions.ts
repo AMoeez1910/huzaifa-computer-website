@@ -19,16 +19,11 @@ export type ActionResult = { ok: true } | { ok: false; message: string };
 const kindSchema = z.enum(CATALOG_KINDS);
 const idSchema = z.union([z.string().min(1), z.number()]);
 
-/** What Supabase answers to a write that ends in `select`. */
 interface WriteResult {
   data: unknown[] | null;
   error: { message: string } | null;
 }
 
-/**
- * Runs a change as a signed-in admin, refreshes the storefront, and turns
- * failures into a message the admin can act on.
- */
 async function runAsAdmin(
   tag: CacheTag,
   change: (
@@ -55,8 +50,6 @@ async function runAsAdmin(
       message: "Could not save. Try again, or sign out and back in.",
     };
   }
-  // Row-level security hides rows instead of failing, so a write that touched
-  // no rows was refused.
   if (!result.data?.length) {
     return {
       ok: false,

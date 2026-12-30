@@ -36,7 +36,6 @@ export function CategoryRow({
         image,
       }),
     ),
-    // Toner takes the last place as soon as the shop lists some.
     toner
       ? {
           href: `/collections/${TONER.slug}`,

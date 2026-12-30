@@ -9,7 +9,6 @@ interface RichTextNode {
   children?: RichTextNode[];
 }
 
-// Bit flags Lexical uses on text nodes.
 const BOLD = 1;
 const ITALIC = 2;
 const STRIKETHROUGH = 4;
@@ -21,7 +20,6 @@ function parse(value: RichText): RichTextNode[] {
     const state = typeof value === "string" ? JSON.parse(value) : value;
     return state?.root?.children ?? [];
   } catch {
-    // Plain text saved before the rich text editor existed.
     return [
       { type: "paragraph", children: [{ type: "text", text: String(value) }] },
     ];
@@ -60,7 +58,6 @@ function renderNode(node: RichTextNode): ReactNode {
     case "linebreak":
       return <br />;
     case "heading":
-      // The page already has its h1 and h2, whatever level the editor used.
       return <h3>{children}</h3>;
     case "quote":
       return <blockquote>{children}</blockquote>;
@@ -75,7 +72,6 @@ function renderNode(node: RichTextNode): ReactNode {
   }
 }
 
-/** Renders saved rich text as plain HTML, with no editor code in the browser. */
 export function RichTextContent({ value }: { value: RichText }) {
   return (
     <div className="rich-text">

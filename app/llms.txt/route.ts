@@ -17,7 +17,6 @@ function productLine(item: CatalogItem) {
   return `- [${item.name}](${absoluteUrl(item.href)}): ${summarise(item)} ${price}. ${stock}.`;
 }
 
-/** A plain summary of the shop for AI assistants. See https://llmstxt.org */
 export async function GET() {
   const [{ store }, printers, accessories] = await Promise.all([
     getSettings(),

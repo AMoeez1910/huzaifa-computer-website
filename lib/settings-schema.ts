@@ -25,7 +25,6 @@ export const campaignSchema = z
     bannerText: z.string().trim().min(1, "Write the banner text").max(120),
     discountPercent: z.number().int().min(0).max(90),
     appliesTo: z.enum(["all", "printers", "accessories"]),
-    /** Empty string means every brand. */
     brand: z.string(),
   })
   .refine((c) => c.endsOn >= c.startsOn, {
@@ -57,7 +56,6 @@ export type StoreDetails = z.infer<typeof storeSchema>;
 export const settingSchemas = { campaign: campaignSchema, store: storeSchema };
 export type SettingKey = keyof typeof settingSchemas;
 
-/** Used until the admin saves their own values. */
 export const DEFAULT_CAMPAIGN: Campaign = {
   enabled: false,
   startsOn: "2027-01-01",
@@ -81,7 +79,6 @@ export const DEFAULT_STORE: StoreDetails = {
   closesAt: "21:00",
 };
 
-/** Today's date in Pakistan as YYYY-MM-DD, so offers switch at local midnight. */
 function todayInPakistan(now: Date) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(
     now,
@@ -101,7 +98,6 @@ export function getCampaignStatus(
   return "live";
 }
 
-/** "15 January" */
 export function formatDay(isoDay: string) {
   return new Intl.DateTimeFormat("en-GB", {
     day: "numeric",

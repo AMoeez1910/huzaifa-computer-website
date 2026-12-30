@@ -16,7 +16,6 @@ export default async function AdminPanelLayout({
     <div className="min-h-screen">
       <header className="sticky top-0 z-40 border-b bg-card">
         <div className="page-container flex flex-wrap items-center gap-x-8 pt-3 md:h-18 md:flex-nowrap md:pt-0">
-          {/* Phones only have room for the mark next to the two buttons. */}
           <div className="max-sm:[&_span]:hidden">
             <Logo href="/admin/dashboard" />
           </div>

@@ -1,9 +1,7 @@
 export const SITE_NAME = "Huzaifa Computer";
 
-/** The shop's own listing on Google Maps. */
 export const MAP_URL = "https://www.google.com/maps?cid=15558488049574099678";
 
-/** The shop's own pages. Each one shows the shop's phone number and website. */
 export const SOCIAL_LINKS = [
   {
     label: "Facebook",
@@ -13,7 +11,6 @@ export const SOCIAL_LINKS = [
   { label: "TikTok", href: "https://www.tiktok.com/@huzaifacomputer" },
 ];
 
-/** Pages in the main menu, after the printers. */
 export const MAIN_LINKS = [
   { label: "Accessories", href: "/accessories" },
   { label: "Repairs", href: "/printer-repair" },
@@ -24,7 +21,6 @@ export const SITE_URL = (
   process.env.NEXT_PUBLIC_BASE_URL || "https://www.huzaifacomputer.pk"
 ).replace(/\/+$/, "");
 
-/** A photo of ours in the "site" folder of the Supabase bucket. */
 export function sitePhoto(file: string) {
   const bucket = encodeURIComponent(process.env.NEXT_PUBLIC_SUPABASE_BUCKET!);
   return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${bucket}/site/${file}`;

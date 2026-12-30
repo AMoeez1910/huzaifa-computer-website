@@ -3,7 +3,6 @@ import { QUIET_LINK } from "@/components/link-styles";
 import { formatPrice, priceFacts } from "@/lib/pricing";
 import type { CatalogItem } from "@/types/catalog";
 
-/** A short price summary under a list, so nobody has to scan every card. */
 export function PriceFacts({
   title,
   items,

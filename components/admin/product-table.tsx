@@ -134,7 +134,6 @@ export function ProductTable({
       </div>
 
       <div className="mt-4 rounded-xl border bg-card">
-        {/* Stays under the page header (h-18) while the products scroll. */}
         <div className="z-10 flex min-h-14 flex-wrap items-center gap-x-4 gap-y-2 rounded-t-xl border-b bg-card px-4 py-2 md:sticky md:top-18">
           <p className="text-sm">
             {visible.length} {visible.length === 1 ? "product" : "products"}
@@ -165,7 +164,6 @@ export function ProductTable({
   );
 }
 
-/** Names the columns once on wide screens. Phones show them on each product. */
 function ColumnNames() {
   return (
     <div
@@ -250,7 +248,6 @@ function ProductRow({
   );
 }
 
-/** A price that saves when the admin leaves the field or presses Enter. */
 function PriceCell({
   name,
   price,
@@ -259,7 +256,6 @@ function PriceCell({
 }: {
   name: string;
   price: number | null;
-  /** Accessories without a price show "Ask for price". */
   canBeEmpty: boolean;
   onSave: (price: number | null) => void;
 }) {

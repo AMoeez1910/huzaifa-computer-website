@@ -1,11 +1,6 @@
 const MAX_SIDE = 1600;
-/** Photos narrower than this look soft on the product page. */
 export const SMALL_PHOTO = 600;
 
-/**
- * Redraws a photo as a JPEG of a sensible size before upload. Phone photos
- * become quick to load, and formats some apps cannot show stop being a problem.
- */
 export async function shrinkImage(file: File) {
   const bitmap = await createImageBitmap(file).catch(() => {
     throw new Error(`${file.name} is not a photo this browser can open.`);
@@ -17,7 +12,6 @@ export async function shrinkImage(file: File) {
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
   const context = canvas.getContext("2d")!;
-  // JPEG has no transparency, and product photos sit on white.
   context.fillStyle = "#ffffff";
   context.fillRect(0, 0, canvas.width, canvas.height);
   context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);

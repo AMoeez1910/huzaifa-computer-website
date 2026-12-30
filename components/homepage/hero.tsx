@@ -42,7 +42,6 @@ export function Hero({ store }: { store: StoreDetails }) {
             </Button>
           </div>
         </div>
-        {/* The photo has a white background, which multiply hides. */}
         <Image
           src="/images/hero-printer.webp"
           alt="HP Color LaserJet all-in-one printer"

@@ -22,7 +22,6 @@ export const metadata: Metadata = {
   },
   applicationName: SITE_NAME,
   appleWebApp: { title: "HC" },
-  // Preview and local builds must never compete with the live site in search.
   robots: IS_PRODUCTION
     ? { index: true, follow: true, "max-image-preview": "large" }
     : { index: false, follow: false },

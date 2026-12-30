@@ -29,7 +29,6 @@ export default function AdminLoginPage() {
       setIsLoading(false);
       return;
     }
-    // Only explains the refusal. The panel itself checks access on the server.
     const { data: isAdmin } = await supabase.rpc("is_admin");
     if (isAdmin === false) {
       await supabase.auth.signOut();

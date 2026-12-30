@@ -3,7 +3,6 @@
 import * as React from "react";
 import * as ToggleGroupPrimitive from "@radix-ui/react-toggle-group";
 
-/** Outlined buttons with a gap between them, that wrap on small screens. */
 function ToggleGroup(
   props: React.ComponentProps<typeof ToggleGroupPrimitive.Root>,
 ) {

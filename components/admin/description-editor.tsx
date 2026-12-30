@@ -24,7 +24,6 @@ import { $getSelection, $isRangeSelection, FORMAT_TEXT_COMMAND } from "lexical";
 import { Bold, List } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-// The toolbar only has bold and lists. The rest can arrive by pasting.
 const CONFIG: InitialConfigType = {
   namespace: "Editor",
   nodes: [HeadingNode, QuoteNode, ListNode, ListItemNode],
@@ -73,7 +72,6 @@ export function DescriptionEditor({
   initialJson,
   onChange,
 }: {
-  /** Only read when the editor mounts. */
   initialJson: string;
   onChange: (json: string) => void;
 }) {

@@ -12,7 +12,6 @@ export function formatPrice(amount: number) {
   return `PKR ${pkr.format(amount)}`;
 }
 
-/** "22 in stock, from PKR 28,000." Empty when nothing is in stock. */
 export function stockSummary(items: CatalogItem[]) {
   const inStock = items.filter((item) => !item.soldOut);
   if (inStock.length === 0) return "";
@@ -25,16 +24,11 @@ export function stockSummary(items: CatalogItem[]) {
 
 interface PriceFact {
   label: string;
-  /** How many models this covers, when that is worth saying. */
   count?: number;
   item: CatalogItem;
   price: number;
 }
 
-/**
- * The prices people ask about first, worked out from what can be bought today.
- * Empty when there are too few prices to compare.
- */
 export function priceFacts(items: CatalogItem[]): PriceFact[] {
   const priced = items
     .flatMap((item) =>
@@ -43,7 +37,6 @@ export function priceFacts(items: CatalogItem[]): PriceFact[] {
     .sort((a, b) => a.price - b.price);
   if (priced.length < 2) return [];
 
-  // A group that covers the whole list would only repeat the lowest price.
   const groups = [
     {
       label: "Print, scan and copy (3 in 1)",
@@ -76,10 +69,6 @@ function campaignCovers(
   return kindMatches && brandMatches;
 }
 
-/**
- * Works out what a customer pays. A product's own discount and a running
- * campaign never stack: the customer gets whichever is larger.
- */
 export function getPrice(
   row: Pick<CatalogRow, "price" | "discount" | "brand">,
   kind: CatalogKind,

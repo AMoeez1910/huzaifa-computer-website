@@ -21,7 +21,6 @@ async function readLogo() {
   return `data:image/png;base64,${await readFile(file, "base64")}`;
 }
 
-/** The site's own typeface. Pictures need OTF files: they cannot read WOFF2. */
 async function imageOptions() {
   const [medium, semiBold] = await Promise.all([
     readFile(join(process.cwd(), "app/fonts/Metropolis-Medium.otf")),
@@ -36,10 +35,6 @@ async function imageOptions() {
   };
 }
 
-/**
- * Product photos arrive in any format and size. Chat apps cannot show some of
- * them (AVIF, for one), so the photo is redrawn as a PNG that always works.
- */
 async function readPhoto(url: string | undefined) {
   if (!url) return null;
   try {
@@ -53,7 +48,6 @@ async function readPhoto(url: string | undefined) {
       .toBuffer();
     return `data:image/png;base64,${photo.toString("base64")}`;
   } catch (error) {
-    // A card without the photo is better than a broken link preview.
     console.warn(`Could not read ${url} for a share image`, error);
     return null;
   }
@@ -98,7 +92,6 @@ export async function siteShareImage() {
   );
 }
 
-/** "hp-laserjet-5200-e0961da6.png" */
 export function shareImageFile(item: CatalogItem) {
   return `${itemSlug(item)}.png`;
 }
@@ -114,7 +107,6 @@ function describe(item: CatalogItem) {
     .join(", ");
 }
 
-/** The picture people see when they share a product link, or null if there is no such product. */
 export async function productShareImage(kind: CatalogKind, slug: string) {
   const item = await findItem(kind, slug);
   if (!item) return null;

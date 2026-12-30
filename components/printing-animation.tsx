@@ -2,7 +2,6 @@
 
 import dynamic from "next/dynamic";
 
-// Loaded on demand so the animation player stays out of every other page.
 const Player = dynamic(
   async () => {
     const [{ default: Lottie }, { default: animation }] = await Promise.all([

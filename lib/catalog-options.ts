@@ -21,7 +21,6 @@ export const BRANDS = [
   "Ricoh",
 ] as const;
 
-/** Fills in what a product's name already says, such as "HP Color LaserJet". */
 export function readName(name: string) {
   const says = (word: string) => new RegExp(`\\b${word}\\b`, "i").test(name);
   return {
@@ -37,7 +36,6 @@ const FUNCTION_LABELS: Record<string, string> = {
   Scan: "Scan only",
 };
 
-/** Plain wording for a stored function value. */
 export function functionLabel(value: string | null) {
   return value && (FUNCTION_LABELS[value] ?? value);
 }

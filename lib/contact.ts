@@ -14,7 +14,6 @@ export function whatsappUrl(store: StoreDetails, message?: string) {
   return message ? `${url}?text=${encodeURIComponent(message)}` : url;
 }
 
-/** The message a customer sends: names the product and price so staff can reply at once. */
 export function orderMessage(item: CatalogItem) {
   let opening = "Hi, I would like to order this. Is it available?";
   if (!item.price) opening = "Hi, what is the price of this? Is it available?";
@@ -33,11 +32,9 @@ export function orderMessage(item: CatalogItem) {
     .join("\n");
 }
 
-/** Asks for the two things staff need to know about a repair. */
 export const REPAIR_MESSAGE =
   "Hi, my printer needs a repair.\n\nPrinter model:\nWhat is wrong:";
 
-/** Asks for the two things staff need to price a large order. */
 export const BULK_MESSAGE =
   "Hi, I want to buy in bulk.\n\nWhat I need:\nHow many:";
 
@@ -48,7 +45,6 @@ function formatTime(time: string) {
   return `${hour % 12 || 12}${minutes} ${suffix}`;
 }
 
-/** "9 AM to 9 PM" */
 export function formatHours(store: StoreDetails) {
   return `${formatTime(store.opensAt)} to ${formatTime(store.closesAt)}`;
 }

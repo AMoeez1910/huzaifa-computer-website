@@ -3,7 +3,6 @@ import { MAP_URL, SITE_NAME, SOCIAL_LINKS, absoluteUrl } from "@/lib/site";
 import type { CatalogItem, CatalogKind } from "@/types/catalog";
 
 const STORE_ID = `${absoluteUrl()}/#store`;
-/** Points at the full details that `storeJsonLd` puts on every page. */
 const STORE_REFERENCE = {
   "@id": STORE_ID,
   "@type": "ElectronicsStore",

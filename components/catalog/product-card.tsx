@@ -19,7 +19,6 @@ export function ProductCard({
   eager = false,
 }: {
   item: CatalogItem;
-  /** Load the image straight away, for cards visible without scrolling. */
   eager?: boolean;
 }) {
   return (

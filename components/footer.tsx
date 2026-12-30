@@ -14,7 +14,6 @@ const MAP_EMBED =
 const FOOTER_LINK =
   "inline-block py-1.5 text-muted-foreground hover:text-foreground";
 
-/** Joins days in a row that are all open or all closed, as "Monday to Saturday". */
 function groupDays(openDays: StoreDetails["openDays"]) {
   const groups: { first: string; last: string; isOpen: boolean }[] = [];
   for (const day of WEEKDAYS) {

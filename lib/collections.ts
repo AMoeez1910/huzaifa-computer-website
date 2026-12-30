@@ -5,11 +5,8 @@ export interface Collection {
   slug: string;
   kind: CatalogKind;
   group: "Brand" | "Technology" | "Use" | "Price" | "Condition" | "Accessories";
-  /** Short name for menus and links. */
   label: string;
-  /** Page heading. */
   title: string;
-  /** Title in search results, worded the way people search for prices. */
   searchTitle: string;
   intro: string;
   matches: (item: CatalogItem) => boolean;
@@ -44,7 +41,6 @@ const accessoryCollection = (
   matches: (item) => item.category === category,
 });
 
-/** Landing pages for the ways people search, each with its own URL. */
 export const COLLECTIONS: Collection[] = [
   {
     slug: "laserjet-printers",
@@ -114,7 +110,6 @@ export const COLLECTIONS: Collection[] = [
     ...titles("Wi-Fi printer"),
     intro:
       "Wireless printers that print from a phone or laptop without a cable.",
-    // Makers end the model number with a "w" when it has Wi-Fi, as in M130nw.
     matches: (item) => /\d[a-z]*w\b/i.test(item.name),
   },
   {
@@ -125,7 +120,6 @@ export const COLLECTIONS: Collection[] = [
     ...titles("Duplex printer"),
     intro:
       "Printers that print on both sides of the page by themselves, which saves paper on long documents.",
-    // A "d" after the model number means automatic two-sided, as in M404dn.
     matches: (item) => /\d[a-z]*d[a-z]*\b/i.test(item.name),
   },
   {
@@ -211,7 +205,6 @@ export function getCollection(slug: string) {
   return COLLECTIONS.find((collection) => collection.slug === slug) ?? null;
 }
 
-/** Collections that have at least one product, so menus never lead nowhere. */
 export function getStockedCollections(items: CatalogItem[]) {
   return COLLECTIONS.filter((collection) =>
     items.some(
@@ -220,10 +213,6 @@ export function getStockedCollections(items: CatalogItem[]) {
   );
 }
 
-/**
- * The list for one of a product's own details, such as "HP" or "All-in-One".
- * Null when there is none, or when it would only show the product itself.
- */
 export function findCollectionFor(
   detail: string,
   kind: CatalogKind,
@@ -237,7 +226,6 @@ export function findCollectionFor(
     : null;
 }
 
-/** A list of one repeats that product's own page, so search engines skip it. */
 const MIN_ITEMS_FOR_SEARCH = 2;
 
 export function isWorthIndexing(items: CatalogItem[]) {

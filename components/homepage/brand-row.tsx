@@ -1,6 +1,5 @@
 import Image from "next/image";
 
-// Drawn sizes balance the logos against each other by eye.
 const BRANDS = [
   { name: "HP", src: "/svg/hp.svg", width: 48, height: 48 },
   { name: "Epson", src: "/svg/epson.svg", width: 104, height: 26 },

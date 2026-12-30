@@ -9,7 +9,6 @@ import {
 import type { CatalogItem, CatalogKind } from "@/types/catalog";
 
 interface Facet {
-  /** Also the query string name. */
   key: "brand" | "category" | "type" | "function" | "usage" | "condition";
   label: string;
   options: readonly string[];
@@ -59,7 +58,6 @@ export type SearchParams = Record<string, string | string[] | undefined>;
 const toArray = (value: string | string[] | undefined) =>
   value === undefined ? [] : [value].flat();
 
-/** Reads filters from the URL, ignoring unknown values and letter case. */
 export function parseFilters(kind: CatalogKind, params: SearchParams): Filters {
   const selected: Filters["selected"] = {};
   for (const facet of FACETS[kind]) {
@@ -105,7 +103,6 @@ export function applyFilters(items: CatalogItem[], filters: Filters) {
   return items
     .filter((item) => {
       const printers = item.worksWith.map(({ name }) => name).join(" ");
-      // Joining an array skips details that are missing.
       const text = [
         item.name,
         item.brand,
@@ -132,7 +129,6 @@ export function applyFilters(items: CatalogItem[], filters: Filters) {
     );
 }
 
-/** Facets with only the options that exist in these items. */
 export function getUsefulFacets(kind: CatalogKind, items: CatalogItem[]) {
   return FACETS[kind]
     .map((facet) => ({

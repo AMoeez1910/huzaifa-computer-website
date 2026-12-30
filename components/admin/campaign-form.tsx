@@ -36,7 +36,6 @@ export function CampaignForm({ initial }: { initial: Campaign }) {
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    // The other fields are hidden while the offer is off, so keep them as saved.
     const next = campaign.enabled ? campaign : { ...saved, enabled: false };
     startSaving(async () => {
       if (await runAction(saveSetting("campaign", next), "Offer saved")) {

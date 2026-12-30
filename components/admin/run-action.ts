@@ -1,13 +1,6 @@
 import { toast } from "sonner";
 import type { ActionResult } from "@/app/admin/actions";
 
-/**
- * Tells the admin how an action went, and returns whether it worked.
- *
- * Without the catch, a lost connection would replace the form and everything
- * typed in it with the error page. The change may have been saved before the
- * connection dropped, so that message does not say it was not.
- */
 export async function runAction(
   action: Promise<ActionResult>,
   successMessage: string,

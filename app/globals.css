@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* Colours come from the logo: its blue is the brand colour, its red marks offers. */
 :root {
   color-scheme: light;
   --background: oklch(1 0 0);

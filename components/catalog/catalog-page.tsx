@@ -9,7 +9,6 @@ import { getStockedCollections } from "@/lib/collections";
 import { itemListJsonLd, type Crumb } from "@/lib/structured-data";
 import type { CatalogItem, CatalogKind } from "@/types/catalog";
 
-/** Shared layout for the full catalogue and for collection pages. */
 export async function CatalogPage({
   kind,
   title,
@@ -21,7 +20,6 @@ export async function CatalogPage({
 }: {
   kind: CatalogKind;
   title: string;
-  /** Heading of the price summary, worded the way people search. */
   priceTitle: string;
   intro: string;
   crumbs: Crumb[];
@@ -41,7 +39,6 @@ export async function CatalogPage({
       <p className="mt-2 max-w-2xl text-muted-foreground">{intro}</p>
       <div className="mt-8">
         <CatalogBrowser
-          // Following a link to different filters starts from those filters.
           key={JSON.stringify(initialFilters)}
           kind={kind}
           items={items}

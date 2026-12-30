@@ -69,7 +69,6 @@ function getSpecs(item: CatalogItem) {
     .filter(({ values }) => values.length > 0);
 }
 
-/** A detail of the product, linked to the other products that share it. */
 function SpecValue({
   value,
   kind,
@@ -131,7 +130,6 @@ export async function ProductPage({
 
   return (
     <div className="page-container pt-5 pb-16">
-      {/* Search engines report a product without a price as an error. */}
       {item.price && (
         <JsonLd
           data={productJsonLd(item, plainDescription || summarise(item))}
@@ -237,7 +235,6 @@ export async function ProductPage({
             )}
           </dl>
 
-          {/* Without a description, "Works with" above already says it all. */}
           {(plainDescription || item.worksWith.length === 0) && (
             <>
               <h2 className="mt-8 mb-3 text-xl">
@@ -286,7 +283,6 @@ export async function ProductPage({
         </section>
       )}
 
-      {/* On phones the order buttons stay within reach of the thumb. */}
       <div className="sticky bottom-0 z-30 -mx-4 mt-10 flex gap-2 border-t bg-card px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:hidden">
         <Button asChild className="h-12 flex-1 text-base">
           <ContactLink

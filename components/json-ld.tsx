@@ -1,4 +1,3 @@
-/** Structured data for search engines. `<` is escaped so data cannot close the tag. */
 export function JsonLd({ data }: { data: object }) {
   return (
     <script

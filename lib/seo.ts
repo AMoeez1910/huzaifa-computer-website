@@ -4,7 +4,6 @@ import { SITE_NAME } from "@/lib/site";
 import type { CatalogItem } from "@/types/catalog";
 
 const MAX_DESCRIPTION = 158;
-/** Google cuts titles at roughly this length. */
 const MAX_TITLE = 65;
 
 function shorten(text: string) {
@@ -13,10 +12,8 @@ function shorten(text: string) {
   return `${text.slice(0, lastSpace).replace(/[\s,.;:]+$/, "")}…`;
 }
 
-/** "Home, Business and Enterprise" */
 const sentenceList = new Intl.ListFormat("en-GB");
 
-/** One factual sentence from the product's own fields. */
 export function summarise(item: CatalogItem) {
   if (item.kind === "accessories") {
     if (item.worksWith.length > 0) {
@@ -42,7 +39,6 @@ export function summarise(item: CatalogItem) {
   return `${item.name} is a ${item.condition?.toLowerCase()} ${machine}${audience}.`;
 }
 
-/** "HP LaserJet P1005 price in Pakistan: PKR 20,000", as far as it fits. */
 export function itemTitle(item: CatalogItem) {
   if (!item.price) return `${item.name} in Pakistan`;
   const title = `${item.name} price in Pakistan`;
@@ -50,7 +46,6 @@ export function itemTitle(item: CatalogItem) {
   return withPrice.length <= MAX_TITLE ? withPrice : title;
 }
 
-/** Starts with the price and stock, so search results never cut them off. */
 export function itemMetaDescription(item: CatalogItem) {
   const price = item.price
     ? `Price ${formatPrice(item.price.amount)}.`
@@ -61,15 +56,12 @@ export function itemMetaDescription(item: CatalogItem) {
   );
 }
 
-/** The size WhatsApp, Facebook, X and LinkedIn show in full width. */
 export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 };
 
-/** The product's own picture: its photo, name and price. */
 export function itemShareImage(item: CatalogItem) {
   return { url: `/share${item.href}.png`, alt: item.name };
 }
 
-/** Title, description, canonical URL and share card for one page. */
 export function pageMetadata({
   title,
   description,
@@ -83,7 +75,6 @@ export function pageMetadata({
   image?: { url: string; alt: string };
   index?: boolean;
 }): Metadata {
-  // The layout adds the shop name to titles, unless that makes them too long.
   const fitsShopName = `${title} | ${SITE_NAME}`.length <= MAX_TITLE;
   const shareImage = {
     ...SHARE_IMAGE_SIZE,

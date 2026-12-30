@@ -12,7 +12,6 @@ export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
         {trail.map((crumb, index) => (
           <li
             key={crumb.href}
-            // On a phone the page's own name is right below, in the heading.
             className="flex items-center gap-1 max-sm:not-first:last:hidden"
           >
             {index > 0 && <ChevronRight className="size-3.5" aria-hidden />}

@@ -31,14 +31,12 @@ export const productSchemas = {
     is_featured: z.boolean(),
     is_new: z.boolean(),
   }),
-  // Toner, ink and paper can go online before their price or photo is known.
   accessories: baseProduct.extend({
     price: baseProduct.shape.price.nullable(),
     main_image: z.string(),
   }),
 };
 
-/** The fields that can be changed straight from the product list. */
 const IN_LIST = { price: true, is_active: true, sold_out: true } as const;
 export const productPatchSchemas = {
   printers: productSchemas.printers.pick(IN_LIST).partial(),

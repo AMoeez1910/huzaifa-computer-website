@@ -20,7 +20,6 @@ function slugify(text: string) {
     .replace(/^-|-$/g, "");
 }
 
-/** The part of the id that goes in the URL: enough of a UUID to be unique. */
 function shortId(id: string) {
   return id.split("-")[0];
 }
@@ -58,7 +57,6 @@ function toCatalogItem(
   };
 }
 
-/** Fills in which printers each cartridge fits. */
 async function addPrinters(accessories: CatalogItemDetail[]) {
   const printers = (await getDetailedItems("printers")).map((printer) => ({
     name: printer.name,
@@ -77,11 +75,6 @@ async function addPrinters(accessories: CatalogItemDetail[]) {
   );
 }
 
-/**
- * Every visible product of a kind, newest first with sold-out items last.
- * Throws on failure so a cached page is kept rather than replaced by an
- * empty catalogue.
- */
 const getDetailedItems = cache(
   async (kind: CatalogKind): Promise<CatalogItemDetail[]> => {
     const [campaign, { data, error }] = await Promise.all([
@@ -110,15 +103,10 @@ export async function getItems(kind: CatalogKind): Promise<CatalogItem[]> {
   return (await getDetailedItems(kind)).map(withoutDescription);
 }
 
-/** The last part of a product's address, such as "hp-laserjet-5200-e0961da6". */
 export function itemSlug(item: CatalogItem) {
   return item.href.split("/").at(-1)!;
 }
 
-/**
- * Finds a product by its URL segment. Also accepts the bare id used by older
- * links; compare `href` to know when to redirect.
- */
 export async function findItem(kind: CatalogKind, segment: string) {
   const items = await getDetailedItems(kind);
   return (
@@ -136,7 +124,6 @@ export async function getCartridgesFor(printer: CatalogItem) {
 
 const MAX_RELATED = 4;
 
-/** Similar products: same category first, then same function, closest price. */
 export async function getRelatedItems(item: CatalogItem) {
   const score = (other: CatalogItem) =>
     (other.category === item.category ? 0 : 4) +

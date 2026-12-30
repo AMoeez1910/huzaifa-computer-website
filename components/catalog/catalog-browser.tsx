@@ -45,7 +45,6 @@ export function CatalogBrowser({
 }: {
   kind: CatalogKind;
   items: CatalogItem[];
-  /** Left out on pages built ahead of time, which read the address instead. */
   initialFilters?: Filters;
 }) {
   const [filters, setFilters] = useState(initialFilters ?? EMPTY_FILTERS);
@@ -61,7 +60,6 @@ export function CatalogBrowser({
   function update(change: Partial<Filters>) {
     const next = { ...filters, ...change };
     setFilters(next);
-    // Keep the address shareable without a navigation for every keystroke.
     window.history.replaceState(
       null,
       "",
@@ -69,7 +67,6 @@ export function CatalogBrowser({
     );
   }
 
-  // Keeps the filters after a reload, the back button or a shared link.
   const readsAddress = !initialFilters;
   useEffect(() => {
     if (!readsAddress || !window.location.search) return;
@@ -134,7 +131,6 @@ export function CatalogBrowser({
   return (
     <div className="lg:grid lg:grid-cols-[13rem_1fr] lg:gap-10">
       <aside className="hidden lg:block" aria-label="Filters">
-        {/* The scroll bar only shows while the filters are in use. */}
         <div className="sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto pr-3 pb-4 not-hover:not-focus-within:[scrollbar-color:transparent_transparent]">
           {renderFacets("side")}
         </div>

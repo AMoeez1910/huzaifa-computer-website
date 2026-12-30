@@ -87,7 +87,6 @@ export function SelectField({
   );
 }
 
-/** Every option as a button, so choosing takes one tap. */
 export function ChoiceField({
   label,
   options,

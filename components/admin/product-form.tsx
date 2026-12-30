@@ -61,14 +61,11 @@ const EMPTY_DESCRIPTION = JSON.stringify({
   },
 });
 
-/** The saved description as editor JSON, or an empty one if it is unusable. */
 function toEditorJson(value: RichText | undefined) {
   try {
     const state = typeof value === "string" ? JSON.parse(value) : value;
     if (state?.root?.children?.length) return JSON.stringify(state);
-  } catch {
-    // Falls through to an empty description.
-  }
+  } catch {}
   return EMPTY_DESCRIPTION;
 }
 
@@ -116,9 +113,7 @@ export function ProductForm({
 }: {
   startKind: CatalogKind;
   row: CatalogRow | null;
-  /** Fills a new product with another one's details. */
   copyOf?: CatalogRow | null;
-  /** Checked against a cartridge's name to show which printers it fits. */
   printers: { name: string; description: string }[];
 }) {
   const start = row ?? copyOf;
@@ -126,14 +121,12 @@ export function ProductForm({
   const nameInput = useRef<HTMLInputElement>(null);
   const [isSaving, startSaving] = useTransition();
   const [isUploading, setIsUploading] = useState(false);
-  /** "Printer", or the accessory's category. */
   const [product, setProduct] = useState(
     startKind === "printers"
       ? PRINTER
       : (start?.category ?? "Toner Cartridges"),
   );
   const [form, setForm] = useState(() => toFormValues(start));
-  // The editor only reads its text once, so a new one is mounted to clear it.
   const [editorKey, setEditorKey] = useState(0);
   const set = (change: Partial<typeof form>) =>
     setForm((current) => ({ ...current, ...change }));
@@ -148,7 +141,6 @@ export function ProductForm({
     ? printers.filter((printer) => cartridgeFits(form.name, printer))
     : null;
 
-  /** Follows the name, but never replaces what the admin chose. */
   function changeName(name: string) {
     const before = readName(form.name);
     const now = readName(name);
@@ -193,7 +185,6 @@ export function ProductForm({
     });
   }
 
-  /** Enter moves on from a field. Only the buttons save. */
   function ignoreEnter(event: React.KeyboardEvent) {
     if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
       event.preventDefault();
@@ -412,7 +403,6 @@ export function ProductForm({
         </details>
       </div>
 
-      {/* Always in reach, however long the form is. */}
       <div className="sticky bottom-0 z-10 mt-6 flex flex-wrap gap-2 border-t bg-background py-4">
         <Button type="submit" size="lg" disabled={isSaving || isUploading}>
           {isSaving ? "Saving…" : "Save"}
