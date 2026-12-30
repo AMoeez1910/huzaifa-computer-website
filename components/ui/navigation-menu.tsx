@@ -8,15 +8,12 @@ import { cn } from "@/lib/utils";
 function NavigationMenu({
   className,
   children,
-  viewport = true,
   ...props
-}: React.ComponentProps<typeof NavigationMenuPrimitive.Root> & {
-  viewport?: boolean;
-}) {
+}: React.ComponentProps<typeof NavigationMenuPrimitive.Root>) {
   return (
     <NavigationMenuPrimitive.Root
       data-slot="navigation-menu"
-      data-viewport={viewport}
+      data-viewport="true"
       className={cn(
         "group/navigation-menu relative flex max-w-max flex-1 items-center justify-center",
         className,
@@ -24,7 +21,12 @@ function NavigationMenu({
       {...props}
     >
       {children}
-      {viewport && <NavigationMenuViewport />}
+      <div className="absolute left-0 top-full flex justify-center">
+        <NavigationMenuPrimitive.Viewport
+          data-slot="navigation-menu-viewport"
+          className="origin-top-center relative mt-1.5 overflow-hidden rounded-md border shadow-md transition-[width,height] duration-300 bg-background text-popover-foreground h-(--radix-navigation-menu-viewport-height) w-full md:w-(--radix-navigation-menu-viewport-width)"
+        />
+      </div>
     </NavigationMenuPrimitive.Root>
   );
 }
@@ -100,25 +102,6 @@ function NavigationMenuContent({
     />
   );
 }
-function NavigationMenuViewport({
-  className,
-  ...props
-}: React.ComponentProps<typeof NavigationMenuPrimitive.Viewport>) {
-  return (
-    <div className={cn("absolute left-0 top-full flex justify-center")}>
-      <NavigationMenuPrimitive.Viewport
-        data-slot="navigation-menu-viewport"
-        className={cn(
-          "origin-top-center relative mt-1.5 overflow-hidden rounded-md border shadow-md transition-[width,height] duration-300",
-          "bg-background text-popover-foreground",
-          "h-(--radix-navigation-menu-viewport-height) w-full md:w-(--radix-navigation-menu-viewport-width)",
-          className,
-        )}
-        {...props}
-      />
-    </div>
-  );
-}
 
 function NavigationMenuLink({
   className,
@@ -136,23 +119,6 @@ function NavigationMenuLink({
     />
   );
 }
-function NavigationMenuIndicator({
-  className,
-  ...props
-}: React.ComponentProps<typeof NavigationMenuPrimitive.Indicator>) {
-  return (
-    <NavigationMenuPrimitive.Indicator
-      data-slot="navigation-menu-indicator"
-      className={cn(
-        "data-[state=visible]:animate-in data-[state=hidden]:animate-out data-[state=hidden]:fade-out data-[state=visible]:fade-in top-full z-[1] flex h-1.5 items-end justify-center overflow-hidden",
-        className,
-      )}
-      {...props}
-    >
-      <div className="bg-border relative top-[60%] h-2 w-2 rotate-45 rounded-tl-sm shadow-md" />
-    </NavigationMenuPrimitive.Indicator>
-  );
-}
 
 export {
   NavigationMenu,
@@ -161,7 +127,5 @@ export {
   NavigationMenuContent,
   NavigationMenuTrigger,
   NavigationMenuLink,
-  NavigationMenuIndicator,
-  NavigationMenuViewport,
   navigationMenuTriggerStyle,
 };

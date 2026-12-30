@@ -14,7 +14,7 @@ export default function AdminLayout({
   return (
     <>
       {children}
-      <Toaster position="top-center" />
+      <Toaster />
     </>
   );
 }

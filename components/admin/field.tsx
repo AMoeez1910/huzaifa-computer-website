@@ -9,7 +9,6 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { cn } from "@/lib/utils";
 
 type Options = readonly (string | { value: string; label: string })[];
 
@@ -41,17 +40,15 @@ export function Field({
   id,
   label,
   hint,
-  className,
   children,
 }: {
   id: string;
   label: string;
   hint?: string;
-  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className={cn("space-y-2", className)}>
+    <div className="space-y-2">
       <Label htmlFor={id}>{label}</Label>
       {children}
       {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
@@ -65,20 +62,18 @@ export function SelectField({
   value,
   onChange,
   options,
-  placeholder = "Choose one",
 }: {
   id: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
   options: Options;
-  placeholder?: string;
 }) {
   return (
     <Field id={id} label={label}>
       <Select value={value} onValueChange={onChange}>
         <SelectTrigger id={id} className="w-full">
-          <SelectValue placeholder={placeholder} />
+          <SelectValue placeholder="Choose one" />
         </SelectTrigger>
         <SelectContent>
           {options.map(toOption).map(({ value, label }) => (
@@ -106,20 +101,9 @@ export function ChoiceField({
       <p id={id} className="text-sm font-medium">
         {label}
       </p>
-      <ToggleGroup
-        variant="outline"
-        size="lg"
-        spacing={2}
-        aria-labelledby={id}
-        className="flex-wrap"
-        {...group}
-      >
+      <ToggleGroup aria-labelledby={id} {...group}>
         {options.map(toOption).map(({ value, label }) => (
-          <ToggleGroupItem
-            key={value}
-            value={value}
-            className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
-          >
+          <ToggleGroupItem key={value} value={value}>
             {label}
           </ToggleGroupItem>
         ))}
