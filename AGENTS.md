@@ -79,6 +79,7 @@ may read from `services` themselves, and hooks call the server actions. `utils`,
 | `product-gallery.tsx`, `product-specs.tsx` | Its photos and its details table |
 | `product-grid.tsx`, `product-card.tsx` | A grid of products, and one product in it |
 | `price-tag.tsx` | A price, with the old price when it is on offer |
+| `stock-badge.tsx` | "In stock" in green, "Out of stock" in dark |
 | `price-facts.tsx` | The price summary under a list |
 | `view-item-event.tsx` | Tells analytics that a product was opened |
 
@@ -168,8 +169,8 @@ Lint checks the ones marked with *.
 Simple and calm. White pages, one navy colour, clear prices, large photos.
 
 - **Colours** are tokens in `app/globals.css`. Use `primary` for the main action, `sale` only for discounts,
-  `destructive` only for deleting and errors, `muted` for quiet blocks and `muted-foreground` for second-level
-  text. No colour codes in components.
+  `stock` only for "In stock", `destructive` only for deleting and errors, `muted` for quiet blocks and
+  `muted-foreground` for second-level text. No colour codes in components.
 - **Font** is Metropolis. Page titles are `text-3xl sm:text-4xl`, section titles `text-2xl sm:text-3xl`, small
   titles `text-xl`. Admin titles are `text-2xl`.
 - **Width** comes from `page-container`. Space between sections is `mt-16`, or `space-y-16 lg:space-y-20` on
@@ -182,7 +183,8 @@ Simple and calm. White pages, one navy colour, clear prices, large photos.
   at 320px.
 - **Accessibility.** One `h1` per page, a label on every field, `aria-hidden` on decorative icons, `alt` on
   photos, visible focus.
-- **Avoid** gradients, badges, animation, icon rows and extra sections. If in doubt, leave it out.
+- **Avoid** gradients, badges other than stock and discount, animation, icon rows and extra sections. If in
+  doubt, leave it out. On a card, only "Out of stock" gets a badge.
 
 ### Words
 

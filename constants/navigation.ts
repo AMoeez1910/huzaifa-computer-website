@@ -26,14 +26,14 @@ export const FOOTER_LINKS: PageLink[] = [
   { label: "Printer repair", href: ROUTES.PRINTER_REPAIR },
 ];
 
-export const SOCIAL_LINKS: PageLink[] = [
+export const SOCIAL_LINKS = [
   {
     label: "Facebook",
     href: "https://www.facebook.com/profile.php?id=61585770926709",
   },
   { label: "Instagram", href: "https://www.instagram.com/huzaifacomputer/" },
   { label: "TikTok", href: "https://www.tiktok.com/@huzaifacomputer" },
-];
+] as const satisfies PageLink[];
 
 export const ADMIN_LINKS: PageLink[] = [
   { label: "Products", href: ROUTES.ADMIN_PRODUCTS },

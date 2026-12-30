@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ImageOff } from "lucide-react";
 import { PriceTag } from "@/components/catalog/price-tag";
+import { StockBadge } from "@/components/catalog/stock-badge";
 import type { CatalogItem } from "@/types/catalog";
 import { getFunctionLabel } from "@/utils/catalog";
 import { cn } from "@/utils/cn";
@@ -40,9 +41,7 @@ export const ProductCard = ({ item, isEager = false }: ProductCardProps) => (
         />
       )}
       {item.soldOut ? (
-        <span className="absolute top-3 left-3 rounded-full bg-foreground px-2.5 py-1 text-xs font-semibold text-background">
-          Sold out
-        </span>
+        <StockBadge soldOut className="absolute top-3 left-3" />
       ) : (
         item.price?.original && (
           <span className="absolute top-3 left-3 rounded-full bg-sale px-2.5 py-1 text-xs font-semibold text-white">
