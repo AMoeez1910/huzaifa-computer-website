@@ -17,7 +17,7 @@ interface Facet {
 
 const BRAND_FACET: Facet = { key: "brand", label: "Brand", options: BRANDS };
 
-export const FACETS: Record<CatalogKind, Facet[]> = {
+const FACETS: Record<CatalogKind, Facet[]> = {
   printers: [
     BRAND_FACET,
     { key: "category", label: "Technology", options: PRINTER_CATEGORIES },

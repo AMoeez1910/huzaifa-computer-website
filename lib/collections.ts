@@ -1,13 +1,10 @@
 import { BRANDS } from "@/lib/catalog-options";
 import type { CatalogItem, CatalogKind } from "@/types/catalog";
 
-export type CollectionGroup =
-  "Brand" | "Technology" | "Use" | "Price" | "Condition" | "Accessories";
-
 export interface Collection {
   slug: string;
   kind: CatalogKind;
-  group: CollectionGroup;
+  group: "Brand" | "Technology" | "Use" | "Price" | "Condition" | "Accessories";
   /** Short name for menus and links. */
   label: string;
   /** Page heading. */

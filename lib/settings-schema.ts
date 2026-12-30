@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+const phoneNumber = z
+  .string()
+  .trim()
+  .regex(/^\+\d[\d ]{8,16}$/, "Use the full number, like +92 300 1234567");
 const isoDate = z.iso.date("Pick a date");
 const time = z.string().regex(/^\d{2}:\d{2}$/, "Pick a time");
 
@@ -31,14 +35,8 @@ export const campaignSchema = z
 
 export const storeSchema = z
   .object({
-    phone: z
-      .string()
-      .trim()
-      .regex(/^\+\d[\d ]{8,16}$/, "Use the full number, like +92 300 1234567"),
-    whatsapp: z
-      .string()
-      .trim()
-      .regex(/^\+\d[\d ]{8,16}$/, "Use the full number, like +92 300 1234567"),
+    phone: phoneNumber,
+    whatsapp: phoneNumber,
     email: z.email("Enter a valid email address"),
     shop: z.string().trim().min(1, "Enter the shop number and building"),
     street: z.string().trim().min(1, "Enter the street"),
@@ -78,14 +76,7 @@ export const DEFAULT_STORE: StoreDetails = {
   street: "Main Boulevard, Gulberg",
   city: "Lahore",
   postalCode: "54400",
-  openDays: [
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
-  ],
+  openDays: WEEKDAYS.filter((day) => day !== "Sunday"),
   opensAt: "10:00",
   closesAt: "21:00",
 };
@@ -97,7 +88,7 @@ function todayInPakistan(now: Date) {
   );
 }
 
-export type CampaignStatus = "off" | "scheduled" | "live" | "ended";
+type CampaignStatus = "off" | "scheduled" | "live" | "ended";
 
 export function getCampaignStatus(
   campaign: Campaign,

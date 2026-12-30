@@ -12,23 +12,18 @@ export function formatPrice(amount: number) {
   return `PKR ${pkr.format(amount)}`;
 }
 
-/** What customers pay for the cheapest item that can be bought today. */
-export function lowestPrice(items: CatalogItem[]) {
-  const prices = items.flatMap((item) =>
-    item.soldOut ? [] : (item.price?.amount ?? []),
-  );
-  return prices.length ? Math.min(...prices) : null;
-}
-
 /** "22 in stock, from PKR 28,000." Empty when nothing is in stock. */
 export function stockSummary(items: CatalogItem[]) {
-  const inStock = items.filter((item) => !item.soldOut).length;
-  if (inStock === 0) return "";
-  const from = lowestPrice(items);
-  return `${inStock} in stock${from ? `, from ${formatPrice(from)}` : ""}.`;
+  const inStock = items.filter((item) => !item.soldOut);
+  if (inStock.length === 0) return "";
+  const prices = inStock.flatMap((item) => item.price?.amount ?? []);
+  const from = prices.length
+    ? `, from ${formatPrice(Math.min(...prices))}`
+    : "";
+  return `${inStock.length} in stock${from}.`;
 }
 
-export interface PriceFact {
+interface PriceFact {
   label: string;
   /** How many models this covers, when that is worth saying. */
   count?: number;

@@ -11,10 +11,7 @@ declare global {
 type AnalyticsEvent =
   "generate_lead" | "search" | "select_promotion" | "view_item";
 
-export function track(
-  event: AnalyticsEvent,
-  params: Record<string, unknown> = {},
-) {
+export function track(event: AnalyticsEvent, params: Record<string, unknown>) {
   // gtag only exists in production, see components/google-analytics.tsx
   window.gtag?.("event", event, params);
 }
