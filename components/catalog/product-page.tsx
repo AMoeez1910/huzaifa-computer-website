@@ -1,90 +1,45 @@
-import { Fragment } from "react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { Phone } from "lucide-react";
-import { SiWhatsapp } from "react-icons/si";
-import { Breadcrumbs } from "@/components/breadcrumbs";
 import { PriceTag } from "@/components/catalog/price-tag";
-import { ProductGrid } from "@/components/catalog/product-card";
 import { ProductGallery } from "@/components/catalog/product-gallery";
+import { ProductGrid } from "@/components/catalog/product-grid";
+import { ProductSpecs } from "@/components/catalog/product-specs";
 import { ViewItemEvent } from "@/components/catalog/view-item-event";
-import { ContactLink } from "@/components/contact-link";
-import { JsonLd } from "@/components/json-ld";
-import { QUIET_LINK, TEXT_LINK } from "@/components/link-styles";
-import { Button } from "@/components/ui/button";
-import { functionLabel } from "@/lib/catalog-options";
+import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { ContactButton } from "@/components/shared/contact-button";
+import { JsonLd } from "@/components/shared/json-ld";
+import { CATALOG_LINKS } from "@/constants/navigation";
+import { ROUTES } from "@/constants/routes";
+import { TEXT_LINK } from "@/constants/styles";
 import {
   findItem,
   getCartridgesFor,
   getItems,
   getRelatedItems,
-} from "@/lib/catalog";
-import {
-  COLLECTIONS,
-  findCollectionFor,
-  isWorthIndexing,
-} from "@/lib/collections";
-import { formatHours, orderMessage, telUrl, whatsappUrl } from "@/lib/contact";
-import { RichTextContent, richTextToPlain } from "@/lib/rich-text";
-import {
-  itemMetaDescription,
-  itemShareImage,
-  itemTitle,
-  pageMetadata,
-  summarise,
-} from "@/lib/seo";
-import { getSettings } from "@/lib/settings";
-import { CATALOG_CRUMBS, productJsonLd } from "@/lib/structured-data";
+} from "@/services/catalog";
+import { getSettings } from "@/services/settings";
 import type { CatalogItem, CatalogKind } from "@/types/catalog";
+import { getCollectionLink, getMainCollection } from "@/utils/collections";
+import { formatHours, getOrderMessage, getOrderText } from "@/utils/contact";
+import { RichTextContent, richTextToPlain } from "@/utils/rich-text";
+import { getItemSummary } from "@/utils/seo";
+import { getProductJsonLd } from "@/utils/structured-data";
 
-export const productMetadata = async (
-  kind: CatalogKind,
-  slug: string,
-): Promise<Metadata> => {
-  const item = await findItem(kind, slug);
-  if (!item) return { title: "Page not found" };
-  return pageMetadata({
-    title: itemTitle(item),
-    description: itemMetaDescription(item),
-    path: item.href,
-    image: itemShareImage(item),
-  });
-};
-
-const getSpecs = (item: CatalogItem) => {
-  const specs: [string, (string | null)[]][] = [
-    ["Brand", [item.brand]],
-    [item.kind === "printers" ? "Technology" : "Type", [item.category]],
-    ["Print color", [item.type]],
-    ["Functions", [item.function]],
-    ["Used for", item.usage],
-    ["Condition", [item.condition]],
-  ];
-  return specs
-    .map(([label, values]) => ({
-      label,
-      values: values.filter((value) => value !== null),
-    }))
-    .filter(({ values }) => values.length > 0);
-};
-
-interface SpecValueProps {
-  value: string;
-  kind: CatalogKind;
+interface ProductSectionProps {
+  id: string;
+  title: string;
   items: CatalogItem[];
 }
 
-const SpecValue = ({ value, kind, items }: SpecValueProps) => {
-  const text = functionLabel(value);
-  const collection = findCollectionFor(value, kind, items);
-  if (!collection) return text;
-  return (
-    <Link href={`/collections/${collection.slug}`} className={QUIET_LINK}>
-      {text}
-    </Link>
+const ProductSection = ({ id, title, items }: ProductSectionProps) =>
+  items.length > 0 && (
+    <section className="mt-16" aria-labelledby={id}>
+      <h2 id={id} className="text-2xl">
+        {title}
+      </h2>
+      <ProductGrid items={items} className="mt-5" />
+    </section>
   );
-};
 
 interface ProductPageProps {
   kind: CatalogKind;
@@ -97,53 +52,43 @@ export const ProductPage = async ({ kind, slug }: ProductPageProps) => {
     getSettings(),
   ]);
   if (!item) notFound();
-  if (item.href !== `/${kind}/${slug}`) permanentRedirect(item.href);
+  if (item.slug !== slug) permanentRedirect(item.href);
 
+  const isPrinter = kind === "printers";
   const [related, items, cartridges] = await Promise.all([
     getRelatedItems(item),
     getItems(kind),
-    kind === "printers" ? getCartridgesFor(item) : [],
+    isPrinter ? getCartridgesFor(item) : [],
   ]);
   const { description, ...summaryItem } = item;
-  const collection = COLLECTIONS.find(
-    (c) =>
-      (c.group === "Technology" || c.group === "Accessories") &&
-      c.kind === kind &&
-      c.matches(item) &&
-      isWorthIndexing(items.filter(c.matches)),
-  );
-  const whatsapp = whatsappUrl(store, orderMessage(item));
-  let orderLabel = "Order on WhatsApp";
-  let stockLine = "In stock. Message or call to confirm before you visit.";
-  if (!item.price) {
-    orderLabel = "Ask for the price";
-    stockLine = "In stock.";
-  }
-  if (item.soldOut) {
-    orderLabel = "Ask on WhatsApp";
-    stockLine = "Sold out. Ask us about similar models.";
-  }
   const plainDescription = richTextToPlain(description);
+  const collection = getMainCollection(item, items);
+  const orderText = getOrderText(item);
+  const contact = { store, item: summaryItem };
+  const orderButton = {
+    ...contact,
+    channel: "whatsapp",
+    message: getOrderMessage(item),
+    size: "xl",
+    className: "flex-1",
+    children: orderText.button,
+  } as const;
 
   return (
     <div className="page-container pt-5 pb-16">
       {item.price && (
         <JsonLd
-          data={productJsonLd(item, plainDescription || summarise(item))}
+          data={getProductJsonLd(
+            item,
+            plainDescription || getItemSummary(item),
+          )}
         />
       )}
       <ViewItemEvent item={summaryItem} />
       <Breadcrumbs
         crumbs={[
-          CATALOG_CRUMBS[kind],
-          ...(collection
-            ? [
-                {
-                  label: collection.label,
-                  href: `/collections/${collection.slug}`,
-                },
-              ]
-            : []),
+          CATALOG_LINKS[kind],
+          ...(collection ? [getCollectionLink(collection)] : []),
           { label: item.name, href: item.href },
         ]}
       />
@@ -163,36 +108,20 @@ export const ProductPage = async ({ kind, slug }: ProductPageProps) => {
               </span>
             )}
           </div>
-          <p className="mt-3 font-medium">{stockLine}</p>
+          <p className="mt-3 font-medium">{orderText.stock}</p>
 
           <div className="mt-6 hidden gap-3 sm:flex">
-            <Button asChild size="lg" className="h-12 flex-1 text-base">
-              <ContactLink
-                href={whatsapp}
-                channel="whatsapp"
-                placement="product"
-                item={summaryItem}
-              >
-                <SiWhatsapp className="size-5" aria-hidden />
-                {orderLabel}
-              </ContactLink>
-            </Button>
-            <Button
-              asChild
-              size="lg"
+            <ContactButton {...orderButton} placement="product" />
+            <ContactButton
+              {...contact}
+              channel="phone"
+              placement="product"
+              size="xl"
               variant="outline"
-              className="h-12 flex-1 text-base"
+              className="flex-1"
             >
-              <ContactLink
-                href={telUrl(store)}
-                channel="phone"
-                placement="product"
-                item={summaryItem}
-              >
-                <Phone aria-hidden />
-                {store.phone}
-              </ContactLink>
-            </Button>
+              {store.phone}
+            </ContactButton>
           </div>
           <p className="mt-4 font-medium">Delivery all over Pakistan</p>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -200,60 +129,30 @@ export const ProductPage = async ({ kind, slug }: ProductPageProps) => {
           </p>
 
           <h2 className="mt-8 text-xl">Specifications</h2>
-          <dl className="mt-3 divide-y border-y">
-            {getSpecs(item).map(({ label, values }) => (
-              <div key={label} className="grid grid-cols-2 gap-4 py-2.5">
-                <dt className="text-muted-foreground">{label}</dt>
-                <dd className="font-medium">
-                  {values.map((value, index) => (
-                    <Fragment key={value}>
-                      {index > 0 && ", "}
-                      <SpecValue value={value} kind={kind} items={items} />
-                    </Fragment>
-                  ))}
-                </dd>
-              </div>
-            ))}
-            {item.worksWith.length > 0 && (
-              <div className="grid grid-cols-2 gap-4 py-2.5">
-                <dt className="text-muted-foreground">Works with</dt>
-                <dd className="font-medium">
-                  <ul className="space-y-1.5">
-                    {item.worksWith.map(({ name, href }) => (
-                      <li key={href}>
-                        <Link href={href} className={QUIET_LINK}>
-                          {name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </dd>
-              </div>
-            )}
-          </dl>
+          <ProductSpecs item={item} items={items} />
 
           {(plainDescription || item.worksWith.length === 0) && (
             <>
               <h2 className="mt-8 mb-3 text-xl">
-                About this {kind === "printers" ? "printer" : "product"}
+                About this {isPrinter ? "printer" : "product"}
               </h2>
               {plainDescription ? (
                 <RichTextContent value={description} />
               ) : (
                 <p className="leading-relaxed text-muted-foreground">
-                  {summarise(item)}
+                  {getItemSummary(item)}
                 </p>
               )}
             </>
           )}
-          {kind === "printers" && (
+          {isPrinter && (
             <p className="mt-6 text-muted-foreground">
               Already have this printer? We can help with{" "}
-              <Link href="/accessories" className={TEXT_LINK}>
+              <Link href={ROUTES.ACCESSORIES} className={TEXT_LINK}>
                 toner, ink and paper
               </Link>{" "}
               or a{" "}
-              <Link href="/printer-repair" className={TEXT_LINK}>
+              <Link href={ROUTES.PRINTER_REPAIR} className={TEXT_LINK}>
                 repair
               </Link>
               .
@@ -262,47 +161,28 @@ export const ProductPage = async ({ kind, slug }: ProductPageProps) => {
         </div>
       </div>
 
-      {cartridges.length > 0 && (
-        <section className="mt-16" aria-labelledby="cartridges-heading">
-          <h2 id="cartridges-heading" className="text-2xl">
-            {item.category === "Inkjet" ? "Ink" : "Toner"} for this printer
-          </h2>
-          <ProductGrid items={cartridges} className="mt-5" />
-        </section>
-      )}
-
-      {related.length > 0 && (
-        <section className="mt-16" aria-labelledby="related-heading">
-          <h2 id="related-heading" className="text-2xl">
-            Similar {kind === "printers" ? "printers" : "products"}
-          </h2>
-          <ProductGrid items={related} className="mt-5" />
-        </section>
-      )}
+      <ProductSection
+        id="cartridges-heading"
+        title={`${item.category === "Inkjet" ? "Ink" : "Toner"} for this printer`}
+        items={cartridges}
+      />
+      <ProductSection
+        id="related-heading"
+        title={`Similar ${isPrinter ? "printers" : "products"}`}
+        items={related}
+      />
 
       <div className="sticky bottom-0 z-30 -mx-4 mt-10 flex gap-2 border-t bg-card px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:hidden">
-        <Button asChild className="h-12 flex-1 text-base">
-          <ContactLink
-            href={whatsapp}
-            channel="whatsapp"
-            placement="product_sticky"
-            item={summaryItem}
-          >
-            <SiWhatsapp className="size-5" aria-hidden />
-            {orderLabel}
-          </ContactLink>
-        </Button>
-        <Button asChild variant="outline" className="h-12 px-5">
-          <ContactLink
-            href={telUrl(store)}
-            channel="phone"
-            placement="product_sticky"
-            item={summaryItem}
-          >
-            <Phone aria-hidden />
-            Call
-          </ContactLink>
-        </Button>
+        <ContactButton {...orderButton} placement="product_sticky" />
+        <ContactButton
+          {...contact}
+          channel="phone"
+          placement="product_sticky"
+          size="xl"
+          variant="outline"
+        >
+          Call
+        </ContactButton>
       </div>
     </div>
   );

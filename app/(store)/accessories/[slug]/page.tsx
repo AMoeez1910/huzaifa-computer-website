@@ -1,21 +1,19 @@
-import {
-  ProductPage,
-  productMetadata,
-} from "@/components/catalog/product-page";
-import { getItems, itemSlug } from "@/lib/catalog";
+import { ProductPage } from "@/components/catalog/product-page";
+import { findItem, getItems } from "@/services/catalog";
+import { getItemMetadata } from "@/utils/seo";
 
-type Props = { params: Promise<{ slug: string }> };
+interface PageProps {
+  params: Promise<{ slug: string }>;
+}
 
-export const generateStaticParams = async () => {
-  const items = await getItems("accessories");
-  return items.map((item) => ({ slug: itemSlug(item) }));
-};
+export const generateStaticParams = async () =>
+  (await getItems("accessories")).map(({ slug }) => ({ slug }));
 
-export const generateMetadata = async ({ params }: Props) =>
-  productMetadata("accessories", (await params).slug);
+export const generateMetadata = async ({ params }: PageProps) =>
+  getItemMetadata(await findItem("accessories", (await params).slug));
 
-const Page = async ({ params }: Props) => (
+const AccessoryPage = async ({ params }: PageProps) => (
   <ProductPage kind="accessories" slug={(await params).slug} />
 );
 
-export default Page;
+export default AccessoryPage;

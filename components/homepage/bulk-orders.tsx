@@ -1,8 +1,6 @@
-import { SiWhatsapp } from "react-icons/si";
-import { ContactLink } from "@/components/contact-link";
-import { Button } from "@/components/ui/button";
-import { BULK_MESSAGE, whatsappUrl } from "@/lib/contact";
-import type { StoreDetails } from "@/lib/settings-schema";
+import { ContactButton } from "@/components/shared/contact-button";
+import { BULK_MESSAGE } from "@/constants/contact";
+import type { StoreDetails } from "@/schemas/settings";
 
 interface BulkOrdersProps {
   store: StoreDetails;
@@ -22,15 +20,14 @@ export const BulkOrders = ({ store }: BulkOrdersProps) => (
         list and we will give you a price.
       </p>
     </div>
-    <Button asChild size="lg" className="h-12 shrink-0 px-6 text-base">
-      <ContactLink
-        href={whatsappUrl(store, BULK_MESSAGE)}
-        channel="whatsapp"
-        placement="bulk"
-      >
-        <SiWhatsapp className="size-5" aria-hidden />
-        Send your list
-      </ContactLink>
-    </Button>
+    <ContactButton
+      store={store}
+      channel="whatsapp"
+      placement="bulk"
+      message={BULK_MESSAGE}
+      size="xl"
+    >
+      Send your list
+    </ContactButton>
   </section>
 );

@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { QUIET_LINK } from "@/components/link-styles";
-import { formatPrice, priceFacts } from "@/lib/pricing";
+import { QUIET_LINK } from "@/constants/styles";
 import type { CatalogItem } from "@/types/catalog";
+import { formatPrice, getPriceFacts } from "@/utils/pricing";
 
 interface PriceFactsProps {
   title: string;
@@ -9,7 +9,7 @@ interface PriceFactsProps {
 }
 
 export const PriceFacts = ({ title, items }: PriceFactsProps) => {
-  const facts = priceFacts(items);
+  const facts = getPriceFacts(items);
   if (facts.length === 0) return null;
 
   return (

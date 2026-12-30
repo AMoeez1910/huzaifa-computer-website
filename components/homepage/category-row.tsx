@@ -1,22 +1,28 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getCollection } from "@/lib/collections";
+import { CATEGORY_IMAGES } from "@/constants/homepage";
+import { CATALOG_LINKS } from "@/constants/navigation";
 import type { CatalogItem } from "@/types/catalog";
-
-const CATEGORIES = [
-  { slug: "laserjet-printers", image: "laserjet" },
-  { slug: "color-printers", image: "color" },
-  { slug: "all-in-one-printers", image: "all-in-one" },
-  { slug: "wireless-printers", image: "wi-fi" },
-  { slug: "home-printers", image: "home" },
-  { slug: "office-printers", image: "business" },
-  { slug: "printers-under-25000", image: "under-25000" },
-].map(({ slug, image }) => ({
-  ...getCollection(slug)!,
-  image: `/images/types/${image}.webp`,
-}));
+import { getCollection, getCollectionLink } from "@/utils/collections";
 
 const TONER = getCollection("toner-cartridges")!;
+
+const CATEGORIES = CATEGORY_IMAGES.map(({ slug, image }) => ({
+  ...getCollection(slug)!,
+  image,
+}));
+
+const getAccessoryLink = (accessories: CatalogItem[]) => {
+  const toner = accessories.find(
+    (item) => TONER.matches(item) && !item.soldOut && item.images.length > 0,
+  );
+  return toner
+    ? { ...getCollectionLink(TONER), label: "Toner", image: toner.images[0] }
+    : {
+        ...CATALOG_LINKS.accessories,
+        image: "/images/types/accessories.webp",
+      };
+};
 
 interface CategoryRowProps {
   printers: CatalogItem[];
@@ -24,28 +30,14 @@ interface CategoryRowProps {
 }
 
 export const CategoryRow = ({ printers, accessories }: CategoryRowProps) => {
-  const toner = accessories.find(
-    (item) => TONER.matches(item) && !item.soldOut && item.images.length > 0,
-  );
   const links = [
     ...CATEGORIES.filter(({ matches }) => printers.some(matches)).map(
-      ({ slug, label, image }) => ({
-        href: `/collections/${slug}`,
-        label,
-        image,
+      (category) => ({
+        ...getCollectionLink(category),
+        image: category.image,
       }),
     ),
-    toner
-      ? {
-          href: `/collections/${TONER.slug}`,
-          label: "Toner",
-          image: toner.images[0],
-        }
-      : {
-          href: "/accessories",
-          label: "Accessories",
-          image: "/images/types/accessories.webp",
-        },
+    getAccessoryLink(accessories),
   ];
 
   return (

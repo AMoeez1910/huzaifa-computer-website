@@ -3,16 +3,17 @@
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { getAdminUser } from "@/lib/auth/require-admin";
+import { CATALOG_KINDS } from "@/constants/catalog";
+import { ROUTES } from "@/constants/routes";
+import type { CacheTag } from "@/lib/supabase/public";
+import { createClient } from "@/lib/supabase/server";
 import {
   productPatchSchemas,
   productSchemas,
   type ProductPatch,
-} from "@/lib/product-schema";
-import { settingSchemas, type SettingKey } from "@/lib/settings-schema";
-import type { CacheTag } from "@/lib/supabase/public";
-import { createClient } from "@/lib/supabase/server";
-import { CATALOG_KINDS } from "@/types/catalog";
+} from "@/schemas/product";
+import { settingSchemas, type SettingKey } from "@/schemas/settings";
+import { getAdminUser } from "@/services/auth";
 
 export type ActionResult = { ok: true } | { ok: false; message: string };
 
@@ -116,5 +117,5 @@ export const saveSetting = async (
 export const signOut = async () => {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect("/admin/login");
+  redirect(ROUTES.ADMIN_LOGIN);
 };

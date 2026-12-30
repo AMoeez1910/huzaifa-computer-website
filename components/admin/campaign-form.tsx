@@ -1,31 +1,35 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { saveSetting } from "@/app/admin/actions";
 import {
-  Field,
   Section,
   SelectField,
   SwitchField,
-} from "@/components/admin/field";
-import { runAction } from "@/components/admin/run-action";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { BRANDS } from "@/lib/catalog-options";
-import {
-  formatDay,
-  getCampaignStatus,
-  type Campaign,
-} from "@/lib/settings-schema";
+  TextField,
+} from "@/components/admin/fields";
+import { SettingsForm } from "@/components/admin/settings-form";
+import { EVERY_BRAND, MAX_DISCOUNT } from "@/constants/admin";
+import { BRANDS } from "@/constants/catalog";
+import { useAdminAction } from "@/hooks/use-admin-action";
+import type { Campaign } from "@/schemas/settings";
+import { formatDay, getCampaignStatus } from "@/utils/campaign";
 
-const ALL_BRANDS = "all-brands";
+const PRODUCT_CHOICES = [
+  { value: "all", label: "Everything" },
+  { value: "printers", label: "Printers" },
+  { value: "accessories", label: "Accessories" },
+];
 
-const STATUS_TEXT = {
-  off: () => "Off. Visitors do not see this offer.",
-  scheduled: (c: Campaign) => `Starts on ${formatDay(c.startsOn)}.`,
-  live: (c: Campaign) => `On the website now, until ${formatDay(c.endsOn)}.`,
-  ended: (c: Campaign) => `Ended on ${formatDay(c.endsOn)}.`,
-};
+const BRAND_CHOICES = [{ value: EVERY_BRAND, label: "Every brand" }, ...BRANDS];
+
+const getStatusText = (campaign: Campaign) =>
+  ({
+    off: "Off. Visitors do not see this offer.",
+    scheduled: `Starts on ${formatDay(campaign.startsOn)}.`,
+    live: `On the website now, until ${formatDay(campaign.endsOn)}.`,
+    ended: `Ended on ${formatDay(campaign.endsOn)}.`,
+  })[getCampaignStatus(campaign)];
 
 interface CampaignFormProps {
   initial: Campaign;
@@ -34,138 +38,111 @@ interface CampaignFormProps {
 export const CampaignForm = ({ initial }: CampaignFormProps) => {
   const [saved, setSaved] = useState(initial);
   const [campaign, setCampaign] = useState(initial);
-  const [isSaving, startSaving] = useTransition();
+  const { isRunning, run } = useAdminAction();
   const set = (change: Partial<Campaign>) =>
     setCampaign((current) => ({ ...current, ...change }));
 
-  const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
+  const save = () => {
     const next = campaign.enabled ? campaign : { ...saved, enabled: false };
-    startSaving(async () => {
-      if (await runAction(saveSetting("campaign", next), "Offer saved")) {
+    run(() => saveSetting("campaign", next), {
+      successMessage: "Offer saved",
+      onSuccess: () => {
         setSaved(next);
         setCampaign(next);
-      }
+      },
     });
   };
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-3xl">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl">Offers</h1>
-          <p className="mt-1 text-muted-foreground">
-            {STATUS_TEXT[getCampaignStatus(saved)](saved)}
-          </p>
-        </div>
-        <Button type="submit" size="lg" disabled={isSaving}>
-          {isSaving ? "Saving…" : "Save offer"}
-        </Button>
-      </div>
-
-      <div className="mt-6 space-y-6">
-        <Section title="When it shows">
-          <SwitchField
-            id="enabled"
-            label="Show this offer"
-            hint="It appears only between the two dates."
-            checked={campaign.enabled}
-            onChange={(enabled) => set({ enabled })}
-          />
-          {campaign.enabled && (
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Field id="startsOn" label="First day">
-                <Input
-                  id="startsOn"
-                  type="date"
-                  required
-                  value={campaign.startsOn}
-                  onChange={(e) => set({ startsOn: e.target.value })}
-                />
-              </Field>
-              <Field id="endsOn" label="Last day">
-                <Input
-                  id="endsOn"
-                  type="date"
-                  required
-                  value={campaign.endsOn}
-                  onChange={(e) => set({ endsOn: e.target.value })}
-                />
-              </Field>
-            </div>
-          )}
-        </Section>
-
+    <SettingsForm
+      title="Offers"
+      description={getStatusText(saved)}
+      saveLabel="Save offer"
+      isSaving={isRunning}
+      onSave={save}
+    >
+      <Section title="When it shows">
+        <SwitchField
+          id="enabled"
+          label="Show this offer"
+          hint="It appears only between the two dates."
+          checked={campaign.enabled}
+          onChange={(enabled) => set({ enabled })}
+        />
         {campaign.enabled && (
-          <>
-            <Section
-              title="Discount"
-              description="Applies to every matching product. If a product has its own bigger discount, the bigger one is used."
-            >
-              <div className="grid gap-5 sm:grid-cols-3">
-                <Field
-                  id="discountPercent"
-                  label="Percent off"
-                  hint="Use 0 to show only the message."
-                >
-                  <Input
-                    id="discountPercent"
-                    type="number"
-                    inputMode="numeric"
-                    min={0}
-                    max={90}
-                    value={campaign.discountPercent}
-                    onChange={(e) =>
-                      set({ discountPercent: Number(e.target.value) })
-                    }
-                  />
-                </Field>
-                <SelectField
-                  id="appliesTo"
-                  label="Products"
-                  value={campaign.appliesTo}
-                  onChange={(value) =>
-                    set({ appliesTo: value as Campaign["appliesTo"] })
-                  }
-                  options={[
-                    { value: "all", label: "Everything" },
-                    { value: "printers", label: "Printers" },
-                    { value: "accessories", label: "Accessories" },
-                  ]}
-                />
-                <SelectField
-                  id="brand"
-                  label="Brand"
-                  value={campaign.brand || ALL_BRANDS}
-                  onChange={(value) =>
-                    set({ brand: value === ALL_BRANDS ? "" : value })
-                  }
-                  options={[
-                    { value: ALL_BRANDS, label: "Every brand" },
-                    ...BRANDS,
-                  ]}
-                />
-              </div>
-            </Section>
-
-            <Section title="Message">
-              <Field
-                id="bannerText"
-                label="Strip at the top of the website"
-                hint="Shows on every page, with a link to the offers."
-              >
-                <Input
-                  id="bannerText"
-                  required
-                  maxLength={120}
-                  value={campaign.bannerText}
-                  onChange={(e) => set({ bannerText: e.target.value })}
-                />
-              </Field>
-            </Section>
-          </>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <TextField
+              id="startsOn"
+              label="First day"
+              type="date"
+              required
+              value={campaign.startsOn}
+              onChange={(startsOn) => set({ startsOn })}
+            />
+            <TextField
+              id="endsOn"
+              label="Last day"
+              type="date"
+              required
+              value={campaign.endsOn}
+              onChange={(endsOn) => set({ endsOn })}
+            />
+          </div>
         )}
-      </div>
-    </form>
+      </Section>
+
+      {campaign.enabled && (
+        <>
+          <Section
+            title="Discount"
+            description="Applies to every matching product. If a product has its own bigger discount, the bigger one is used."
+          >
+            <div className="grid gap-5 sm:grid-cols-3">
+              <TextField
+                id="discountPercent"
+                label="Percent off"
+                hint="Use 0 to show only the message."
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={MAX_DISCOUNT}
+                value={campaign.discountPercent}
+                onChange={(value) => set({ discountPercent: Number(value) })}
+              />
+              <SelectField
+                id="appliesTo"
+                label="Products"
+                value={campaign.appliesTo}
+                onChange={(value) =>
+                  set({ appliesTo: value as Campaign["appliesTo"] })
+                }
+                options={PRODUCT_CHOICES}
+              />
+              <SelectField
+                id="brand"
+                label="Brand"
+                value={campaign.brand || EVERY_BRAND}
+                onChange={(value) =>
+                  set({ brand: value === EVERY_BRAND ? "" : value })
+                }
+                options={BRAND_CHOICES}
+              />
+            </div>
+          </Section>
+
+          <Section title="Message">
+            <TextField
+              id="bannerText"
+              label="Strip at the top of the website"
+              hint="Shows on every page, with a link to the offers."
+              required
+              maxLength={120}
+              value={campaign.bannerText}
+              onChange={(bannerText) => set({ bannerText })}
+            />
+          </Section>
+        </>
+      )}
+    </SettingsForm>
   );
 };

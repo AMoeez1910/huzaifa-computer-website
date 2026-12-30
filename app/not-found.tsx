@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PrintingAnimation } from "@/components/printing-animation";
+import { PrintingAnimation } from "@/components/shared/printing-animation";
 import { Button } from "@/components/ui/button";
+import { ROUTES } from "@/constants/routes";
+import { NOT_FOUND_TITLE } from "@/utils/seo";
 
 export const metadata: Metadata = {
-  title: "Page not found",
+  title: NOT_FOUND_TITLE,
   robots: { index: false },
 };
 
@@ -17,10 +19,10 @@ const NotFound = () => (
     </p>
     <div className="mt-7 flex flex-wrap justify-center gap-3">
       <Button asChild size="lg">
-        <Link href="/printers">Browse printers</Link>
+        <Link href={ROUTES.PRINTERS}>Browse printers</Link>
       </Button>
       <Button asChild size="lg" variant="outline">
-        <Link href="/">Go to the homepage</Link>
+        <Link href={ROUTES.HOME}>Go to the homepage</Link>
       </Button>
     </div>
   </main>

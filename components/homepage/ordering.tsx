@@ -1,10 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ContactLink } from "@/components/contact-link";
-import { TEXT_LINK } from "@/components/link-styles";
-import { whatsappUrl } from "@/lib/contact";
-import type { StoreDetails } from "@/lib/settings-schema";
-import { sitePhoto } from "@/lib/site";
+import { ContactLink } from "@/components/shared/contact-link";
+import { ROUTES } from "@/constants/routes";
+import { TEXT_LINK } from "@/constants/styles";
+import type { StoreDetails } from "@/schemas/settings";
+import { getWhatsappUrl } from "@/utils/contact";
+import { getSitePhotoUrl } from "@/utils/url";
 
 interface OrderingProps {
   store: StoreDetails;
@@ -17,7 +18,7 @@ export const Ordering = ({ store }: OrderingProps) => {
       text: "Send us the model. We confirm the price and that it is in stock.",
       action: (
         <ContactLink
-          href={whatsappUrl(store)}
+          href={getWhatsappUrl(store)}
           channel="whatsapp"
           placement="ordering"
           className={TEXT_LINK}
@@ -39,7 +40,7 @@ export const Ordering = ({ store }: OrderingProps) => {
       title: "Printer repairs",
       text: "Tell us the model and the problem, and we will have a look.",
       action: (
-        <Link href="/printer-repair" className={TEXT_LINK}>
+        <Link href={ROUTES.PRINTER_REPAIR} className={TEXT_LINK}>
           Get a printer repaired
         </Link>
       ),
@@ -53,7 +54,7 @@ export const Ordering = ({ store }: OrderingProps) => {
     >
       <div className="relative aspect-3/2 overflow-hidden rounded-xl lg:aspect-auto">
         <Image
-          src={sitePhoto("using-printer.webp")}
+          src={getSitePhotoUrl("using-printer.webp")}
           alt="Hand pressing a button on an all-in-one printer"
           fill
           sizes="(min-width: 1024px) 600px, 100vw"

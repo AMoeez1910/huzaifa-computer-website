@@ -1,10 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { SiWhatsapp } from "react-icons/si";
-import { ContactLink } from "@/components/contact-link";
+import { ContactButton } from "@/components/shared/contact-button";
 import { Button } from "@/components/ui/button";
-import { whatsappUrl } from "@/lib/contact";
-import type { StoreDetails } from "@/lib/settings-schema";
+import { ROUTES } from "@/constants/routes";
+import type { StoreDetails } from "@/schemas/settings";
 
 interface HeroProps {
   store: StoreDetails;
@@ -21,28 +20,19 @@ export const Hero = ({ store }: HeroProps) => (
           New and used printers
         </h1>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Button
-            asChild
-            size="lg"
-            className="h-12 px-6 text-base max-sm:w-full"
-          >
-            <Link href="/printers">Browse printers</Link>
+          <Button asChild size="xl" className="max-sm:w-full">
+            <Link href={ROUTES.PRINTERS}>Browse printers</Link>
           </Button>
-          <Button
-            asChild
-            size="lg"
+          <ContactButton
+            store={store}
+            channel="whatsapp"
+            placement="hero"
+            size="xl"
             variant="outline"
-            className="h-12 border-foreground bg-transparent px-6 text-base max-sm:w-full"
+            className="border-foreground bg-transparent max-sm:w-full"
           >
-            <ContactLink
-              href={whatsappUrl(store)}
-              channel="whatsapp"
-              placement="hero"
-            >
-              <SiWhatsapp className="size-5" aria-hidden />
-              Ask on WhatsApp
-            </ContactLink>
-          </Button>
+            Ask on WhatsApp
+          </ContactButton>
         </div>
       </div>
       <Image

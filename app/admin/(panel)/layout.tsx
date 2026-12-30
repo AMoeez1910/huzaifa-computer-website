@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { signOut } from "@/app/admin/actions";
 import { AdminNav } from "@/components/admin/admin-nav";
-import { Logo } from "@/components/logo";
+import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
-import { requireAdmin } from "@/lib/auth/require-admin";
+import { ROUTES } from "@/constants/routes";
+import { requireAdmin } from "@/services/auth";
 
 interface AdminPanelLayoutProps {
   children: React.ReactNode;
@@ -17,14 +18,14 @@ const AdminPanelLayout = async ({ children }: AdminPanelLayoutProps) => {
       <header className="sticky top-0 z-40 border-b bg-card">
         <div className="page-container flex flex-wrap items-center gap-x-8 pt-3 md:h-18 md:flex-nowrap md:pt-0">
           <div className="max-sm:[&_span]:hidden">
-            <Logo href="/admin/dashboard" />
+            <Logo href={ROUTES.ADMIN_PRODUCTS} />
           </div>
           <div className="order-last w-full md:order-none md:w-auto">
             <AdminNav />
           </div>
           <div className="ml-auto flex items-center gap-1">
             <Button asChild variant="ghost">
-              <Link href="/" target="_blank">
+              <Link href={ROUTES.HOME} target="_blank">
                 View site
               </Link>
             </Button>

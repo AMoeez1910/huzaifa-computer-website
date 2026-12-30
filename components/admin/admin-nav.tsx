@@ -2,20 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { cn } from "@/lib/utils";
-
-const LINKS = [
-  { href: "/admin/dashboard", label: "Products" },
-  { href: "/admin/offers", label: "Offers" },
-  { href: "/admin/store", label: "Store details" },
-];
+import { ADMIN_LINKS } from "@/constants/navigation";
+import { cn } from "@/utils/cn";
 
 export const AdminNav = () => {
   const pathname = usePathname();
   return (
     <nav aria-label="Admin">
       <ul className="-mx-3 flex md:mx-0">
-        {LINKS.map(({ href, label }) => {
+        {ADMIN_LINKS.map(({ href, label }) => {
           const isCurrent = pathname.startsWith(href);
           return (
             <li key={href}>

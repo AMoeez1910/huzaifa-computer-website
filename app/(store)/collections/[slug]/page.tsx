@@ -1,40 +1,48 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CatalogPage } from "@/components/catalog/catalog-page";
-import { getItems } from "@/lib/catalog";
-import { COLLECTIONS, getCollection, isWorthIndexing } from "@/lib/collections";
-import { stockSummary } from "@/lib/pricing";
-import { pageMetadata } from "@/lib/seo";
-import { CATALOG_CRUMBS } from "@/lib/structured-data";
+import { COLLECTIONS } from "@/constants/collections";
+import { CATALOG_LINKS } from "@/constants/navigation";
+import { getItems } from "@/services/catalog";
+import {
+  checkIsWorthIndexing,
+  getCollection,
+  getCollectionLink,
+} from "@/utils/collections";
+import { getStockSummary } from "@/utils/pricing";
+import { makeCollectionRoute } from "@/utils/routes";
+import { getPageMetadata } from "@/utils/seo";
 
-type Props = { params: Promise<{ slug: string }> };
+interface PageProps {
+  params: Promise<{ slug: string }>;
+}
 
 export const dynamicParams = false;
 
 export const generateStaticParams = () =>
   COLLECTIONS.map(({ slug }) => ({ slug }));
 
-const loadCollection = async (params: Props["params"]) => {
+const loadCollection = async (params: PageProps["params"]) => {
   const collection = getCollection((await params).slug);
   if (!collection) notFound();
   const items = (await getItems(collection.kind)).filter(collection.matches);
-  const intro = `${collection.intro} ${stockSummary(items)}`.trim();
+  const intro = `${collection.intro} ${getStockSummary(items)}`.trim();
   return { collection, items, intro };
 };
 
 export const generateMetadata = async ({
   params,
-}: Props): Promise<Metadata> => {
+}: PageProps): Promise<Metadata> => {
   const { collection, items, intro } = await loadCollection(params);
-  return pageMetadata({
+  return getPageMetadata({
     title: collection.searchTitle,
     description: intro,
-    path: `/collections/${collection.slug}`,
-    index: isWorthIndexing(items),
+    path: makeCollectionRoute(collection.slug),
+    index: checkIsWorthIndexing(items),
   });
 };
 
-const CollectionPage = async ({ params }: Props) => {
+const CollectionPage = async ({ params }: PageProps) => {
   const { collection, items, intro } = await loadCollection(params);
 
   return (
@@ -43,10 +51,7 @@ const CollectionPage = async ({ params }: Props) => {
       title={collection.title}
       priceTitle={collection.searchTitle}
       intro={intro}
-      crumbs={[
-        CATALOG_CRUMBS[collection.kind],
-        { label: collection.label, href: `/collections/${collection.slug}` },
-      ]}
+      crumbs={[CATALOG_LINKS[collection.kind], getCollectionLink(collection)]}
       items={items}
     />
   );

@@ -2,24 +2,24 @@ import Image from "next/image";
 import Link from "next/link";
 import { ImageOff } from "lucide-react";
 import { PriceTag } from "@/components/catalog/price-tag";
-import { functionLabel } from "@/lib/catalog-options";
-import { cn } from "@/lib/utils";
 import type { CatalogItem } from "@/types/catalog";
+import { getFunctionLabel } from "@/utils/catalog";
+import { cn } from "@/utils/cn";
 
-const specLine = (item: CatalogItem) => {
-  const specs =
+const getDetails = (item: CatalogItem) => {
+  const details =
     item.kind === "printers"
-      ? [item.type, functionLabel(item.function), item.condition]
+      ? [item.type, getFunctionLabel(item.function ?? ""), item.condition]
       : [item.category, item.brand];
-  return specs.filter(Boolean).join(", ");
+  return details.filter(Boolean).join(", ");
 };
 
 interface ProductCardProps {
   item: CatalogItem;
-  eager?: boolean;
+  isEager?: boolean;
 }
 
-export const ProductCard = ({ item, eager = false }: ProductCardProps) => (
+export const ProductCard = ({ item, isEager = false }: ProductCardProps) => (
   <article className="group relative flex h-full flex-col rounded-xl has-focus-visible:ring-3 has-focus-visible:ring-ring">
     <div className="relative aspect-square rounded-xl bg-muted sm:aspect-4/3">
       {item.images[0] ? (
@@ -28,11 +28,10 @@ export const ProductCard = ({ item, eager = false }: ProductCardProps) => (
           alt={item.name}
           fill
           sizes="(min-width: 1280px) 300px, (min-width: 768px) 33vw, 50vw"
-          loading={eager ? "eager" : "lazy"}
-          className={cn(
-            "object-contain p-4 mix-blend-multiply sm:p-6",
-            item.soldOut && "opacity-45",
-          )}
+          loading={isEager ? "eager" : "lazy"}
+          className={cn("object-contain p-4 mix-blend-multiply sm:p-6", {
+            "opacity-45": item.soldOut,
+          })}
         />
       ) : (
         <ImageOff
@@ -62,31 +61,11 @@ export const ProductCard = ({ item, eager = false }: ProductCardProps) => (
         </Link>
       </h3>
       <p className="text-xs text-muted-foreground sm:text-sm">
-        {specLine(item)}
+        {getDetails(item)}
       </p>
       <div className="mt-auto pt-2">
         <PriceTag price={item.price} />
       </div>
     </div>
   </article>
-);
-
-interface ProductGridProps {
-  items: CatalogItem[];
-  className?: string;
-}
-
-export const ProductGrid = ({ items, className }: ProductGridProps) => (
-  <ul
-    className={cn(
-      "grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4",
-      className,
-    )}
-  >
-    {items.map((item) => (
-      <li key={item.id}>
-        <ProductCard item={item} />
-      </li>
-    ))}
-  </ul>
 );

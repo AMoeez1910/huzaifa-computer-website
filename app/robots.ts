@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
-import { absoluteUrl } from "@/lib/site";
+import { ROUTES } from "@/constants/routes";
+import { getAbsoluteUrl } from "@/utils/url";
 
 const robots = (): MetadataRoute.Robots => ({
-  rules: { userAgent: "*", allow: "/", disallow: "/admin/" },
-  sitemap: absoluteUrl("/sitemap.xml"),
+  rules: { userAgent: "*", allow: ROUTES.HOME, disallow: `${ROUTES.ADMIN}/` },
+  sitemap: getAbsoluteUrl(ROUTES.SITEMAP),
 });
 
 export default robots;
