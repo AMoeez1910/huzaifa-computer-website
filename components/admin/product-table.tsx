@@ -58,7 +58,7 @@ export const ProductTable = ({ kind, rows }: ProductTableProps) => {
         />
         <OptionSelect
           aria-label="Filter products"
-          className="w-48 bg-card data-[size=default]:h-11"
+          className="w-full bg-card data-[size=default]:h-11 sm:w-48"
           value={view}
           onChange={(value) => setView(value as ProductView)}
           options={views}

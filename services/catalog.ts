@@ -31,6 +31,7 @@ const toCatalogItem = (
 ): CatalogItemDetail => {
   const id = String(row.id);
   const name = row.name.trim().replace(/\s+/g, " ");
+  const condition = row.is_new ? "New" : "Used";
   const slug = `${slugify(name)}-${getShortId(id)}`;
 
   return {
@@ -44,7 +45,7 @@ const toCatalogItem = (
     type: row.type ?? null,
     function: row.function ?? null,
     usage: row.usage ?? [],
-    condition: kind === "printers" ? (row.is_new ? "New" : "Used") : null,
+    condition: kind === "printers" ? condition : null,
     isFeatured: Boolean(row.is_featured),
     soldOut: Boolean(row.sold_out),
     price: getPrice(row, kind, campaign),

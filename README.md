@@ -19,13 +19,12 @@ Without Vercel access, copy `.env.example` to `.env.local` and fill it in. For l
 ## Checks
 
 ```bash
-npm run lint
-npm run typecheck
-npm test
+npm run check
 ```
 
-`npm test` runs the database migrations on a throwaway database. GitHub runs all three on every pull
-request and on pushes to `dev` and `main`.
+This checks formatting, lint, types and tests. The tests run the database migrations on a throwaway
+database. GitHub runs the same checks on every pull request and on pushes to `dev` and `main`.
+`npm run format` fixes the formatting.
 
 ## Database
 
@@ -52,7 +51,7 @@ To preview without changing anything, run the workflow by hand from the Actions 
 | `..._correct_product_details` | Fills blank descriptions and corrects model names |
 | `..._official_names_and_toner` | Uses official model names and names the toner each printer takes |
 
-The site also works before they run, using the defaults in `lib/settings-schema.ts`.
+The site also works before they run, using the defaults in `constants/settings.ts`.
 
 To add an admin, create the user in Supabase under Authentication, then run:
 
@@ -74,16 +73,8 @@ Changes made here show on the site right away. Changes made directly in Supabase
 
 ## Where things are
 
-| Path | What it holds |
-| --- | --- |
-| `app/(store)` | Public pages |
-| `app/admin` | Admin panel and its server actions |
-| `lib/collections.ts` | Landing pages such as `/collections/hp-printers` |
-| `lib/seo.ts`, `lib/structured-data.ts` | Titles, descriptions and JSON-LD |
-| `lib/share-image.tsx`, `app/share` | The image shown when a product link is shared |
-| `app/llms.txt`, `app/sitemap.ts`, `app/robots.ts` | Files for AI assistants and search engines |
-| `lib/analytics.ts` | Google Analytics events |
-| `lib/pricing.ts` | How product and offer discounts combine |
+`AGENTS.md` has a map of every folder and component, the code and design rules, and a review
+checklist. It is written for AI assistants, and is just as useful for people.
 
 ## Analytics events
 
