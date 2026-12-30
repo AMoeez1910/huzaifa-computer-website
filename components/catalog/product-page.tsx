@@ -70,7 +70,7 @@ export const ProductPage = async ({ kind, slug }: ProductPageProps) => {
     channel: "whatsapp",
     message: getOrderMessage(item),
     size: "xl",
-    className: "flex-1",
+    className: "flex-1 px-3",
     children: orderText.button,
   } as const;
 
@@ -118,7 +118,7 @@ export const ProductPage = async ({ kind, slug }: ProductPageProps) => {
               placement="product"
               size="xl"
               variant="outline"
-              className="flex-1"
+              className="flex-1 px-3"
             >
               {store.phone}
             </ContactButton>
@@ -180,6 +180,7 @@ export const ProductPage = async ({ kind, slug }: ProductPageProps) => {
           placement="product_sticky"
           size="xl"
           variant="outline"
+          className="px-3"
         >
           Call
         </ContactButton>

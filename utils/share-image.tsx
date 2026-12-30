@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
-import { LOGO_IMAGE, SHARE_IMAGE_SIZE, SITE_NAME } from "@/constants/site";
+import { SHARE_IMAGE_SIZE, SITE_NAME } from "@/constants/site";
 import type { CatalogItem } from "@/types/catalog";
 import { formatPrice } from "@/utils/pricing";
 
@@ -15,7 +15,7 @@ const INK = "#14152b";
 const MUTED = "#4b4d68";
 
 const readLogo = async () => {
-  const file = join(process.cwd(), "public", LOGO_IMAGE);
+  const file = join(process.cwd(), "public/web-app-manifest-512x512.png");
   return `data:image/png;base64,${await readFile(file, "base64")}`;
 };
 

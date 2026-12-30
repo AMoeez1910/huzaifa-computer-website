@@ -22,7 +22,7 @@ npm run check    # format, lint, types and tests, the same as GitHub runs
 npm run build    # needs .env.local
 ```
 
-Then look at the page you changed at 390px and 1280px wide, and use it: filter, save, go back.
+Then look at the page you changed at 320px, 390px and 1280px wide, and use it: filter, save, go back.
 
 ## Map
 
@@ -178,7 +178,8 @@ Simple and calm. White pages, one navy colour, clear prices, large photos.
   headers. One filled button per block, the rest `outline` or `ghost`.
 - **Corners** are `rounded-xl` for cards and photos, `rounded-2xl` for large blocks.
 - **Photos** sit on `bg-muted` with `mix-blend-multiply`, so white backgrounds disappear.
-- **Phones first.** Touch targets are at least 40px high, and nothing scrolls sideways.
+- **Phones first.** Main actions are 48px high and nothing you tap is under 36px. Nothing scrolls sideways, not even
+  at 320px.
 - **Accessibility.** One `h1` per page, a label on every field, `aria-hidden` on decorative icons, `alt` on
   photos, visible focus.
 - **Avoid** gradients, badges, animation, icon rows and extra sections. If in doubt, leave it out.
@@ -217,6 +218,9 @@ visits. In the admin panel, name things by what the owner sees, such as "On webs
 - Product addresses end in a short id. A changed name redirects to the new address, so keep the id.
 - Products without a price get no Product JSON-LD, because Google reports it as an error.
 - Toner is linked to printers by model numbers such as `CE285A` in the name and description.
+- `images.unoptimized` in `next.config.ts` stays on. The hosting plan has a monthly limit on resized photos, and
+  photos go blank after it.
+- File paths read in `utils/share-image.tsx` are written out in full, so only those files ship with the function.
 - Google Analytics and indexing are on only when `NEXT_PUBLIC_ENVIRONMENT` is `Production`.
 - Never edit a migration that has reached `main`. Add a new one.
 

@@ -23,8 +23,11 @@ test("the map in AGENTS.md names every file", async () => {
   const missing = [];
   for (const folder of MAPPED_FOLDERS) {
     for (const file of await readdir(new URL(folder, ROOT))) {
-      if (!file.includes(".test.") && !guide.includes(file)) {
-        missing.push(`${folder}/${file}`);
+      const path = `${folder}/${file}`;
+      const hasShortName = /^(components|hooks)/.test(folder);
+      const name = hasShortName ? file : path;
+      if (!file.includes(".test.") && !guide.includes(`\`${name}\``)) {
+        missing.push(path);
       }
     }
   }
