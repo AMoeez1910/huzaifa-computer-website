@@ -40,11 +40,8 @@ export function CampaignForm({ initial }: { initial: Campaign }) {
     // The other fields are hidden while the offer is off, so keep them as saved.
     const next = campaign.enabled ? campaign : { ...saved, enabled: false };
     startSaving(async () => {
-      const result = await runAction(saveSetting("campaign", next));
-      if (!result.ok) {
-        toast.error(result.message);
-        return;
-      }
+      const isSaved = await runAction(saveSetting("campaign", next));
+      if (!isSaved) return;
       setSaved(next);
       setCampaign(next);
       toast.success("Offer saved");

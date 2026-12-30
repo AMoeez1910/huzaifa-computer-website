@@ -32,11 +32,8 @@ export function DeleteProduct({
 
   function confirm() {
     startDeleting(async () => {
-      const result = await runAction(deleteProduct(kind, row.id));
-      if (!result.ok) {
-        toast.error(result.message);
-        return;
-      }
+      const isDeleted = await runAction(deleteProduct(kind, row.id));
+      if (!isDeleted) return;
       toast.success(`Deleted ${row.name}`);
       router.push(listUrl);
     });

@@ -18,9 +18,8 @@ export function StoreForm({ initial }: { initial: StoreDetails }) {
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     startSaving(async () => {
-      const result = await runAction(saveSetting("store", store));
-      if (result.ok) toast.success("Store details saved");
-      else toast.error(result.message);
+      const isSaved = await runAction(saveSetting("store", store));
+      if (isSaved) toast.success("Store details saved");
     });
   }
 

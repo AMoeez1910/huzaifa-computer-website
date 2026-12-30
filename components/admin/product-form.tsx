@@ -177,7 +177,7 @@ export function ProductForm({
     startSaving(async () => {
       const { technology, photos, ...values } = form;
       const [main_image = "", ...images] = photos;
-      const result = await runAction(
+      const isSaved = await runAction(
         saveProduct(kind, row?.id ?? null, {
           ...values,
           category: isPrinter ? technology : product,
@@ -187,10 +187,7 @@ export function ProductForm({
           discount,
         }),
       );
-      if (!result.ok) {
-        toast.error(result.message);
-        return;
-      }
+      if (!isSaved) return;
       toast.success(row ? "Changes saved" : `Added ${form.name}`);
       if (addAnother) startAnother();
       else router.push(listUrl);

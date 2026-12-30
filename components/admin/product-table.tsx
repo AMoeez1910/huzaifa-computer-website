@@ -68,9 +68,8 @@ export function ProductTable({
   function change(id: CatalogRow["id"], patch: ProductPatch) {
     startTransition(async () => {
       applyPatch({ id, patch });
-      const result = await runAction(updateProduct(kind, id, patch));
-      if (result.ok) toast.success("Saved");
-      else toast.error(result.message);
+      const isSaved = await runAction(updateProduct(kind, id, patch));
+      if (isSaved) toast.success("Saved");
     });
   }
 
