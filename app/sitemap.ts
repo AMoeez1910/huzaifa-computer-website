@@ -35,6 +35,7 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
       lastModified: lastChange(accessories),
     },
     { url: getAbsoluteUrl(ROUTES.PRINTER_REPAIR) },
+    { url: getAbsoluteUrl(ROUTES.PRIVACY) },
     ...collections.map(({ slug, items }) => ({
       url: getAbsoluteUrl(makeCollectionRoute(slug)),
       lastModified: lastChange(items),

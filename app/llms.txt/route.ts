@@ -48,6 +48,7 @@ ${SOCIAL_LINKS.map(({ label, href }) => `- ${label}: ${href}`).join("\n")}
 - [All printers](${getAbsoluteUrl(ROUTES.PRINTERS)}): every printer with its price
 - [Accessories](${getAbsoluteUrl(ROUTES.ACCESSORIES)}): toner, ink and paper
 - [Printer repair](${getAbsoluteUrl(ROUTES.PRINTER_REPAIR)}): how to get a printer repaired, and what to check first
+- [Privacy policy](${getAbsoluteUrl(ROUTES.PRIVACY)}): what the website records about visits
 ${collections.map((c) => `- [${c.title}](${getAbsoluteUrl(makeCollectionRoute(c.slug))}): ${c.intro}`).join("\n")}
 
 ## Printers
