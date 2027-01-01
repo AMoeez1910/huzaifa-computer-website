@@ -4,6 +4,7 @@ export const ROUTES = {
   ACCESSORIES: "/accessories",
   COLLECTIONS: "/collections",
   PRINTER_REPAIR: "/printer-repair",
+  PRIVACY: "/privacy",
   CONTACT: "/#contact",
   SHARE: "/share",
   SHARE_IMAGE: "/opengraph-image",
