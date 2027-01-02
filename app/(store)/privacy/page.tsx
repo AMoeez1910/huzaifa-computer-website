@@ -35,8 +35,8 @@ const PrivacyPage = async () => {
         <section>
           <h2 className={SECTION_TITLE}>On this website</h2>
           <p>
-            You can see every product and price without an account. There is no
-            online payment, so we never ask for card details here.
+            You can look at our products without an account. There is no online
+            payment, so we never ask for card details here.
           </p>
         </section>
 
@@ -53,16 +53,16 @@ const PrivacyPage = async () => {
           <h2 className={SECTION_TITLE}>Visits and cookies</h2>
           <p>
             We use Google Analytics to see how many people visit, which pages
-            they open and whether they tap WhatsApp or call. It uses cookies and
-            collects details such as your device, browser and rough location. We
-            see totals, not your name.{" "}
+            and products they open, what they search for on this website, and
+            whether they tap WhatsApp or call. It uses cookies and collects
+            details such as your device, browser and rough location.{" "}
             <a href={GOOGLE_DATA_URL} className={TEXT_LINK}>
               How Google uses this data
             </a>
           </p>
           <p>
             You can block cookies in your browser and the website will still
-            work. You can also{" "}
+            work. On a computer you can also{" "}
             <a href={ANALYTICS_OPT_OUT_URL} className={TEXT_LINK}>
               turn off Google Analytics
             </a>{" "}
@@ -74,16 +74,18 @@ const PrivacyPage = async () => {
           <h2 className={SECTION_TITLE}>Other companies</h2>
           <p>
             The companies that host our website and photos receive your internet
-            address when a page loads, as with any website. The map at the
-            bottom of the page comes from Google Maps. WhatsApp, Facebook,
-            Instagram and TikTok have their own privacy policies.
+            address when a page loads, as with any website. So does Google when
+            the map at the bottom of the page loads, and the map may set its own
+            cookies. WhatsApp, Facebook, Instagram and TikTok have their own
+            privacy policies.
           </p>
         </section>
 
         <section>
           <h2 className={SECTION_TITLE}>Questions</h2>
           <p>
-            To ask what we have about you, or to have it deleted, email{" "}
+            To ask about your messages or order details, or to have them
+            deleted, email{" "}
             <a href={`mailto:${store.email}`} className={TEXT_LINK}>
               {store.email}
             </a>{" "}

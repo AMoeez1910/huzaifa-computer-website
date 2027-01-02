@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  output: "standalone",
+  expireTime: 3600,
   poweredByHeader: false,
   agentRules: false,
   images: { unoptimized: true },

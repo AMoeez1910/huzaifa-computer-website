@@ -25,6 +25,9 @@ interface WriteResult {
   error: { message: string } | null;
 }
 
+const UNCONFIRMED_MESSAGE =
+  "We could not confirm this was saved. Check it before you try again.";
+
 const runAsAdmin = async (
   tag: CacheTag,
   change: (
@@ -42,14 +45,11 @@ const runAsAdmin = async (
       return { ok: false, message: error.issues[0].message };
     }
     console.error(error);
-    return { ok: false, message: "Something went wrong. Nothing was saved." };
+    return { ok: false, message: UNCONFIRMED_MESSAGE };
   }
   if (result.error) {
     console.error(result.error);
-    return {
-      ok: false,
-      message: "Could not save. Try again, or sign out and back in.",
-    };
+    return { ok: false, message: UNCONFIRMED_MESSAGE };
   }
   if (!result.data?.length) {
     return {

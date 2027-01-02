@@ -1,0 +1,45 @@
+name: Build staging
+
+on:
+  push:
+    branches: [dev]
+
+concurrency:
+  group: build-staging
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      NEXT_PUBLIC_SUPABASE_BUCKET: ${{ vars.NEXT_PUBLIC_SUPABASE_BUCKET }}
+      NEXT_PUBLIC_BASE_URL: https://staging.huzaifacomputer.pk
+      NEXT_PUBLIC_ENVIRONMENT: Staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - name: Add the files that the standalone build leaves out
+        run: |
+          cp -r public .next/standalone/
+          cp -r .next/static .next/standalone/.next/
+      - name: Stop Vercel from building this branch
+        run: echo '{"git":{"deploymentEnabled":false}}' > .next/standalone/vercel.json
+      - name: Push the build
+        working-directory: .next/standalone
+        run: |
+          git init -q -b staging-build
+          git add -Af
+          git -c user.name=build -c user.email=build@localhost commit -qm "Build $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" staging-build

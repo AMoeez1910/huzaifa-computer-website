@@ -1,7 +1,7 @@
 # Working on Huzaifa Computer
 
 A printer shop's website and its admin panel. Next.js App Router, React, Tailwind CSS v4 and Supabase,
-hosted on Vercel. There is no checkout: every product page leads to WhatsApp or a phone call.
+hosted on Vercel, and moving to cPanel. There is no checkout: every product page leads to WhatsApp or a phone call.
 
 Two kinds of people use it. Customers in Pakistan, mostly on phones, who want a price and a way to
 order. The shop owner, who is not technical, and adds products in the admin panel.
@@ -211,7 +211,9 @@ visits. In the admin panel, name things by what the owner sees, such as "On webs
   `setAll`. Otherwise admins get signed out at random.
 - The database hides rows a person may not change instead of giving an error. A write that touches no rows was
   refused, and `runAsAdmin` checks for that.
-- Shop data is cached for 5 minutes. `runAsAdmin` clears the cache, so admin changes show at once.
+- Shop data is cached for 5 minutes. `runAsAdmin` clears the cache, so admin changes show at once. On cPanel each
+  Node process has its own cache, so another process can show the old data for up to 5 minutes.
+- `expireTime` in `next.config.ts` stops a page that nobody opened for a long time from showing an old price.
 - After a lost connection nobody knows if the change was saved. The message must not say that nothing was saved.
 - A product or id that does not exist must give "not found", not an error page. Postgres codes `22P02` and
   `22003` mean the id cannot exist.
@@ -220,8 +222,8 @@ visits. In the admin panel, name things by what the owner sees, such as "On webs
 - Product addresses end in a short id. A changed name redirects to the new address, so keep the id.
 - Products without a price get no Product JSON-LD, because Google reports it as an error.
 - Toner is linked to printers by model numbers such as `CE285A` in the name and description.
-- `images.unoptimized` in `next.config.ts` stays on. The hosting plan has a monthly limit on resized photos, and
-  photos go blank after it.
+- `images.unoptimized` in `next.config.ts` stays on. Vercel has a monthly limit on resized photos, and photos go
+  blank after it. On cPanel, resizing would slow the site down.
 - File paths read in `utils/share-image.tsx` are written out in full, so only those files ship with the function.
 - Google Analytics and indexing are on only when `NEXT_PUBLIC_ENVIRONMENT` is `Production`.
 - Never edit a migration that has reached `main`. Add a new one.
