@@ -54,11 +54,6 @@ read -rs password && echo "$password" | node --env-file=.env.local scripts/add-a
 
 Then copy the new lines to `admins.json` in cPanel. Run it again with the same email to change a password.
 
-## Copy the shop from Supabase
-
-`scripts/copy-from-supabase.mjs` makes a new `shop.db` and downloads the photos. It needs `SUPABASE_URL` and
-`SUPABASE_KEY`, and copies hidden products only with the secret key. Delete it after the live site has moved.
-
 ## Change the code
 
 [AGENTS.md](AGENTS.md) has a map of the code, the code and design rules, and a review checklist.
