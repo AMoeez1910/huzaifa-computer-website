@@ -16,6 +16,18 @@ switch_to() {
   touch tmp/restart.txt
 }
 
+site_opens() {
+  for _ in $(seq 12); do
+    sleep 3
+    shown=$(curl -fsS "$SITE_URL/build.txt" || true)
+    if [ "$shown" = "$(cat site/public/build.txt)" ]; then
+      curl -fsS -o /dev/null "$SITE_URL"
+      return
+    fi
+  done
+  return 1
+}
+
 build=$(git ls-remote "$REPO" "refs/heads/$BRANCH" | cut -f1)
 if [ -z "$build" ] || [ -d "releases/$build" ]; then exit 0; fi
 
@@ -29,7 +41,7 @@ mv -T releases/new "releases/$build"
 previous=$(readlink site || true)
 switch_to "releases/$build"
 
-if ! curl -fsS --retry 5 -o /dev/null "$SITE_URL"; then
+if ! site_opens; then
   echo "Build $build does not open. Going back to $previous."
   switch_to "$previous"
   exit 1
