@@ -129,6 +129,14 @@ export const Footer = ({ store, menu }: FooterProps) => (
               );
             })}
           </ul>
+          <div className="flex items-center gap-4 text-sm text-muted-foreground">
+            <p>
+              © {new Date().getFullYear()} {SITE_NAME}
+            </p>
+            <Link href={ROUTES.PRIVACY} className={FOOTER_LINK}>
+              Privacy
+            </Link>
+          </div>
         </div>
         <nav aria-label="Footer" className="grid grid-cols-2 gap-4">
           {menu.map(({ heading, links }) => (
@@ -146,17 +154,6 @@ export const Footer = ({ store, menu }: FooterProps) => (
             </div>
           ))}
         </nav>
-      </div>
-    </div>
-
-    <div className="border-t">
-      <div className="page-container flex items-center justify-between gap-4 py-3 text-sm text-muted-foreground">
-        <p>
-          © {new Date().getFullYear()} {SITE_NAME}
-        </p>
-        <Link href={ROUTES.PRIVACY} className={FOOTER_LINK}>
-          Privacy
-        </Link>
       </div>
     </div>
   </footer>
