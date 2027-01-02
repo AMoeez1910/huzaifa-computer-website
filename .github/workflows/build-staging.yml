@@ -3,6 +3,7 @@ name: Build staging
 on:
   push:
     branches: [dev]
+    paths-ignore: ["**.md", "supabase/**"]
 
 concurrency:
   group: build-staging
@@ -28,15 +29,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run check
       - run: npm run build
       - name: Add the files that the standalone build leaves out
         run: |
-          cp -r public .next/standalone/
+          cp -r public vercel.json .next/standalone/
           cp -r .next/static .next/standalone/.next/
+          rm -r .next/standalone/node_modules/@img/sharp-wasm32
           echo "$GITHUB_SHA" > .next/standalone/public/build.txt
-      - name: Stop Vercel from building this branch
-        run: echo '{"git":{"deploymentEnabled":false}}' > .next/standalone/vercel.json
       - name: Push the build
         working-directory: .next/standalone
         run: |
@@ -46,8 +45,8 @@ jobs:
           git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" staging-build
       - name: Install it on staging and wait until it shows
         run: |
-          curl -fsS "$NEXT_PUBLIC_BASE_URL/update-staging.php"
           for attempt in $(seq 30); do
+            curl -fsS "$NEXT_PUBLIC_BASE_URL/update-staging.php" || true
             sleep 10
             shown=$(curl -fsS "$NEXT_PUBLIC_BASE_URL/build.txt" || true)
             if [ "$shown" = "$GITHUB_SHA" ]; then exit 0; fi

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
-import { before, test } from "node:test";
+import { after, before, test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 
 const MIGRATIONS = new URL("../migrations/", import.meta.url);
@@ -85,6 +85,8 @@ before(async () => {
     `insert into auth.users values ('${STRANGER}', 'stranger@example.test')`,
   );
 });
+
+after(() => db.close());
 
 test("visitors see visible products only", async () => {
   const rows = await as(null, "select id from printers");
