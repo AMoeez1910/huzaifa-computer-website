@@ -1,0 +1,103 @@
+{
+  "app": {
+    "[project]/app/(store)/accessories/[slug]/page": [
+      "static/media/Metropolis_Regular-s.p.1ojww018ci7cv.woff2",
+      "static/media/Metropolis_Medium-s.p.15h8m97dy5asx.woff2",
+      "static/media/Metropolis_SemiBold-s.p.1856d23jpun0t.woff2",
+      "static/media/Metropolis_Bold-s.p.29zrl6iu10o0i.woff2"
+    ],
+    "[project]/app/(store)/accessories/page": [
+      "static/media/Metropolis_Regular-s.p.1ojww018ci7cv.woff2",
+      "static/media/Metropolis_Medium-s.p.15h8m97dy5asx.woff2",
+      "static/media/Metropolis_SemiBold-s.p.1856d23jpun0t.woff2",
+      "static/media/Metropolis_Bold-s.p.29zrl6iu10o0i.woff2"
+    ],
+    "[project]/app/(store)/collections/[slug]/page": [
+      "static/media/Metropolis_Regular-s.p.1ojww018ci7cv.woff2",
+      "static/media/Metropolis_Medium-s.p.15h8m97dy5asx.woff2",
+      "static/media/Metropolis_SemiBold-s.p.1856d23jpun0t.woff2",
+      "static/media/Metropolis_Bold-s.p.29zrl6iu10o0i.woff2"
+    ],
+    "[project]/app/(store)/page": [
+      "static/media/Metropolis_Regular-s.p.1ojww018ci7cv.woff2",
+      "static/media/Metropolis_Medium-s.p.15h8m97dy5asx.woff2",
+      "static/media/Metropolis_SemiBold-s.p.1856d23jpun0t.woff2",
+      "static/media/Metropolis_Bold-s.p.29zrl6iu10o0i.woff2"
+    ],
+    "[project]/app/(store)/printer-repair/page": [
+      "static/media/Metropolis_Regular-s.p.1ojww018ci7cv.woff2",
+      "static/media/Metropolis_Medium-s.p.15h8m97dy5asx.woff2",
+      "static/media/Metropolis_SemiBold-s.p.1856d23jpun0t.woff2",
+      "static/media/Metropolis_Bold-s.p.29zrl6iu10o0i.woff2"
+    ],
+    "[project]/app/(store)/printers/[slug]/page": [
+      "static/media/Metropolis_Regular-s.p.1ojww018ci7cv.woff2",
+      "static/media/Metropolis_Medium-s.p.15h8m97dy5asx.woff2",
+      "static/media/Metropolis_SemiBold-s.p.1856d23jpun0t.woff2",
+      "static/media/Metropolis_Bold-s.p.29zrl6iu10o0i.woff2"
+    ],
+    "[project]/app/(store)/printers/page": [
+      "static/media/Metropolis_Regular-s.p.1ojww018ci7cv.woff2",
+      "static/media/Metropolis_Medium-s.p.15h8m97dy5asx.woff2",
+      "static/media/Metropolis_SemiBold-s.p.1856d23jpun0t.woff2",
+      "static/media/Metropolis_Bold-s.p.29zrl6iu10o0i.woff2"
+    ],
+    "[project]/app/(store)/privacy/page": [
+      "static/media/Metropolis_Regular-s.p.1ojww018ci7cv.woff2",
+      "static/media/Metropolis_Medium-s.p.15h8m97dy5asx.woff2",
+      "static/media/Metropolis_SemiBold-s.p.1856d23jpun0t.woff2",
+      "static/media/Metropolis_Bold-s.p.29zrl6iu10o0i.woff2"
+    ],
+    "[project]/app/_not-found/page": [
+      "static/media/Metropolis_Regular-s.p.1ojww018ci7cv.woff2",
+      "static/media/Metropolis_Medium-s.p.15h8m97dy5asx.woff2",
+      "static/media/Metropolis_SemiBold-s.p.1856d23jpun0t.woff2",
+      "static/media/Metropolis_Bold-s.p.29zrl6iu10o0i.woff2"
+    ],
+    "[project]/app/admin/(panel)/dashboard/[kind]/add/page": [
+      "static/media/Metropolis_Regular-s.p.1ojww018ci7cv.woff2",
+      "static/media/Metropolis_Medium-s.p.15h8m97dy5asx.woff2",
+      "static/media/Metropolis_SemiBold-s.p.1856d23jpun0t.woff2",
+      "static/media/Metropolis_Bold-s.p.29zrl6iu10o0i.woff2"
+    ],
+    "[project]/app/admin/(panel)/dashboard/[kind]/edit/[id]/page": [
+      "static/media/Metropolis_Regular-s.p.1ojww018ci7cv.woff2",
+      "static/media/Metropolis_Medium-s.p.15h8m97dy5asx.woff2",
+      "static/media/Metropolis_SemiBold-s.p.1856d23jpun0t.woff2",
+      "static/media/Metropolis_Bold-s.p.29zrl6iu10o0i.woff2"
+    ],
+    "[project]/app/admin/(panel)/dashboard/page": [
+      "static/media/Metropolis_Regular-s.p.1ojww018ci7cv.woff2",
+      "static/media/Metropolis_Medium-s.p.15h8m97dy5asx.woff2",
+      "static/media/Metropolis_SemiBold-s.p.1856d23jpun0t.woff2",
+      "static/media/Metropolis_Bold-s.p.29zrl6iu10o0i.woff2"
+    ],
+    "[project]/app/admin/(panel)/offers/page": [
+      "static/media/Metropolis_Regular-s.p.1ojww018ci7cv.woff2",
+      "static/media/Metropolis_Medium-s.p.15h8m97dy5asx.woff2",
+      "static/media/Metropolis_SemiBold-s.p.1856d23jpun0t.woff2",
+      "static/media/Metropolis_Bold-s.p.29zrl6iu10o0i.woff2"
+    ],
+    "[project]/app/admin/(panel)/store/page": [
+      "static/media/Metropolis_Regular-s.p.1ojww018ci7cv.woff2",
+      "static/media/Metropolis_Medium-s.p.15h8m97dy5asx.woff2",
+      "static/media/Metropolis_SemiBold-s.p.1856d23jpun0t.woff2",
+      "static/media/Metropolis_Bold-s.p.29zrl6iu10o0i.woff2"
+    ],
+    "[project]/app/admin/login/page": [
+      "static/media/Metropolis_Regular-s.p.1ojww018ci7cv.woff2",
+      "static/media/Metropolis_Medium-s.p.15h8m97dy5asx.woff2",
+      "static/media/Metropolis_SemiBold-s.p.1856d23jpun0t.woff2",
+      "static/media/Metropolis_Bold-s.p.29zrl6iu10o0i.woff2"
+    ],
+    "[project]/app/admin/page": [
+      "static/media/Metropolis_Regular-s.p.1ojww018ci7cv.woff2",
+      "static/media/Metropolis_Medium-s.p.15h8m97dy5asx.woff2",
+      "static/media/Metropolis_SemiBold-s.p.1856d23jpun0t.woff2",
+      "static/media/Metropolis_Bold-s.p.29zrl6iu10o0i.woff2"
+    ]
+  },
+  "appUsingSizeAdjust": true,
+  "pages": {},
+  "pagesUsingSizeAdjust": false
+}

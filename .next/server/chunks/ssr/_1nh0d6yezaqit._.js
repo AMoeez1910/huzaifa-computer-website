@@ -1,0 +1,3 @@
+module.exports=[(()=>{"use strict";return[26435,a=>{var b=a.i(7997),c=a.i(5968);a.s(["default",0,({children:a})=>(0,b.jsxs)(b.Fragment,{children:[a,(0,b.jsx)(c.Toaster,{})]}),"metadata",0,{title:"Admin",robots:{index:!1,follow:!1}}])},52605,a=>{let b=(0,a.i(11857).registerClientReference)(function(){throw Error("Attempted to call Toaster() from the server but Toaster is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.")},"[project]/components/ui/sonner.tsx","Toaster");a.s(["Toaster",0,b])},5968,a=>{var b=a.i(52605);a.n(b)}]})(),67971,function(a){a.n(a.i(26435))}];
+
+//# sourceMappingURL=_1nh0d6yezaqit._.js.map

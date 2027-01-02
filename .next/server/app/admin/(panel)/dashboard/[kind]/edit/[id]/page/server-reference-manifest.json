@@ -1,0 +1,75 @@
+{
+  "node": {
+    "0043d68fd756c7ebd5b7ddd07bb5a7e76e405449c7": {
+      "workers": {
+        "app/admin/(panel)/dashboard/[kind]/edit/[id]/page": {
+          "moduleId": 35248,
+          "async": false
+        }
+      },
+      "exportedName": "signOut",
+      "filename": "app/admin/actions.ts"
+    },
+    "40343991694c410ce396829f66122977b167e47260": {
+      "workers": {
+        "app/admin/(panel)/dashboard/[kind]/edit/[id]/page": {
+          "moduleId": 35248,
+          "async": false
+        }
+      },
+      "exportedName": "uploadPhoto",
+      "filename": "app/admin/actions.ts"
+    },
+    "6009cf118955b2c31dfad7c585c93b5c801d330999": {
+      "workers": {
+        "app/admin/(panel)/dashboard/[kind]/edit/[id]/page": {
+          "moduleId": 35248,
+          "async": false
+        }
+      },
+      "exportedName": "deleteProduct",
+      "filename": "app/admin/actions.ts"
+    },
+    "600de594537338422ee33517535df2e04c44415444": {
+      "workers": {
+        "app/admin/(panel)/dashboard/[kind]/edit/[id]/page": {
+          "moduleId": 35248,
+          "async": false
+        }
+      },
+      "exportedName": "signIn",
+      "filename": "app/admin/actions.ts"
+    },
+    "60c4405955be898b1d1694e0a16a40d3fc7b3d666c": {
+      "workers": {
+        "app/admin/(panel)/dashboard/[kind]/edit/[id]/page": {
+          "moduleId": 35248,
+          "async": false
+        }
+      },
+      "exportedName": "saveSetting",
+      "filename": "app/admin/actions.ts"
+    },
+    "7008f3cf7fa0ac60d91b6648d58ba020cf2192e068": {
+      "workers": {
+        "app/admin/(panel)/dashboard/[kind]/edit/[id]/page": {
+          "moduleId": 35248,
+          "async": false
+        }
+      },
+      "exportedName": "updateProduct",
+      "filename": "app/admin/actions.ts"
+    },
+    "7032b9c9d3bf26ef625a63f170303153a9c2f8d4ad": {
+      "workers": {
+        "app/admin/(panel)/dashboard/[kind]/edit/[id]/page": {
+          "moduleId": 35248,
+          "async": false
+        }
+      },
+      "exportedName": "saveProduct",
+      "filename": "app/admin/actions.ts"
+    }
+  },
+  "edge": {}
+}

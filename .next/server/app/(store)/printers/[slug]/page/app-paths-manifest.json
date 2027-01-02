@@ -1,0 +1,3 @@
+{
+  "/(store)/printers/[slug]/page": "app/(store)/printers/[slug]/page.js"
+}

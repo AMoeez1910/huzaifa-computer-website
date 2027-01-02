@@ -1,0 +1,3 @@
+(()=>{"use strict";module.exports=[72471,a=>{let b=process.env.DATA_DIR,c=process.env.PHOTOS_DIR,d="https://staging.huzaifacomputer.pk".replace(/\/+$/,"");process.env.GOOGLE_SITE_VERIFICATION,a.s(["A",0,d,"H",0,c,"_",0,b])},6656,a=>{a.s(["f",0,{HOME:"/",PRINTERS:"/printers",ACCESSORIES:"/accessories",COLLECTIONS:"/collections",PRINTER_REPAIR:"/printer-repair",PRIVACY:"/privacy",CONTACT:"/#contact",PHOTOS:"/photos",SHARE:"/share",SHARE_IMAGE:"/opengraph-image",SITEMAP:"/sitemap.xml",ADMIN:"/admin",ADMIN_LOGIN:"/admin/login",ADMIN_PRODUCTS:"/admin/dashboard",ADMIN_OFFERS:"/admin/offers",ADMIN_STORE:"/admin/store"}])},77413,a=>{var b=a.i(72471),c=a.i(6656);a.s(["f",0,(a=c.f.HOME)=>a===c.f.HOME?b.A:`${b.A}${a}`])}];})()
+
+//# sourceMappingURL=_0y2uoed-aqd-9._.js.map

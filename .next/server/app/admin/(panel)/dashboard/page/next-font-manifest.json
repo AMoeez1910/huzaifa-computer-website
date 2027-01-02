@@ -1,0 +1,13 @@
+{
+  "pages": {},
+  "app": {
+    "[project]/app/admin/(panel)/dashboard/page": [
+      "static/media/Metropolis_Regular-s.p.1ojww018ci7cv.woff2",
+      "static/media/Metropolis_Medium-s.p.15h8m97dy5asx.woff2",
+      "static/media/Metropolis_SemiBold-s.p.1856d23jpun0t.woff2",
+      "static/media/Metropolis_Bold-s.p.29zrl6iu10o0i.woff2"
+    ]
+  },
+  "appUsingSizeAdjust": true,
+  "pagesUsingSizeAdjust": false
+}
