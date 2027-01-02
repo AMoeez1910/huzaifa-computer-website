@@ -24,7 +24,6 @@ export const FOOTER_LINKS: PageLink[] = [
   ALL_PRINTERS,
   CATALOG_LINKS.accessories,
   { label: "Printer repair", href: ROUTES.PRINTER_REPAIR },
-  { label: "Privacy", href: ROUTES.PRIVACY },
 ];
 
 export const SOCIAL_LINKS = [
