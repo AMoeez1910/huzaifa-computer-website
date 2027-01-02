@@ -6,8 +6,16 @@ THIS_SERVER=staging.huzaifacomputer.pk
 
 cd "$(dirname "$0")"
 case "$(basename "$PWD")" in
-  live-app) BRANCH=live-build SITE_URL=https://www.huzaifacomputer.pk ;;
-  staging-app) BRANCH=staging-build SITE_URL=https://staging.huzaifacomputer.pk ;;
+  live-app)
+    BRANCH=live-build
+    SITE_URL=https://www.huzaifacomputer.pk
+    WEB_FOLDER=~/public_html
+    ;;
+  staging-app)
+    BRANCH=staging-build
+    SITE_URL=https://staging.huzaifacomputer.pk
+    WEB_FOLDER=~/public_html/staging.huzaifacomputer.pk
+    ;;
 esac
 
 mkdir -p releases tmp
@@ -45,6 +53,11 @@ build=$(git -C releases/new rev-parse HEAD)
 rm -rf releases/new/.git
 test -f releases/new/server.js
 mv -T releases/new "releases/$build"
+
+mkdir -p "$WEB_FOLDER/_next"
+ln -sfn "$PWD/site/.next/static" "$WEB_FOLDER/_next/static"
+ln -sfn "$PWD/site/public/images" "$WEB_FOLDER/images"
+ln -sfn "$PWD/site/public/svg" "$WEB_FOLDER/svg"
 
 previous=$(readlink site || true)
 switch_to "releases/$build"

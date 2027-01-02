@@ -34,6 +34,7 @@ jobs:
           cp -r public vercel.json .next/standalone/
           cp -r .next/static .next/standalone/.next/
           rm -r .next/standalone/node_modules/@img/sharp-wasm32
+          echo 'Header set Cache-Control "public, max-age=31536000, immutable"' > .next/standalone/.next/static/.htaccess
           echo "$GITHUB_SHA" > .next/standalone/public/build.txt
       - name: Push the build
         working-directory: .next/standalone
