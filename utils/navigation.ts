@@ -15,15 +15,19 @@ export const getMenu = (collections: Collection[]): MenuGroup[] =>
       .map(getCollectionLink),
   })).filter(({ links }) => links.length > 0);
 
-export const getFooterLinks = (collections: Collection[]): PageLink[] => [
-  ...FOOTER_LINKS,
-  ...collections
-    .filter(({ group }) => group === "Brand")
-    .map((collection) => ({
-      ...getCollectionLink(collection),
-      label: collection.title,
-    })),
-];
+export const getFooterMenu = (collections: Collection[]): MenuGroup[] =>
+  [
+    { heading: "Shop", links: FOOTER_LINKS },
+    {
+      heading: "Brands",
+      links: collections
+        .filter(({ group }) => group === "Brand")
+        .map((collection) => ({
+          ...getCollectionLink(collection),
+          label: collection.title,
+        })),
+    },
+  ].filter(({ links }) => links.length > 0);
 
 export const getCampaignLink = ({
   discountPercent,

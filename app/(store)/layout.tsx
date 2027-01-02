@@ -6,7 +6,7 @@ import { JsonLd } from "@/components/shared/json-ld";
 import { getItems } from "@/services/catalog";
 import { getLiveCampaign, getSettings } from "@/services/settings";
 import { getStockedCollections } from "@/utils/collections";
-import { getCampaignLink, getFooterLinks, getMenu } from "@/utils/navigation";
+import { getCampaignLink, getFooterMenu, getMenu } from "@/utils/navigation";
 import { getStoreJsonLd } from "@/utils/structured-data";
 
 interface StoreLayoutProps {
@@ -43,7 +43,7 @@ const StoreLayout = async ({ children }: StoreLayoutProps) => {
       <main id="main" className="flex-1">
         {children}
       </main>
-      <Footer store={store} links={getFooterLinks(collections)} />
+      <Footer store={store} menu={getFooterMenu(collections)} />
     </div>
   );
 };
