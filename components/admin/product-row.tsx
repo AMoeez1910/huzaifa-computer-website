@@ -78,7 +78,7 @@ export const ProductRow = ({ kind, row, onChange }: ProductRowProps) => {
 
 interface PriceCellProps {
   name: string;
-  price: number | null;
+  price: CatalogRow["price"];
   canBeEmpty: boolean;
   onSave: (price: number | null) => void;
 }

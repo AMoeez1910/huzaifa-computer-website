@@ -15,9 +15,9 @@ export interface CatalogRow {
   created_at: string;
   updated_at: string;
   name: string;
-  brand: string | null;
+  brand?: string | null;
   category: string;
-  price: number | null;
+  price?: number | null;
   discount: number | null;
   description: RichText;
   main_image: string | null;

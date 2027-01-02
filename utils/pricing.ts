@@ -59,7 +59,7 @@ export const getPriceFacts = (items: CatalogItem[]): PriceFact[] => {
 const checkIsInCampaign = (
   campaign: Campaign,
   kind: CatalogKind,
-  brand: string | null,
+  brand: CatalogRow["brand"],
 ) => {
   const kindMatches =
     campaign.appliesTo === "all" || campaign.appliesTo === kind;
