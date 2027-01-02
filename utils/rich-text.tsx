@@ -1,5 +1,4 @@
 import { Fragment, type ReactNode } from "react";
-import type { RichText } from "@/types/catalog";
 
 interface RichTextNode {
   type: string;
@@ -14,15 +13,13 @@ const ITALIC = 2;
 const STRIKETHROUGH = 4;
 const UNDERLINE = 8;
 
-const parse = (value: RichText): RichTextNode[] => {
+const parse = (value: string): RichTextNode[] => {
   if (!value) return [];
   try {
-    const state = typeof value === "string" ? JSON.parse(value) : value;
+    const state = JSON.parse(value);
     return state?.root?.children ?? [];
   } catch {
-    return [
-      { type: "paragraph", children: [{ type: "text", text: String(value) }] },
-    ];
+    return [{ type: "paragraph", children: [{ type: "text", text: value }] }];
   }
 };
 
@@ -33,7 +30,7 @@ const collectText = (node: RichTextNode): string => {
   return node.type === "text" ? text : `${text} `;
 };
 
-export const richTextToPlain = (value: RichText) =>
+export const richTextToPlain = (value: string) =>
   parse(value).map(collectText).join(" ").replace(/\s+/g, " ").trim();
 
 const renderText = (node: RichTextNode): ReactNode => {
@@ -72,7 +69,7 @@ const renderNode = (node: RichTextNode): ReactNode => {
 };
 
 interface RichTextContentProps {
-  value: RichText;
+  value: string;
 }
 
 export const RichTextContent = ({ value }: RichTextContentProps) => (

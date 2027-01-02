@@ -61,7 +61,7 @@ interface ProductActionsProps {
 
 const ProductActions = ({ kind, row }: ProductActionsProps) => (
   <div className="-mx-4 flex flex-wrap sm:mx-0">
-    {row.is_active && (
+    {row.isActive && (
       <Button asChild variant="ghost">
         <Link href={makeProductRoute(kind, row.id)} target="_blank">
           View on site
@@ -203,9 +203,9 @@ export const ProductForm = ({
           set={set}
           isPrinter={isPrinter}
           isOpenAtStart={Boolean(
-            row?.is_active === false ||
+            row?.isActive === false ||
             (row ?? copyOf)?.discount ||
-            (row ?? copyOf)?.sold_out,
+            (row ?? copyOf)?.soldOut,
           )}
           salePrice={salePrice}
         />

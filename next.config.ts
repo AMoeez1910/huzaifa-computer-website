@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  outputFileTracingIncludes: { "/*": ["migrations/*/migration.sql"] },
   outputFileTracingExcludes: { "/*": ["data/**", "public/photos/**"] },
   poweredByHeader: false,
   agentRules: false,

@@ -6,6 +6,12 @@ import { z } from "zod";
 import { CATALOG_KINDS } from "@/constants/catalog";
 import { ROUTES } from "@/constants/routes";
 import {
+  addProduct,
+  changeProduct,
+  removeProduct,
+} from "@/repositories/products";
+import { writeSetting } from "@/repositories/settings";
+import {
   productPatchSchemas,
   productSchemas,
   type ProductPatch,
@@ -13,8 +19,6 @@ import {
 import { settingSchemas, type SettingKey } from "@/schemas/settings";
 import { checkIsAdmin, signInAdmin, signOutAdmin } from "@/services/auth";
 import { savePhoto } from "@/services/photos";
-import { addProduct, changeProduct, removeProduct } from "@/services/products";
-import { writeSetting } from "@/services/settings";
 
 export type ActionResult = { ok: true } | { ok: false; message: string };
 

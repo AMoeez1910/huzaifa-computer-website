@@ -1,12 +1,11 @@
 import "server-only";
 import { cache } from "react";
 import { DEFAULT_CAMPAIGN, DEFAULT_STORE } from "@/constants/settings";
-import { changeRows, readRow } from "@/lib/database";
+import { readSetting } from "@/repositories/settings";
 import {
   campaignSchema,
   storeSchema,
   type Campaign,
-  type SettingKey,
   type StoreDetails,
 } from "@/schemas/settings";
 import { getCampaignStatus } from "@/utils/campaign";
@@ -15,22 +14,6 @@ interface Settings {
   campaign: Campaign;
   store: StoreDetails;
 }
-
-const readSetting = async (key: SettingKey): Promise<unknown> => {
-  const row = await readRow("select value from settings where key = :key", {
-    key,
-  });
-  return row && JSON.parse(String(row.value));
-};
-
-export const writeSetting = async (
-  key: SettingKey,
-  value: Campaign | StoreDetails,
-) =>
-  changeRows(
-    "insert or replace into settings (key, value) values (:key, :value)",
-    { key, value: JSON.stringify(value) },
-  );
 
 export const getSettings = cache(async (): Promise<Settings> => {
   const campaign = campaignSchema.safeParse(await readSetting("campaign"));

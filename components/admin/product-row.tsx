@@ -19,9 +19,9 @@ export const ProductRow = ({ kind, row, onChange }: ProductRowProps) => {
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3">
       <div className="relative size-14 shrink-0 overflow-hidden rounded-md border bg-white">
-        {row.main_image && (
+        {row.photos[0] && (
           <Image
-            src={row.main_image}
+            src={row.photos[0]}
             alt=""
             fill
             sizes="56px"
@@ -56,15 +56,15 @@ export const ProductRow = ({ kind, row, onChange }: ProductRowProps) => {
           label="In stock"
           className="lg:w-14"
           name={row.name}
-          checked={!row.sold_out}
-          onChange={(inStock) => onChange({ sold_out: !inStock })}
+          checked={!row.soldOut}
+          onChange={(inStock) => onChange({ soldOut: !inStock })}
         />
         <SwitchCell
           label="On website"
           className="lg:w-18"
           name={row.name}
-          checked={Boolean(row.is_active)}
-          onChange={(is_active) => onChange({ is_active })}
+          checked={row.isActive}
+          onChange={(isActive) => onChange({ isActive })}
         />
         <Button asChild variant="outline" className="ml-auto w-16">
           <Link href={editRoute} aria-label={`Edit ${row.name}`}>

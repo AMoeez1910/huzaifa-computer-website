@@ -26,8 +26,8 @@ Then look at the page you changed at 320px, 390px and 1280px wide, and use it: f
 
 ## Map
 
-Imports go one way: `app` → `components` → `hooks` → `services` → `lib`. Page-level server components
-may read from `services` themselves, and hooks call the server actions. `utils`, `schemas`, `constants` and
+Imports go one way: `app` → `components` → `hooks` → `services` → `repositories` → `lib`. Page-level
+server components may read from `services` themselves, and hooks call the server actions. `utils`, `schemas`, `constants` and
 `types` can be used everywhere, and never import from the folders above.
 
 | Folder | What goes in it |
@@ -35,9 +35,11 @@ may read from `services` themselves, and hooks call the server actions. `utils`,
 | `app` | Routes. Pages load data and pass it to components. `app/admin/actions.ts` has every server action |
 | `components` | What people see, grouped by where it is used |
 | `hooks` | State and behaviour of client components |
-| `services` | Reading and writing data. Server only |
-| `lib` | `lib/database.ts` opens the database, and has the three functions that run SQL |
-| `schemas` | Zod rules for saved data, and the types that come from them |
+| `services` | Business rules: what the shop shows, offers, sign-in. No queries. Server only |
+| `repositories` | Queries, one file per table, and nothing else. Server only |
+| `lib` | `lib/database.ts` opens the database and runs new migrations |
+| `migrations` | SQL that Drizzle makes from `schemas/tables.ts`. Do not edit it |
+| `schemas` | The database tables, Zod rules for saved data, and the types that come from them |
 | `utils` | Pure functions |
 | `constants` | Fixed values, text and lists |
 | `types` | Types used by more than one file |
@@ -121,15 +123,16 @@ may read from `services` themselves, and hooks call the server actions. `utils`,
 | `constants/collections.ts` | Landing pages such as `/collections/hp-printers` |
 | `constants/contact.ts` | WhatsApp messages and order button text |
 | `constants/settings.ts` | Weekdays, and the store details used when none are saved |
-| `constants/database.ts` | The tables |
 | `constants/homepage.ts`, `constants/repair.ts`, `constants/admin.ts` | Content of those pages |
-| `services/products.ts` | Reads and writes products in the database |
+| `repositories/products.ts`, `repositories/settings.ts` | Products, and the saved offer and store details |
+| `repositories/sessions.ts`, `repositories/sign-in-tries.ts` | Who is signed in, and recent tries to sign in |
+| `repositories/admins.ts` | Reads `admins.json` |
 | `services/catalog.ts` | Products as the shop shows them |
 | `services/admin-catalog.ts` | Products and settings for the admin panel, hidden ones too |
 | `services/settings.ts` | Store details and the current offer |
-| `services/auth.ts` | Admin sign-in, and who is an admin |
-| `services/sign-in-tries.ts` | Stops someone who tries many passwords |
+| `services/auth.ts` | Admin sign-in and its limit on tries, and who is an admin |
 | `services/photos.ts` | Saves and reads product photos |
+| `schemas/tables.ts` | The database tables |
 | `schemas/product.ts`, `schemas/settings.ts` | What may be saved |
 | `utils/routes.ts`, `utils/url.ts` | Paths with a product or collection in them, and full addresses |
 | `utils/pricing.ts`, `utils/campaign.ts` | Prices, discounts and offer dates |
@@ -156,6 +159,7 @@ Lint checks the ones marked with *.
   Yes or no values start with `is`, `has` or `should`. Hooks start with `use`.
 - **Paths** come from `ROUTES` or `utils/routes.ts`*.
 - **Environment variables** are read only in `constants/env.ts`*.
+- **Queries** are only in `repositories`*. A server action may call a repository itself when there is nothing to decide.
 - **Classes** that switch on and off use `cn("base", { "extra": isOn })`.
 - **No nested ternaries***. Use a lookup object or a small function.
 - **Start local.** Keep a helper or constant in the file that uses it. Move it to a shared folder when a second
@@ -201,8 +205,8 @@ visits. In the admin panel, name things by what the owner sees, such as "On webs
 - **Add a collection page:** add an entry to `COLLECTIONS`. The page, menu, sitemap and links follow. Google is
   asked to skip it until it has 2 products.
 - **Add a brand:** add it to `BRANDS`, and its logo to `BRAND_LOGOS`.
-- **Add a product detail:** change `types/catalog.ts`, `schemas/product.ts`,
-  `utils/product-form.ts`, the form, and `product-specs.tsx`.
+- **Add a product detail:** change `schemas/tables.ts` and run `npm run db:generate`, then change
+  `schemas/product.ts`, `utils/product-form.ts`, the form, and `product-specs.tsx`.
 - **Add an admin action:** write it in `app/admin/actions.ts` inside `runAsAdmin`, and call it with
   `useAdminAction`.
 - **Add a component, hook or helper:** add it to the map above. A test fails if it is missing.
@@ -211,9 +215,9 @@ visits. In the admin panel, name things by what the owner sees, such as "On webs
 
 - Every admin page reads through `services/admin-catalog.ts`, which checks for an admin. The check in the layout is
   not enough, because Next.js also sends the page. Every change goes through `runAsAdmin`.
-- A product is one row with its details as JSON in `data`, so a new detail needs no change to the tables. Saved
-  products do not have it until they are saved again. An empty detail is removed, not saved as `null`.
-- `lib/database.ts` calls `connection()`, so pages with products are made on each visit. The build has no database.
+- New migrations run when the app opens the database. Commit the new `migrations` folder with the change.
+- Drizzle is a release candidate, because only that version works with the SQLite inside Node.js. Keep its version exact.
+- `getDatabase` calls `connection()`, so pages with products are made on each visit. The build has no database.
 - cPanel can run more than one Node process. Keep nothing in memory that they must share.
 - The web server shows `/photos` from its own folder. `npm start` shows only photos that were there when it started.
 - A session remembers the password hash it started with, so a new password signs that admin out everywhere.

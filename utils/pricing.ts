@@ -78,7 +78,7 @@ export const getPrice = (
     liveCampaign && checkIsInCampaign(liveCampaign, kind, row.brand)
       ? liveCampaign.discountPercent
       : 0;
-  const percentOff = Math.max(row.discount ?? 0, campaignPercent);
+  const percentOff = Math.max(row.discount, campaignPercent);
 
   if (percentOff <= 0) {
     return { amount: row.price, original: null, percentOff: 0 };
