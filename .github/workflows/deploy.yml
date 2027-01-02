@@ -31,7 +31,7 @@ jobs:
       - run: npm run build
       - name: Add the files that the standalone build leaves out
         run: |
-          cp -r public vercel.json .next/standalone/
+          cp -r public .next/standalone/
           cp -r .next/static .next/standalone/.next/
           rm -r .next/standalone/node_modules/@img/sharp-wasm32
           echo 'Header set Cache-Control "public, max-age=31536000, immutable"' > .next/standalone/.next/static/.htaccess
