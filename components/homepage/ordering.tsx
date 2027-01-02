@@ -5,7 +5,6 @@ import { ROUTES } from "@/constants/routes";
 import { TEXT_LINK } from "@/constants/styles";
 import type { StoreDetails } from "@/schemas/settings";
 import { getWhatsappUrl } from "@/utils/contact";
-import { getSitePhotoUrl } from "@/utils/url";
 
 interface OrderingProps {
   store: StoreDetails;
@@ -54,7 +53,7 @@ export const Ordering = ({ store }: OrderingProps) => {
     >
       <div className="relative aspect-3/2 overflow-hidden rounded-xl lg:aspect-auto">
         <Image
-          src={getSitePhotoUrl("using-printer.webp")}
+          src="/images/using-printer.webp"
           alt="Hand pressing a button on an all-in-one printer"
           fill
           sizes="(min-width: 1024px) 600px, 100vw"

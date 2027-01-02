@@ -43,23 +43,23 @@ export const MoreOptions = ({
       {salePrice?.original && <PriceTag price={salePrice} />}
       {isPrinter && (
         <SwitchField
-          id="is_featured"
+          id="isFeatured"
           label="Show in Recommended"
-          checked={form.is_featured}
-          onChange={(is_featured) => set({ is_featured })}
+          checked={form.isFeatured}
+          onChange={(isFeatured) => set({ isFeatured })}
         />
       )}
       <SwitchField
         id="in_stock"
         label="In stock"
-        checked={!form.sold_out}
-        onChange={(inStock) => set({ sold_out: !inStock })}
+        checked={!form.soldOut}
+        onChange={(inStock) => set({ soldOut: !inStock })}
       />
       <SwitchField
-        id="is_active"
+        id="isActive"
         label="On website"
-        checked={form.is_active}
-        onChange={(is_active) => set({ is_active })}
+        checked={form.isActive}
+        onChange={(isActive) => set({ isActive })}
       />
     </div>
   </details>

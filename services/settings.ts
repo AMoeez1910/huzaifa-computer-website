@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { DEFAULT_CAMPAIGN, DEFAULT_STORE } from "@/constants/settings";
-import { createPublicClient } from "@/lib/supabase/public";
+import { readSetting } from "@/repositories/settings";
 import {
   campaignSchema,
   storeSchema,
@@ -16,16 +16,8 @@ interface Settings {
 }
 
 export const getSettings = cache(async (): Promise<Settings> => {
-  const { data, error } = await createPublicClient("settings")
-    .from("site_settings")
-    .select("key, value");
-
-  if (error) {
-    console.warn(`Using default site settings: ${error.message}`);
-  }
-  const saved = new Map(data?.map((row) => [row.key, row.value]));
-  const campaign = campaignSchema.safeParse(saved.get("campaign"));
-  const store = storeSchema.safeParse(saved.get("store"));
+  const campaign = campaignSchema.safeParse(await readSetting("campaign"));
+  const store = storeSchema.safeParse(await readSetting("store"));
 
   return {
     campaign: campaign.success ? campaign.data : DEFAULT_CAMPAIGN,

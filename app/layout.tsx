@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Analytics } from "@vercel/analytics/next";
 import {
   GOOGLE_SITE_VERIFICATION,
   IS_PRODUCTION,
@@ -41,10 +40,7 @@ export const viewport: Viewport = {
 
 const RootLayout = ({ children }: Readonly<{ children: React.ReactNode }>) => (
   <html lang="en" className={metropolis.variable}>
-    <body className="font-sans antialiased">
-      {children}
-      <Analytics />
-    </body>
+    <body className="font-sans antialiased">{children}</body>
   </html>
 );
 

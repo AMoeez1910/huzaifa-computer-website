@@ -52,9 +52,9 @@ export const PrinterFields = ({ form, set }: PrinterFieldsProps) => (
       label="Condition"
       type="single"
       options={["Used", "New"]}
-      value={form.is_new ? "New" : "Used"}
+      value={form.isNew ? "New" : "Used"}
       onValueChange={(condition: string) =>
-        condition && set({ is_new: condition === "New" })
+        condition && set({ isNew: condition === "New" })
       }
     />
   </>

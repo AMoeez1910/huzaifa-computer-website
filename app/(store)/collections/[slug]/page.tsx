@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CatalogPage } from "@/components/catalog/catalog-page";
-import { COLLECTIONS } from "@/constants/collections";
 import { CATALOG_LINKS } from "@/constants/navigation";
 import { getItems } from "@/services/catalog";
 import {
@@ -16,11 +15,6 @@ import { getPageMetadata } from "@/utils/seo";
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
-
-export const dynamicParams = false;
-
-export const generateStaticParams = () =>
-  COLLECTIONS.map(({ slug }) => ({ slug }));
 
 const loadCollection = async (params: PageProps["params"]) => {
   const collection = getCollection((await params).slug);

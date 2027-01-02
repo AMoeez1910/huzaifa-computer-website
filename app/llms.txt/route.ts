@@ -11,8 +11,6 @@ import { makeCollectionRoute } from "@/utils/routes";
 import { getItemSummary } from "@/utils/seo";
 import { getAbsoluteUrl } from "@/utils/url";
 
-export const revalidate = 300;
-
 const formatProduct = (item: CatalogItem) => {
   const price = item.price
     ? formatPrice(item.price.amount)
@@ -48,6 +46,7 @@ ${SOCIAL_LINKS.map(({ label, href }) => `- ${label}: ${href}`).join("\n")}
 - [All printers](${getAbsoluteUrl(ROUTES.PRINTERS)}): every printer with its price
 - [Accessories](${getAbsoluteUrl(ROUTES.ACCESSORIES)}): toner, ink and paper
 - [Printer repair](${getAbsoluteUrl(ROUTES.PRINTER_REPAIR)}): how to get a printer repaired, and what to check first
+- [Privacy policy](${getAbsoluteUrl(ROUTES.PRIVACY)}): what the website records about visits
 ${collections.map((c) => `- [${c.title}](${getAbsoluteUrl(makeCollectionRoute(c.slug))}): ${c.intro}`).join("\n")}
 
 ## Printers

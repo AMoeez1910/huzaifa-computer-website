@@ -74,7 +74,9 @@ export const getProductJsonLd = (item: CatalogItem, description: string) => ({
   description,
   sku: item.id,
   category: item.category,
-  ...(item.images.length > 0 && { image: item.images }),
+  ...(item.images.length > 0 && {
+    image: item.images.map(getAbsoluteUrl),
+  }),
   ...(item.brand && { brand: { "@type": "Brand", name: item.brand } }),
   ...(item.price && {
     offers: {

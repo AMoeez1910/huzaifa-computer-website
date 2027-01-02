@@ -1,9 +1,23 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  output: "standalone",
+  outputFileTracingIncludes: { "/*": ["migrations/*/migration.sql"] },
+  outputFileTracingExcludes: { "/*": ["data/**", "public/photos/**"] },
   poweredByHeader: false,
   agentRules: false,
   images: { unoptimized: true },
+  experimental: { serverActions: { bodySizeLimit: "5mb" } },
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "(mail\\.)?huzaifacomputer\\.pk" }],
+        destination: "https://www.huzaifacomputer.pk/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

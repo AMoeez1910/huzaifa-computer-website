@@ -71,15 +71,12 @@ export const useProductForm = ({
   };
 
   const save = ({ shouldAddAnother }: { shouldAddAnother: boolean }) => {
-    const { technology, photos, ...values } = form;
-    const [main_image = "", ...images] = photos;
+    const { technology, ...values } = form;
     run(
       () =>
         saveProduct(kind, row?.id ?? null, {
           ...values,
           category: isPrinter ? technology : product,
-          main_image,
-          images,
           price,
           discount,
         }),

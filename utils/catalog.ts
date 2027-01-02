@@ -4,7 +4,6 @@ import {
   FUNCTION_LABELS,
   PRINTER_CATEGORIES,
 } from "@/constants/catalog";
-import type { CatalogRow } from "@/types/catalog";
 
 export const toCatalogKind = (value: string | undefined) =>
   CATALOG_KINDS.find((kind) => kind === value);
@@ -23,7 +22,3 @@ export const readProductName = (name: string) => {
     type: says("Color") ? "Color" : "",
   };
 };
-
-export const getRowPhotos = ({ main_image, images }: CatalogRow) => [
-  ...new Set([main_image, ...(images ?? [])].flatMap((photo) => photo || [])),
-];

@@ -9,10 +9,9 @@ const toner = {
   price: null,
   discount: 0,
   description: "",
-  main_image: "",
-  images: [],
-  is_active: true,
-  sold_out: false,
+  photos: [],
+  isActive: true,
+  soldOut: false,
 };
 const printer = {
   ...toner,
@@ -20,12 +19,12 @@ const printer = {
   brand: "HP",
   category: "LaserJet",
   price: 22_000,
-  main_image: "https://example.test/photo.jpg",
+  photos: ["/photos/one.jpg"],
   type: "",
   function: "",
   usage: [],
-  is_featured: false,
-  is_new: false,
+  isFeatured: false,
+  isNew: false,
 };
 const message = (result) => result.error?.issues[0].message;
 
@@ -41,7 +40,7 @@ test("a printer needs a price and a photo", () => {
     "Enter a price",
   );
   assert.equal(
-    message(printers.safeParse({ ...printer, main_image: "" })),
+    message(printers.safeParse({ ...printer, photos: [] })),
     "Add a photo",
   );
 });

@@ -3,7 +3,7 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTypescript from "eslint-config-next/typescript";
 
 const TYPED_IN_PATH =
-  "/^\\u002F(printers|accessories|collections|printer-repair|share|admin)(\\u002F|\\?|$)/";
+  "/^\\u002F(printers|accessories|collections|printer-repair|privacy|photos|share|admin)(\\u002F|\\?|$)/";
 
 export default defineConfig([
   ...nextVitals,
@@ -37,8 +37,24 @@ export default defineConfig([
     },
   },
   {
-    files: ["constants/routes.ts", "constants/env.ts", "proxy.ts"],
+    files: ["constants/routes.ts", "constants/env.ts"],
     rules: { "no-restricted-syntax": "off" },
+  },
+  {
+    files: ["{app,components,hooks,services,utils}/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["drizzle-orm", "drizzle-orm/*", "@/lib/database"],
+              message: "Write queries in the repositories folder.",
+            },
+          ],
+        },
+      ],
+    },
   },
   globalIgnores([".next/**", "next-env.d.ts"]),
 ]);
