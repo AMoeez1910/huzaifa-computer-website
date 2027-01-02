@@ -27,12 +27,14 @@ applies any new file in `supabase/migrations` to the live database.
 
 ### The test site on cPanel
 
-A push to `dev` runs the checks and builds the site on GitHub, then puts the result on the `staging-build` branch. Every 5 minutes a cron
-job in cPanel runs `scripts/update-staging.sh`, which downloads a new build, switches to it, and switches back if
-the site does not open.
+A push to `dev` runs the checks, builds the site on GitHub and puts the result on the `staging-build` branch. GitHub
+then opens `update-staging.php` on the test site, which runs `update-staging.sh`. That downloads the build, switches
+to it, and switches back if the site does not open.
 
-The folder is `~/staging-app`. `app.js` loads `site/server.js`, and `site` points to one of the last 3 builds in
-`releases`. To go back to an older one, point `site` at it and restart the app in "Setup Node.js App".
+The files are in `~/staging-app`. `app.js` loads `site/server.js`, and `site` points to one of the last 3 builds in
+`releases`. To go back to an older one, point `site` at it and restart the app in "Setup Node.js App". After a change
+to the two files in `scripts`, upload them to cPanel again: the `.sh` to `~/staging-app`, the `.php` to
+`~/public_html/staging.huzaifacomputer.pk`.
 
 ## Add an admin
 

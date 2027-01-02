@@ -5,7 +5,7 @@ REPO=https://github.com/AMoeez1910/huzaifa-computer-website.git
 BRANCH=staging-build
 SITE_URL=https://staging.huzaifacomputer.pk
 
-cd "${1:-$HOME/staging-app}"
+cd "$(dirname "$0")"
 mkdir -p releases tmp
 exec 9>update.lock
 flock -n 9 || exit 0
