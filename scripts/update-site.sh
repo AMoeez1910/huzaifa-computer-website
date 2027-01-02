@@ -2,10 +2,14 @@
 set -euo pipefail
 
 REPO=https://github.com/AMoeez1910/huzaifa-computer-website.git
-BRANCH=staging-build
-SITE_URL=https://staging.huzaifacomputer.pk
+THIS_SERVER=staging.huzaifacomputer.pk
 
 cd "$(dirname "$0")"
+case "$(basename "$PWD")" in
+  live-app) BRANCH=live-build SITE_URL=https://www.huzaifacomputer.pk ;;
+  staging-app) BRANCH=staging-build SITE_URL=https://staging.huzaifacomputer.pk ;;
+esac
+
 mkdir -p releases tmp
 exec 9>update.lock
 flock -n 9 || exit 0
@@ -16,12 +20,16 @@ switch_to() {
   touch tmp/restart.txt
 }
 
+open_page() {
+  curl -fsS --connect-to "::$THIS_SERVER:" "$SITE_URL$1"
+}
+
 site_opens() {
   for _ in $(seq 12); do
     sleep 3
-    shown=$(curl -fsS "$SITE_URL/build.txt" || true)
+    shown=$(open_page /build.txt || true)
     if [ "$shown" = "$(cat site/public/build.txt)" ]; then
-      curl -fsS -o /dev/null "$SITE_URL"
+      open_page / > /dev/null
       return
     fi
   done
