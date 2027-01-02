@@ -36,7 +36,7 @@ it, and switches back if the site does not open.
 | --- | --- | --- |
 | `~/live-app` | `~/staging-app` | `update-site.sh`, and `app.js`, which loads `site/server.js`. `site` points to one of the last 3 builds in `releases` |
 | `~/live-data` | `~/staging-data` | `shop.db` with products, offers and store details, and `admins.json` |
-| `~/public_html` | `~/public_html/staging.huzaifacomputer.pk` | `photos`, and `update-site.php` |
+| `~/public_html` | `~/public_html/staging.huzaifacomputer.pk` | `photos`, `update-site.php`, and links to the scripts, styles and images of the current build |
 
 `DATA_DIR` and `PHOTOS_DIR` are set in "Setup Node.js App". To go back to an older build, point `site` at it and
 restart the app there. After a change to the `update-site` files in `scripts`, upload them to cPanel again.

@@ -220,6 +220,7 @@ visits. In the admin panel, name things by what the owner sees, such as "On webs
 - `getDatabase` calls `connection()`, so pages with products are made on each visit. The build has no database.
 - cPanel can run more than one Node process. Keep nothing in memory that they must share.
 - The web server shows `/photos` from its own folder. `npm start` shows only photos that were there when it started.
+- On cPanel the web server also sends `/_next/static`, `/images` and `/svg`. Through Node.js they take seconds.
 - A session remembers the password hash it started with, so a new password signs that admin out everywhere.
 - After a lost connection nobody knows if the change was saved. The message must not say that nothing was saved.
 - The description editor reads its text only once. To clear it, give it a new `key`.
