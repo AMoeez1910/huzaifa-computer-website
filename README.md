@@ -23,25 +23,23 @@ npm run format   # fixes the formatting
 
 ## Release it
 
-Open pull requests into `dev`, the test site at https://staging.huzaifacomputer.pk.
+Open pull requests into `dev`, the test site at https://staging.huzaifacomputer.pk. A pull request from `dev` to
+`main` updates the live site at https://www.huzaifacomputer.pk.
 
-The live site still runs the older code on `main`, on Vercel with Supabase. Do not merge `dev` into `main` before the
-live site has moved to cPanel too.
+A push to either branch builds the site on GitHub and puts the result on the `staging-build` or `live-build` branch.
+GitHub then opens `update-site.php` on that site, which runs `update-site.sh`. That downloads the build, switches to
+it, and switches back if the site does not open.
 
-### The test site on cPanel
+### The folders in cPanel
 
-A push to `dev` builds the site on GitHub and puts the result on the `staging-build` branch. GitHub then opens
-`update-staging.php` on the test site, which runs `update-staging.sh`. That downloads the build, switches to it, and
-switches back if the site does not open.
-
-| Folder in cPanel | What is in it |
-| --- | --- |
-| `~/staging-app` | `app.js`, which loads `site/server.js`. `site` points to one of the last 3 builds in `releases` |
-| `~/staging-data` | `shop.db` with products, offers and store details, and `admins.json` |
-| `~/public_html/staging.huzaifacomputer.pk` | `photos`, and `update-staging.php` |
+| Live | Test | What is in it |
+| --- | --- | --- |
+| `~/live-app` | `~/staging-app` | `update-site.sh`, and `app.js`, which loads `site/server.js`. `site` points to one of the last 3 builds in `releases` |
+| `~/live-data` | `~/staging-data` | `shop.db` with products, offers and store details, and `admins.json` |
+| `~/public_html` | `~/public_html/staging.huzaifacomputer.pk` | `photos`, and `update-site.php` |
 
 `DATA_DIR` and `PHOTOS_DIR` are set in "Setup Node.js App". To go back to an older build, point `site` at it and
-restart the app there. After a change to the `update-staging` files in `scripts`, upload them to cPanel again.
+restart the app there. After a change to the `update-site` files in `scripts`, upload them to cPanel again.
 
 The host backs up all of these every night. Restore them in cPanel under "JetBackup 5". Restart the app after
 restoring `shop.db`.

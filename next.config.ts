@@ -8,6 +8,16 @@ const nextConfig: NextConfig = {
   agentRules: false,
   images: { unoptimized: true },
   experimental: { serverActions: { bodySizeLimit: "5mb" } },
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "(mail\\.)?huzaifacomputer\\.pk" }],
+        destination: "https://www.huzaifacomputer.pk/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

@@ -1,8 +1,1 @@
-{
-  "git": {
-    "deploymentEnabled": {
-      "dev": false,
-      "staging-build": false
-    }
-  }
-}
+{ "git": { "deploymentEnabled": false } }
