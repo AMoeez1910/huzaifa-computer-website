@@ -27,7 +27,7 @@ applies any new file in `supabase/migrations` to the live database.
 
 ### The test site on cPanel
 
-A push to `dev` runs the checks, builds the site on GitHub and puts the result on the `staging-build` branch. GitHub
+A push to `dev` builds the site on GitHub and puts the result on the `staging-build` branch. GitHub
 then opens `update-staging.php` on the test site, which runs `update-staging.sh`. That downloads the build, switches
 to it, and switches back if the site does not open.
 
