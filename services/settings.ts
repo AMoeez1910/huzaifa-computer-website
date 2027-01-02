@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { DEFAULT_CAMPAIGN, DEFAULT_STORE } from "@/constants/settings";
-import { getDatabase } from "@/lib/database";
+import { changeRows, readRow } from "@/lib/database";
 import {
   campaignSchema,
   storeSchema,
@@ -17,21 +17,20 @@ interface Settings {
 }
 
 const readSetting = async (key: SettingKey): Promise<unknown> => {
-  const row = (await getDatabase())
-    .prepare("select value from settings where key = ?")
-    .get(key);
+  const row = await readRow("select value from settings where key = :key", {
+    key,
+  });
   return row && JSON.parse(String(row.value));
 };
 
 export const writeSetting = async (
   key: SettingKey,
   value: Campaign | StoreDetails,
-) => {
-  const { changes } = (await getDatabase())
-    .prepare("insert or replace into settings (key, value) values (?, ?)")
-    .run(key, JSON.stringify(value));
-  return changes > 0;
-};
+) =>
+  changeRows(
+    "insert or replace into settings (key, value) values (:key, :value)",
+    { key, value: JSON.stringify(value) },
+  );
 
 export const getSettings = cache(async (): Promise<Settings> => {
   const campaign = campaignSchema.safeParse(await readSetting("campaign"));

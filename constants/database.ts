@@ -16,7 +16,7 @@ export const TABLES = `
     password_hash text not null,
     expires_at integer not null
   ) strict;
-  create table if not exists wrong_tries (
+  create table if not exists sign_in_tries (
     address text not null,
     expires_at integer not null
   ) strict;

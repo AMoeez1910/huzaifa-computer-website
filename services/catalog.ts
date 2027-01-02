@@ -39,7 +39,7 @@ const toCatalogItem = (
     slug,
     href: makeProductRoute(kind, slug),
     name,
-    brand: row.brand,
+    brand: row.brand ?? null,
     category: row.category,
     type: row.type ?? null,
     function: row.function ?? null,

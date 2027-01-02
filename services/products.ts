@@ -1,61 +1,54 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { getDatabase } from "@/lib/database";
+import { changeRows, readRow, readRows } from "@/lib/database";
 import type { ProductPatch, ProductValues } from "@/schemas/product";
 import type { CatalogKind, CatalogRow } from "@/types/catalog";
 
-const COLUMNS = "id, created_at, updated_at, data";
+const toCatalogRow = (row: Record<string, unknown>) => {
+  const { id, created_at, updated_at, data } = row;
+  const details = JSON.parse(String(data));
+  return { id, created_at, updated_at, ...details } as CatalogRow;
+};
 
-const toRow = ({ data, ...columns }: Record<string, unknown>) =>
-  ({ ...columns, ...JSON.parse(String(data)) }) as CatalogRow;
+const getNow = () => new Date().toISOString();
 
-export const readProducts = async (kind: CatalogKind) =>
-  (await getDatabase())
-    .prepare(
-      `select ${COLUMNS} from products where kind = ? order by created_at desc`,
-    )
-    .all(kind)
-    .map(toRow);
+export const readProducts = async (kind: CatalogKind) => {
+  const rows = await readRows(
+    "select * from products where kind = :kind order by created_at desc",
+    { kind },
+  );
+  return rows.map(toCatalogRow);
+};
 
 export const readProduct = async (kind: CatalogKind, id: string) => {
-  const row = (await getDatabase())
-    .prepare(`select ${COLUMNS} from products where kind = ? and id = ?`)
-    .get(kind, id);
-  return row ? toRow(row) : null;
+  const row = await readRow(
+    "select * from products where kind = :kind and id = :id",
+    { kind, id },
+  );
+  return row ? toCatalogRow(row) : null;
 };
 
-export const addProduct = async (kind: CatalogKind, values: ProductValues) => {
-  const now = new Date().toISOString();
-  const { changes } = (await getDatabase())
-    .prepare(`insert into products (kind, ${COLUMNS}) values (?, ?, ?, ?, ?)`)
-    .run(kind, randomUUID(), now, now, JSON.stringify(values));
-  return changes > 0;
-};
+export const addProduct = async (kind: CatalogKind, values: ProductValues) =>
+  changeRows(
+    `insert into products (kind, id, created_at, updated_at, data)
+     values (:kind, :id, :now, :now, :data)`,
+    { kind, id: randomUUID(), now: getNow(), data: JSON.stringify(values) },
+  );
 
 export const changeProduct = async (
   kind: CatalogKind,
   id: string,
   values: ProductValues | ProductPatch,
-) => {
-  const fields = Object.entries(values);
-  const { changes } = (await getDatabase())
-    .prepare(
-      `update products
-       set updated_at = ?, data = json_set(data${", ?, json(?)".repeat(fields.length)})
-       where kind = ? and id = ?`,
-    )
-    .run(
-      new Date().toISOString(),
-      ...fields.flatMap(([key, value]) => [`$.${key}`, JSON.stringify(value)]),
-      kind,
-      id,
-    );
-  return changes > 0;
-};
+) =>
+  changeRows(
+    `update products
+     set updated_at = :now, data = json_patch(data, :values)
+     where kind = :kind and id = :id`,
+    { kind, id, now: getNow(), values: JSON.stringify(values) },
+  );
 
-export const removeProduct = async (kind: CatalogKind, id: string) => {
-  const { changes } = (await getDatabase())
-    .prepare("delete from products where kind = ? and id = ?")
-    .run(kind, id);
-  return changes > 0;
-};
+export const removeProduct = async (kind: CatalogKind, id: string) =>
+  changeRows("delete from products where kind = :kind and id = :id", {
+    kind,
+    id,
+  });
