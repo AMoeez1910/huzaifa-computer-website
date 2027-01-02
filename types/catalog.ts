@@ -11,9 +11,9 @@ export type CatalogKind = (typeof CATALOG_KINDS)[number];
 export type RichText = SerializedEditorState | string | null;
 
 export interface CatalogRow {
-  id: string | number;
+  id: string;
   created_at: string;
-  updated_at?: string;
+  updated_at: string;
   name: string;
   brand: string | null;
   category: string;

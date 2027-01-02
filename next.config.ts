@@ -2,10 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  expireTime: 3600,
+  outputFileTracingExcludes: { "/*": ["data/**", "public/photos/**"] },
   poweredByHeader: false,
   agentRules: false,
   images: { unoptimized: true },
+  experimental: { serverActions: { bodySizeLimit: "5mb" } },
   async headers() {
     return [
       {
@@ -17,7 +18,7 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/:folder(images|svg)/:path*",
+        source: "/:folder(images|photos|svg)/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
       },
     ];

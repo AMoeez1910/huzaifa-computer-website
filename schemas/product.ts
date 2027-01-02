@@ -42,4 +42,7 @@ export const productPatchSchemas = {
   printers: productSchemas.printers.pick(IN_LIST).partial(),
   accessories: productSchemas.accessories.pick(IN_LIST).partial(),
 };
+export type ProductValues = z.infer<
+  (typeof productSchemas)[keyof typeof productSchemas]
+>;
 export type ProductPatch = z.infer<typeof productPatchSchemas.accessories>;

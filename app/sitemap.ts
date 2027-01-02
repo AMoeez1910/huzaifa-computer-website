@@ -43,7 +43,7 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     ...[...printers, ...accessories].map((item) => ({
       url: getAbsoluteUrl(item.href),
       lastModified: item.updatedAt,
-      images: item.images,
+      images: item.images.map(getAbsoluteUrl),
     })),
   ];
 };

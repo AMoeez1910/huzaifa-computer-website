@@ -3,7 +3,7 @@ name: Build staging
 on:
   push:
     branches: [dev]
-    paths-ignore: ["**.md", "supabase/**"]
+    paths-ignore: ["**.md"]
 
 concurrency:
   group: build-staging
@@ -17,9 +17,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-      NEXT_PUBLIC_SUPABASE_BUCKET: ${{ vars.NEXT_PUBLIC_SUPABASE_BUCKET }}
       NEXT_PUBLIC_BASE_URL: https://staging.huzaifacomputer.pk
       NEXT_PUBLIC_ENVIRONMENT: Staging
     steps:
