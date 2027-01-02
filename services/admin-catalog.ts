@@ -1,6 +1,6 @@
 import "server-only";
+import { readProduct, readProducts } from "@/repositories/products";
 import { requireAdmin } from "@/services/auth";
-import { readProduct, readProducts } from "@/services/products";
 import { getSettings } from "@/services/settings";
 import type { CatalogKind } from "@/types/catalog";
 import { richTextToPlain } from "@/utils/rich-text";
@@ -17,7 +17,7 @@ export const getAdminRow = async (kind: CatalogKind, id: string) => {
 
 export const getPrintersToMatch = async () =>
   (await getAdminRows("printers"))
-    .filter((row) => row.is_active)
+    .filter((row) => row.isActive)
     .map((row) => ({
       name: row.name,
       description: richTextToPlain(row.description),

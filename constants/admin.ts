@@ -28,13 +28,13 @@ export const PRODUCT_VIEWS = {
   all: { label: "All products", matches: () => true },
   discounted: {
     label: "With a discount",
-    matches: (row: CatalogRow) => Boolean(row.discount),
+    matches: (row: CatalogRow) => row.discount > 0,
   },
   soldOut: {
     label: "Out of stock",
-    matches: (row: CatalogRow) => Boolean(row.sold_out),
+    matches: (row: CatalogRow) => row.soldOut,
   },
-  hidden: { label: "Hidden", matches: (row: CatalogRow) => !row.is_active },
+  hidden: { label: "Hidden", matches: (row: CatalogRow) => !row.isActive },
 } as const;
 
 export type ProductView = keyof typeof PRODUCT_VIEWS;

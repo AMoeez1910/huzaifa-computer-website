@@ -1,8 +1,8 @@
 import "server-only";
 import { cache } from "react";
 import { CARTRIDGE_CATEGORIES } from "@/constants/catalog";
+import { readProducts } from "@/repositories/products";
 import type { Campaign } from "@/schemas/settings";
-import { readProducts } from "@/services/products";
 import { getLiveCampaign } from "@/services/settings";
 import type {
   CatalogItem,
@@ -11,7 +11,6 @@ import type {
   CatalogRow,
 } from "@/types/catalog";
 import { checkIsCartridgeForPrinter } from "@/utils/cartridges";
-import { getRowPhotos } from "@/utils/catalog";
 import { getPrice } from "@/utils/pricing";
 import { richTextToPlain } from "@/utils/rich-text";
 import { makeProductRoute } from "@/utils/routes";
@@ -30,7 +29,7 @@ const toCatalogItem = (
   campaign: Campaign | null,
 ): CatalogItemDetail => {
   const name = row.name.trim().replace(/\s+/g, " ");
-  const condition = row.is_new ? "New" : "Used";
+  const condition = row.isNew ? "New" : "Used";
   const slug = `${slugify(name)}-${getShortId(row.id)}`;
 
   return {
@@ -39,19 +38,19 @@ const toCatalogItem = (
     slug,
     href: makeProductRoute(kind, slug),
     name,
-    brand: row.brand ?? null,
+    brand: row.brand,
     category: row.category,
-    type: row.type ?? null,
-    function: row.function ?? null,
-    usage: row.usage ?? [],
+    type: row.type,
+    function: row.function,
+    usage: row.usage,
     condition: kind === "printers" ? condition : null,
-    isFeatured: Boolean(row.is_featured),
-    soldOut: Boolean(row.sold_out),
+    isFeatured: row.isFeatured,
+    soldOut: row.soldOut,
     price: getPrice(row, kind, campaign),
-    images: getRowPhotos(row),
+    images: row.photos,
     worksWith: [],
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
     description: row.description,
   };
 };
@@ -81,7 +80,7 @@ const getDetailedItems = cache(
       readProducts(kind),
     ]);
     const items = rows
-      .filter((row) => row.is_active)
+      .filter((row) => row.isActive)
       .map((row) => toCatalogItem(row, kind, campaign))
       .sort((a, b) => Number(a.soldOut) - Number(b.soldOut));
     return kind === "accessories" ? addMatchingPrinters(items) : items;

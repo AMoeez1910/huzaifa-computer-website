@@ -40,5 +40,21 @@ export default defineConfig([
     files: ["constants/routes.ts", "constants/env.ts"],
     rules: { "no-restricted-syntax": "off" },
   },
+  {
+    files: ["{app,components,hooks,services,utils}/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["drizzle-orm", "drizzle-orm/*", "@/lib/database"],
+              message: "Write queries in the repositories folder.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   globalIgnores([".next/**", "next-env.d.ts"]),
 ]);

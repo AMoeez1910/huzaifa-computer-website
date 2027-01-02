@@ -1,35 +1,14 @@
-import type { SerializedEditorState } from "lexical";
 import {
   CATALOG_KINDS,
   PRINTER_CONDITIONS,
   SORT_OPTIONS,
 } from "@/constants/catalog";
+import type { products } from "@/schemas/tables";
 import type { PageLink } from "@/types/navigation";
 
 export type CatalogKind = (typeof CATALOG_KINDS)[number];
 
-export type RichText = SerializedEditorState | string | null;
-
-export interface CatalogRow {
-  id: string;
-  created_at: string;
-  updated_at: string;
-  name: string;
-  brand?: string | null;
-  category: string;
-  price?: number | null;
-  discount: number | null;
-  description: RichText;
-  main_image: string | null;
-  images: string[] | null;
-  sold_out: boolean | null;
-  is_active: boolean | null;
-  type?: string | null;
-  function?: string | null;
-  usage?: string[] | null;
-  is_new?: boolean | null;
-  is_featured?: boolean | null;
-}
+export type CatalogRow = typeof products.$inferSelect;
 
 export interface Price {
   amount: number;
@@ -59,7 +38,7 @@ export interface CatalogItem {
 }
 
 export interface CatalogItemDetail extends CatalogItem {
-  description: RichText;
+  description: string;
 }
 
 export interface PrinterToMatch {

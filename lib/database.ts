@@ -1,33 +1,22 @@
 import "server-only";
 import { join } from "node:path";
-import { DatabaseSync, type SQLInputValue } from "node:sqlite";
+import { DatabaseSync } from "node:sqlite";
+import { drizzle, type NodeSQLiteDatabase } from "drizzle-orm/node-sqlite";
+import { migrate } from "drizzle-orm/node-sqlite/migrator";
 import { connection } from "next/server";
-import { TABLES } from "@/constants/database";
 import { DATA_DIR } from "@/constants/env";
 
-type Values = Record<string, SQLInputValue>;
-
-let database: DatabaseSync | undefined;
+let database: NodeSQLiteDatabase | undefined;
 
 const openDatabase = () => {
-  const opened = new DatabaseSync(join(DATA_DIR, "shop.db"), { timeout: 5000 });
-  opened.exec(TABLES);
+  const client = new DatabaseSync(join(DATA_DIR, "shop.db"), { timeout: 5000 });
+  const opened = drizzle({ client });
+  migrate(opened, { migrationsFolder: join(process.cwd(), "migrations") });
   return opened;
 };
 
-const prepare = async (sql: string) => {
+export const getDatabase = async () => {
   await connection();
   database ??= openDatabase();
-  return database.prepare(sql);
-};
-
-export const readRows = async (sql: string, values: Values) =>
-  (await prepare(sql)).all(values);
-
-export const readRow = async (sql: string, values: Values) =>
-  (await prepare(sql)).get(values);
-
-export const changeRows = async (sql: string, values: Values) => {
-  const { changes } = (await prepare(sql)).run(values);
-  return changes > 0;
+  return database;
 };

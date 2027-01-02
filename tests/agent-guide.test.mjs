@@ -12,6 +12,7 @@ const MAPPED_FOLDERS = [
   "components/shared",
   "constants",
   "hooks",
+  "repositories",
   "schemas",
   "services",
   "utils",

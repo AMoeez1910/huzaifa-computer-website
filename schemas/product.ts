@@ -16,10 +16,9 @@ const baseProduct = z.object({
     .min(0, "Discount cannot be negative")
     .max(90, "Discount cannot be more than 90%"),
   description: z.string(),
-  main_image: z.string().min(1, "Add a photo"),
-  images: z.array(z.string()).max(5),
-  is_active: z.boolean(),
-  sold_out: z.boolean(),
+  photos: z.array(z.string()).min(1, "Add a photo").max(6),
+  isActive: z.boolean(),
+  soldOut: z.boolean(),
 });
 
 export const productSchemas = {
@@ -28,16 +27,16 @@ export const productSchemas = {
     type: optionalText,
     function: optionalText,
     usage: z.array(z.string()),
-    is_featured: z.boolean(),
-    is_new: z.boolean(),
+    isFeatured: z.boolean(),
+    isNew: z.boolean(),
   }),
   accessories: baseProduct.extend({
     price: baseProduct.shape.price.nullable(),
-    main_image: z.string(),
+    photos: z.array(z.string()).max(6),
   }),
 };
 
-const IN_LIST = { price: true, is_active: true, sold_out: true } as const;
+const IN_LIST = { price: true, isActive: true, soldOut: true } as const;
 export const productPatchSchemas = {
   printers: productSchemas.printers.pick(IN_LIST).partial(),
   accessories: productSchemas.accessories.pick(IN_LIST).partial(),

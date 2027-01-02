@@ -1,5 +1,4 @@
-import type { CatalogRow, RichText } from "@/types/catalog";
-import { getRowPhotos } from "@/utils/catalog";
+import type { CatalogRow } from "@/types/catalog";
 
 const NODE = { version: 1, direction: null, format: "", indent: 0 };
 
@@ -11,10 +10,9 @@ const EMPTY_DESCRIPTION = JSON.stringify({
   },
 });
 
-const toEditorJson = (value: RichText | undefined) => {
+const toEditorJson = (value = "") => {
   try {
-    const state = typeof value === "string" ? JSON.parse(value) : value;
-    if (state?.root?.children?.length) return JSON.stringify(state);
+    if (JSON.parse(value).root.children.length > 0) return value;
   } catch {}
   return EMPTY_DESCRIPTION;
 };
@@ -24,15 +22,15 @@ export const toProductFormValues = (row: CatalogRow | null) => ({
   brand: row?.brand ?? "",
   technology: row?.category ?? "",
   price: row?.price?.toString() ?? "",
-  discount: row?.discount?.toString() ?? "",
-  photos: row ? getRowPhotos(row) : [],
-  is_active: row?.is_active ?? true,
-  sold_out: row?.sold_out ?? false,
+  discount: row?.discount ? String(row.discount) : "",
+  photos: row?.photos ?? [],
+  isActive: row?.isActive ?? true,
+  soldOut: row?.soldOut ?? false,
   type: row?.type ?? "",
   function: row?.function ?? "",
   usage: row?.usage ?? [],
-  is_featured: row?.is_featured ?? false,
-  is_new: row?.is_new ?? false,
+  isFeatured: row?.isFeatured ?? false,
+  isNew: row?.isNew ?? false,
   description: toEditorJson(row?.description),
 });
 
