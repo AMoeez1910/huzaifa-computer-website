@@ -6,6 +6,7 @@ export const ROUTES = {
   PRINTER_REPAIR: "/printer-repair",
   PRIVACY: "/privacy",
   CONTACT: "/#contact",
+  PHOTOS: "/photos",
   SHARE: "/share",
   SHARE_IMAGE: "/opengraph-image",
   SITEMAP: "/sitemap.xml",

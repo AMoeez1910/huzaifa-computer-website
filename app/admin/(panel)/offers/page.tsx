@@ -1,8 +1,8 @@
 import { CampaignForm } from "@/components/admin/campaign-form";
-import { getAdminCampaign } from "@/services/admin-catalog";
+import { getAdminSettings } from "@/services/admin-catalog";
 
 const OffersPage = async () => (
-  <CampaignForm initial={await getAdminCampaign()} />
+  <CampaignForm initial={(await getAdminSettings()).campaign} />
 );
 
 export default OffersPage;

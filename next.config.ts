@@ -2,10 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  expireTime: 3600,
+  outputFileTracingExcludes: { "/*": ["data/**", "public/photos/**"] },
   poweredByHeader: false,
   agentRules: false,
   images: { unoptimized: true },
+  experimental: { serverActions: { bodySizeLimit: "5mb" } },
   async headers() {
     return [
       {

@@ -3,7 +3,7 @@ name: Build staging
 on:
   push:
     branches: [dev]
-    paths-ignore: ["**.md", "supabase/**"]
+    paths-ignore: ["**.md"]
 
 concurrency:
   group: build-staging
@@ -17,9 +17,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-      NEXT_PUBLIC_SUPABASE_BUCKET: ${{ vars.NEXT_PUBLIC_SUPABASE_BUCKET }}
       NEXT_PUBLIC_BASE_URL: https://staging.huzaifacomputer.pk
       NEXT_PUBLIC_ENVIRONMENT: Staging
     steps:
@@ -43,13 +40,13 @@ jobs:
           git add -Af
           git -c user.name=build -c user.email=build@localhost commit -qm "Build $GITHUB_SHA"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" staging-build
-      - name: Install it on staging and wait until it shows
+      - name: Install it on staging and wait until it opens
         run: |
           for attempt in $(seq 30); do
             curl -fsS "$NEXT_PUBLIC_BASE_URL/update-staging.php" || true
             sleep 10
             shown=$(curl -fsS "$NEXT_PUBLIC_BASE_URL/build.txt" || true)
-            if [ "$shown" = "$GITHUB_SHA" ]; then exit 0; fi
+            if [ "$shown" = "$GITHUB_SHA" ] && curl -fsS -o /dev/null "$NEXT_PUBLIC_BASE_URL"; then exit 0; fi
           done
-          echo "Staging does not show this build. Read ~/staging-app/update.log in cPanel."
+          echo "Staging does not open with this build. Read ~/staging-app/update.log in cPanel."
           exit 1

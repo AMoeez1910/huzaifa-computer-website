@@ -1,13 +1,22 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { uploadProductImage } from "@/services/storage";
-import { SMALL_PHOTO } from "@/utils/shrink-image";
+import { uploadPhoto } from "@/app/admin/actions";
+import { shrinkImage, SMALL_PHOTO } from "@/utils/shrink-image";
 
 interface UsePhotoUploadParams {
   photos: string[];
   onChange: (photos: string[]) => void;
   max: number;
 }
+
+const sendPhoto = async (file: File) => {
+  const { blob, isSmall } = await shrinkImage(file);
+  const form = new FormData();
+  form.set("photo", blob);
+  const url = await uploadPhoto(form).catch(() => null);
+  if (!url) throw new Error("A photo did not upload. Try adding it again.");
+  return { url, isSmall };
+};
 
 export const usePhotoUpload = ({
   photos,
@@ -21,7 +30,7 @@ export const usePhotoUpload = ({
     if (files.length === 0) return;
 
     setIsUploading(true);
-    const results = await Promise.allSettled(files.map(uploadProductImage));
+    const results = await Promise.allSettled(files.map(sendPhoto));
     setIsUploading(false);
 
     const uploaded = results.flatMap((result) =>

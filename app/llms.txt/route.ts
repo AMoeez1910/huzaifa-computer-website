@@ -11,8 +11,6 @@ import { makeCollectionRoute } from "@/utils/routes";
 import { getItemSummary } from "@/utils/seo";
 import { getAbsoluteUrl } from "@/utils/url";
 
-export const revalidate = 300;
-
 const formatProduct = (item: CatalogItem) => {
   const price = item.price
     ? formatPrice(item.price.amount)

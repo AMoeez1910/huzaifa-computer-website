@@ -1,7 +1,7 @@
 # Working on Huzaifa Computer
 
-A printer shop's website and its admin panel. Next.js App Router, React, Tailwind CSS v4 and Supabase,
-hosted on Vercel, and moving to cPanel. There is no checkout: every product page leads to WhatsApp or a phone call.
+A printer shop's website and its admin panel. Next.js App Router, React, Tailwind CSS v4 and
+SQLite, hosted on cPanel. There is no checkout: every product page leads to WhatsApp or a phone call.
 
 Two kinds of people use it. Customers in Pakistan, mostly on phones, who want a price and a way to
 order. The shop owner, who is not technical, and adds products in the admin panel.
@@ -19,14 +19,14 @@ Setup, database and deploy steps are in `README.md`.
 ```bash
 npm run format   # Prettier, also sorts Tailwind classes
 npm run check    # format, lint, types and tests, the same as GitHub runs
-npm run build    # needs .env.local
+npm run build
 ```
 
 Then look at the page you changed at 320px, 390px and 1280px wide, and use it: filter, save, go back.
 
 ## Map
 
-Imports go one way: `app` → `components` → `hooks` → `services` → `lib/supabase`. Page-level server components
+Imports go one way: `app` → `components` → `hooks` → `services` → `lib`. Page-level server components
 may read from `services` themselves, and hooks call the server actions. `utils`, `schemas`, `constants` and
 `types` can be used everywhere, and never import from the folders above.
 
@@ -35,8 +35,8 @@ may read from `services` themselves, and hooks call the server actions. `utils`,
 | `app` | Routes. Pages load data and pass it to components. `app/admin/actions.ts` has every server action |
 | `components` | What people see, grouped by where it is used |
 | `hooks` | State and behaviour of client components |
-| `services` | Reading and writing data. Server only, except `storage.ts` |
-| `lib/supabase` | The three database clients |
+| `services` | Reading and writing data. Server only |
+| `lib` | `lib/database.ts` opens the database |
 | `schemas` | Zod rules for saved data, and the types that come from them |
 | `utils` | Pure functions |
 | `constants` | Fixed values, text and lists |
@@ -108,7 +108,6 @@ may read from `services` themselves, and hooks call the server actions. `utils`,
 | `use-product-form.ts` | State and saving of the product form |
 | `use-product-list.ts` | Search, views and quick edits of the admin list |
 | `use-photo-upload.ts` | Uploads photos |
-| `use-sign-in.ts` | Admin sign-in |
 
 ### Data and helpers
 
@@ -122,12 +121,14 @@ may read from `services` themselves, and hooks call the server actions. `utils`,
 | `constants/collections.ts` | Landing pages such as `/collections/hp-printers` |
 | `constants/contact.ts` | WhatsApp messages and order button text |
 | `constants/settings.ts` | Weekdays, and the store details used when none are saved |
+| `constants/database.ts` | The tables |
 | `constants/homepage.ts`, `constants/repair.ts`, `constants/admin.ts` | Content of those pages |
-| `services/catalog.ts` | Products for the shop, cached |
-| `services/settings.ts` | Store details and the current offer, cached |
-| `services/admin-catalog.ts` | The same data for the admin panel, never cached |
-| `services/auth.ts` | Who is an admin |
-| `services/storage.ts` | Sends photos to storage |
+| `services/products.ts` | Reads and writes products in the database |
+| `services/catalog.ts` | Products as the shop shows them |
+| `services/admin-catalog.ts` | Products and settings for the admin panel, hidden ones too |
+| `services/settings.ts` | Store details and the current offer |
+| `services/auth.ts` | Admin sign-in, and who is an admin |
+| `services/photos.ts` | Saves and reads product photos |
 | `schemas/product.ts`, `schemas/settings.ts` | What may be saved |
 | `utils/routes.ts`, `utils/url.ts` | Paths with a product or collection in them, and full addresses |
 | `utils/pricing.ts`, `utils/campaign.ts` | Prices, discounts and offer dates |
@@ -137,6 +138,7 @@ may read from `services` themselves, and hooks call the server actions. `utils`,
 | `utils/seo.ts`, `utils/structured-data.ts` | Titles, descriptions and JSON-LD |
 | `utils/share-image.tsx` | The picture shown when a link is shared |
 | `utils/rich-text.tsx`, `utils/product-form.ts` | Showing descriptions, and turning a saved product into form values |
+| `utils/password.ts` | Password hashes |
 | `utils/analytics.ts` | Google Analytics events |
 | `utils/shrink-image.ts`, `utils/option.ts`, `utils/cn.ts` | Small photos before upload, dropdown options, class names |
 
@@ -151,8 +153,7 @@ Lint checks the ones marked with *.
 - **Names.** Files are `kebab-case`. Fixed values are `UPPER_CASE`. Functions start with a verb: `get`,
   `format`, `make` for routes, `to` for conversions, `check` for yes or no answers (`checkIsWorthIndexing`).
   Yes or no values start with `is`, `has` or `should`. Hooks start with `use`.
-- **Paths** come from `ROUTES` or `utils/routes.ts`*. The only one typed in is the matcher in `proxy.ts`,
-  because Next.js needs plain text there.
+- **Paths** come from `ROUTES` or `utils/routes.ts`*.
 - **Environment variables** are read only in `constants/env.ts`*.
 - **Classes** that switch on and off use `cn("base", { "extra": isOn })`.
 - **No nested ternaries***. Use a lookup object or a small function.
@@ -199,7 +200,7 @@ visits. In the admin panel, name things by what the owner sees, such as "On webs
 - **Add a collection page:** add an entry to `COLLECTIONS`. The page, menu, sitemap and links follow. Google is
   asked to skip it until it has 2 products.
 - **Add a brand:** add it to `BRANDS`, and its logo to `BRAND_LOGOS`.
-- **Add a product detail:** write a migration, then change `types/catalog.ts`, `schemas/product.ts`,
+- **Add a product detail:** change `types/catalog.ts`, `schemas/product.ts`,
   `utils/product-form.ts`, the form, and `product-specs.tsx`.
 - **Add an admin action:** write it in `app/admin/actions.ts` inside `runAsAdmin`, and call it with
   `useAdminAction`.
@@ -207,26 +208,23 @@ visits. In the admin panel, name things by what the owner sees, such as "On webs
 
 ## Things to know
 
-- `proxy.ts` must call `getClaims()` right after it creates the client, and must return the response made in
-  `setAll`. Otherwise admins get signed out at random.
-- The database hides rows a person may not change instead of giving an error. A write that touches no rows was
-  refused, and `runAsAdmin` checks for that.
-- Shop data is cached for 5 minutes. `runAsAdmin` clears the cache, so admin changes show at once. On cPanel each
-  Node process has its own cache, so another process can show the old data for up to 5 minutes.
-- `expireTime` in `next.config.ts` stops a page that nobody opened for a long time from showing an old price.
+- Every admin page reads through `services/admin-catalog.ts`, which checks for an admin. The check in the layout is
+  not enough, because Next.js also sends the page. Every change goes through `runAsAdmin`.
+- A product is one row with its details as JSON in `data`, so a new detail needs no change to the tables. Saved
+  products do not have it until they are saved again.
+- `getDatabase` calls `connection()`, so pages with products are made on each visit. The build has no database.
+- cPanel can run more than one Node process. Keep nothing in memory that they must share.
+- The web server shows `/photos` from its own folder. `npm start` shows only photos that were there when it started.
+- A session remembers the password hash it started with, so a new password signs that admin out everywhere.
 - After a lost connection nobody knows if the change was saved. The message must not say that nothing was saved.
-- A product or id that does not exist must give "not found", not an error page. Postgres codes `22P02` and
-  `22003` mean the id cannot exist.
 - The description editor reads its text only once. To clear it, give it a new `key`.
 - When an offer is switched off, the form saves the old hidden values, not the ones being typed.
 - Product addresses end in a short id. A changed name redirects to the new address, so keep the id.
 - Products without a price get no Product JSON-LD, because Google reports it as an error.
 - Toner is linked to printers by model numbers such as `CE285A` in the name and description.
-- `images.unoptimized` in `next.config.ts` stays on. Vercel has a monthly limit on resized photos, and photos go
-  blank after it. On cPanel, resizing would slow the site down.
+- `images.unoptimized` in `next.config.ts` stays on. Resizing photos would slow the site down on cPanel.
 - File paths read in `utils/share-image.tsx` are written out in full, so only those files ship with the function.
 - Google Analytics and indexing are on only when `NEXT_PUBLIC_ENVIRONMENT` is `Production`.
-- Never edit a migration that has reached `main`. Add a new one.
 
 ## Review checklist
 

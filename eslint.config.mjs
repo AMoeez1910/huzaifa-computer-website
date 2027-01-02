@@ -3,7 +3,7 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTypescript from "eslint-config-next/typescript";
 
 const TYPED_IN_PATH =
-  "/^\\u002F(printers|accessories|collections|printer-repair|privacy|share|admin)(\\u002F|\\?|$)/";
+  "/^\\u002F(printers|accessories|collections|printer-repair|privacy|photos|share|admin)(\\u002F|\\?|$)/";
 
 export default defineConfig([
   ...nextVitals,
@@ -37,7 +37,7 @@ export default defineConfig([
     },
   },
   {
-    files: ["constants/routes.ts", "constants/env.ts", "proxy.ts"],
+    files: ["constants/routes.ts", "constants/env.ts"],
     rules: { "no-restricted-syntax": "off" },
   },
   globalIgnores([".next/**", "next-env.d.ts"]),

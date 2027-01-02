@@ -1,8 +1,8 @@
 import "server-only";
 import { cache } from "react";
 import { CARTRIDGE_CATEGORIES } from "@/constants/catalog";
-import { createPublicClient } from "@/lib/supabase/public";
 import type { Campaign } from "@/schemas/settings";
+import { readProducts } from "@/services/products";
 import { getLiveCampaign } from "@/services/settings";
 import type {
   CatalogItem,
@@ -29,14 +29,13 @@ const toCatalogItem = (
   kind: CatalogKind,
   campaign: Campaign | null,
 ): CatalogItemDetail => {
-  const id = String(row.id);
   const name = row.name.trim().replace(/\s+/g, " ");
   const condition = row.is_new ? "New" : "Used";
-  const slug = `${slugify(name)}-${getShortId(id)}`;
+  const slug = `${slugify(name)}-${getShortId(row.id)}`;
 
   return {
     kind,
-    id,
+    id: row.id,
     slug,
     href: makeProductRoute(kind, slug),
     name,
@@ -52,7 +51,7 @@ const toCatalogItem = (
     images: getRowPhotos(row),
     worksWith: [],
     createdAt: row.created_at,
-    updatedAt: row.updated_at ?? row.created_at,
+    updatedAt: row.updated_at,
     description: row.description,
   };
 };
@@ -77,17 +76,12 @@ const addMatchingPrinters = async (accessories: CatalogItemDetail[]) => {
 
 const getDetailedItems = cache(
   async (kind: CatalogKind): Promise<CatalogItemDetail[]> => {
-    const [campaign, { data, error }] = await Promise.all([
+    const [campaign, rows] = await Promise.all([
       getLiveCampaign(),
-      createPublicClient("catalog")
-        .from(kind)
-        .select("*")
-        .eq("is_active", true)
-        .order("created_at", { ascending: false }),
+      readProducts(kind),
     ]);
-    if (error) throw new Error(`Could not load ${kind}: ${error.message}`);
-
-    const items = (data as CatalogRow[])
+    const items = rows
+      .filter((row) => row.is_active)
       .map((row) => toCatalogItem(row, kind, campaign))
       .sort((a, b) => Number(a.soldOut) - Number(b.soldOut));
     return kind === "accessories" ? addMatchingPrinters(items) : items;

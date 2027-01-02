@@ -26,6 +26,7 @@ const imageOptions = async () => {
   ]);
   return {
     ...SHARE_IMAGE_SIZE,
+    headers: { "Cache-Control": "public, max-age=3600" },
     fonts: [
       { name: "Metropolis", data: medium, weight: 500 as const },
       { name: "Metropolis", data: semiBold, weight: 600 as const },
@@ -33,12 +34,9 @@ const imageOptions = async () => {
   };
 };
 
-const readPhoto = async (url: string | undefined) => {
-  if (!url) return null;
+const preparePhoto = async (bytes: Buffer) => {
   try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
-    if (!response.ok) return null;
-    const photo = await sharp(Buffer.from(await response.arrayBuffer()))
+    const photo = await sharp(bytes)
       .flatten({ background: "#ffffff" })
       .trim({ threshold: 12 })
       .resize(PHOTO_SIZE, PHOTO_SIZE, { fit: "contain", background: "#ffffff" })
@@ -46,7 +44,7 @@ const readPhoto = async (url: string | undefined) => {
       .toBuffer();
     return `data:image/png;base64,${photo.toString("base64")}`;
   } catch (error) {
-    console.warn(`Could not read ${url} for a share image`, error);
+    console.warn("Could not read a photo for a share image", error);
     return null;
   }
 };
@@ -101,10 +99,13 @@ const getDetails = (item: CatalogItem) =>
     .filter(Boolean)
     .join(", ");
 
-export const drawProductShareImage = async (item: CatalogItem) => {
+export const drawProductShareImage = async (
+  item: CatalogItem,
+  photoBytes: Buffer | null,
+) => {
   const [logo, photo] = await Promise.all([
     readLogo(),
-    readPhoto(item.images[0]),
+    photoBytes && preparePhoto(photoBytes),
   ]);
 
   return new ImageResponse(
