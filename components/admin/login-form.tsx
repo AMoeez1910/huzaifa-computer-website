@@ -1,12 +1,22 @@
 "use client";
 
 import { useActionState } from "react";
+import { unstable_rethrow } from "next/navigation";
 import { signIn } from "@/app/admin/actions";
 import { TextField } from "@/components/admin/fields";
 import { Button } from "@/components/ui/button";
 
+const trySignIn: typeof signIn = (last, form) =>
+  signIn(last, form).catch((error) => {
+    unstable_rethrow(error);
+    return {
+      email: String(form.get("email")),
+      problem: "Could not reach the website. Check your internet.",
+    };
+  });
+
 export const LoginForm = () => {
-  const [result, submit, isSigningIn] = useActionState(signIn, null);
+  const [result, submit, isSigningIn] = useActionState(trySignIn, null);
   return (
     <form action={submit} className="mt-6 space-y-5">
       <TextField

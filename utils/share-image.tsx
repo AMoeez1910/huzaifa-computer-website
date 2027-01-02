@@ -35,13 +35,18 @@ const imageOptions = async () => {
 };
 
 const preparePhoto = async (bytes: Buffer) => {
-  const photo = await sharp(bytes)
-    .flatten({ background: "#ffffff" })
-    .trim({ threshold: 12 })
-    .resize(PHOTO_SIZE, PHOTO_SIZE, { fit: "contain", background: "#ffffff" })
-    .png()
-    .toBuffer();
-  return `data:image/png;base64,${photo.toString("base64")}`;
+  try {
+    const photo = await sharp(bytes)
+      .flatten({ background: "#ffffff" })
+      .trim({ threshold: 12 })
+      .resize(PHOTO_SIZE, PHOTO_SIZE, { fit: "contain", background: "#ffffff" })
+      .png()
+      .toBuffer();
+    return `data:image/png;base64,${photo.toString("base64")}`;
+  } catch (error) {
+    console.warn("Could not read a photo for a share image", error);
+    return null;
+  }
 };
 
 interface FrameProps {

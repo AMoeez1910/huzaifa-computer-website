@@ -11,4 +11,13 @@ export const TABLES = `
     key text primary key,
     value text not null
   ) strict;
+  create table if not exists sessions (
+    token_hash text primary key,
+    password_hash text not null,
+    expires_at integer not null
+  ) strict;
+  create table if not exists wrong_tries (
+    address text not null,
+    expires_at integer not null
+  ) strict;
 `;

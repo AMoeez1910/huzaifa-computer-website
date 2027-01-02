@@ -1,6 +1,7 @@
 import "server-only";
 import { requireAdmin } from "@/services/auth";
 import { readProduct, readProducts } from "@/services/products";
+import { getSettings } from "@/services/settings";
 import type { CatalogKind } from "@/types/catalog";
 import { richTextToPlain } from "@/utils/rich-text";
 
@@ -21,3 +22,8 @@ export const getPrintersToMatch = async () =>
       name: row.name,
       description: richTextToPlain(row.description),
     }));
+
+export const getAdminSettings = async () => {
+  await requireAdmin();
+  return getSettings();
+};

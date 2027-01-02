@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { text } from "node:stream/consumers";
 import { hashPassword } from "../utils/password.ts";
 
-const [email] = process.argv.slice(2);
+const email = process.argv[2]?.toLowerCase();
 const password = (await text(process.stdin)).replace(/\r?\n$/, "");
 if (!email?.includes("@") || password.length < 10) {
   console.error("Give an email, and a password of 10 characters or more.");

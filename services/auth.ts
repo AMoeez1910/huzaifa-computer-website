@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash, randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { cache } from "react";
@@ -7,78 +8,91 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { DATA_DIR, SITE_URL } from "@/constants/env";
 import { ROUTES } from "@/constants/routes";
-import { checkPassword, checkSession, makeSession } from "@/utils/password";
+import { getDatabase } from "@/lib/database";
+import { checkPassword } from "@/utils/password";
 
-const SESSION_COOKIE = "admin-session";
+const SESSION_COOKIE = { name: "admin-session", path: ROUTES.ADMIN };
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 const MAX_WRONG_TRIES = 10;
-const TRIES_RESET_MS = 15 * 60 * 1000;
+const WRONG_TRY_MS = 15 * 60 * 1000;
 
-const adminsSchema = z.array(z.object({ email: z.email(), hash: z.string() }));
-
-const wrongTries = new Map<string, { count: number; until: number }>();
+const adminsSchema = z.array(z.object({ email: z.string(), hash: z.string() }));
 
 const readAdmins = async () =>
   adminsSchema.parse(
     JSON.parse(await readFile(join(DATA_DIR, "admins.json"), "utf8")),
   );
 
+const hashToken = (token: string) =>
+  createHash("sha256").update(token).digest("hex");
+
 const getVisitorAddress = async () =>
   (await headers()).get("x-forwarded-for")?.split(",").at(-1)?.trim() ?? "";
 
-const countWrongTry = (address: string) => {
-  const now = Date.now();
-  for (const [key, { until }] of wrongTries) {
-    if (until < now) wrongTries.delete(key);
-  }
-  const count = (wrongTries.get(address)?.count ?? 0) + 1;
-  wrongTries.set(address, { count, until: now + TRIES_RESET_MS });
-};
-
-const checkIsBlocked = (address: string) => {
-  const tries = wrongTries.get(address);
-  return Boolean(
-    tries && tries.count >= MAX_WRONG_TRIES && tries.until > Date.now(),
-  );
+const startSession = async (passwordHash: string) => {
+  const token = randomBytes(32).toString("base64url");
+  const expires = Date.now() + SESSION_MS;
+  (await getDatabase())
+    .prepare("insert into sessions values (?, ?, ?)")
+    .run(hashToken(token), passwordHash, expires);
+  (await cookies()).set({
+    ...SESSION_COOKIE,
+    value: token,
+    expires,
+    httpOnly: true,
+    sameSite: "lax",
+    secure: SITE_URL.startsWith("https"),
+  });
 };
 
 export const signInAdmin = async (email: string, password: string) => {
+  const db = await getDatabase();
   const address = await getVisitorAddress();
-  if (checkIsBlocked(address)) {
+  const now = Date.now();
+  db.prepare("delete from sessions where expires_at < ?").run(now);
+  db.prepare("delete from wrong_tries where expires_at < ?").run(now);
+
+  const tries = db
+    .prepare("select count(*) as count from wrong_tries where address = ?")
+    .get(address);
+  if (Number(tries?.count) >= MAX_WRONG_TRIES) {
     return "Too many wrong tries. Wait 15 minutes and try again.";
   }
+
   const admin = (await readAdmins()).find(
-    (one) => one.email.toLowerCase() === email.trim().toLowerCase(),
+    (one) => one.email === email.trim().toLowerCase(),
   );
   if (!admin || !checkPassword(password, admin.hash)) {
-    countWrongTry(address);
+    db.prepare("insert into wrong_tries values (?, ?)").run(
+      address,
+      now + WRONG_TRY_MS,
+    );
     return "The email or password is wrong.";
   }
-  const expires = Date.now() + SESSION_MS;
-  (await cookies()).set(
-    SESSION_COOKIE,
-    makeSession(admin.email, expires, admin.hash),
-    {
-      expires,
-      httpOnly: true,
-      path: ROUTES.ADMIN,
-      sameSite: "lax",
-      secure: SITE_URL.startsWith("https"),
-    },
-  );
+  db.prepare("delete from wrong_tries where address = ?").run(address);
+  await startSession(admin.hash);
   return null;
 };
 
-export const signOutAdmin = async () =>
-  (await cookies()).delete({ name: SESSION_COOKIE, path: ROUTES.ADMIN });
+const readSessionToken = async () =>
+  (await cookies()).get(SESSION_COOKIE.name)?.value ?? "";
+
+export const signOutAdmin = async () => {
+  (await getDatabase())
+    .prepare("delete from sessions where token_hash = ?")
+    .run(hashToken(await readSessionToken()));
+  (await cookies()).delete(SESSION_COOKIE);
+};
 
 export const checkIsAdmin = cache(async () => {
-  const session = (await cookies()).get(SESSION_COOKIE)?.value;
+  const session = (await getDatabase())
+    .prepare(
+      "select password_hash from sessions where token_hash = ? and expires_at > ?",
+    )
+    .get(hashToken(await readSessionToken()), Date.now());
   return (
     session !== undefined &&
-    (await readAdmins()).some(({ email, hash }) =>
-      checkSession(session, email, hash),
-    )
+    (await readAdmins()).some(({ hash }) => hash === session.password_hash)
   );
 });
 

@@ -121,11 +121,11 @@ may read from `services` themselves, and hooks call the server actions. `utils`,
 | `constants/collections.ts` | Landing pages such as `/collections/hp-printers` |
 | `constants/contact.ts` | WhatsApp messages and order button text |
 | `constants/settings.ts` | Weekdays, and the store details used when none are saved |
-| `constants/database.ts` | The two tables |
+| `constants/database.ts` | The tables |
 | `constants/homepage.ts`, `constants/repair.ts`, `constants/admin.ts` | Content of those pages |
 | `services/products.ts` | Reads and writes products in the database |
 | `services/catalog.ts` | Products as the shop shows them |
-| `services/admin-catalog.ts` | Products for the admin panel, hidden ones too |
+| `services/admin-catalog.ts` | Products and settings for the admin panel, hidden ones too |
 | `services/settings.ts` | Store details and the current offer |
 | `services/auth.ts` | Admin sign-in, and who is an admin |
 | `services/photos.ts` | Saves and reads product photos |
@@ -138,7 +138,7 @@ may read from `services` themselves, and hooks call the server actions. `utils`,
 | `utils/seo.ts`, `utils/structured-data.ts` | Titles, descriptions and JSON-LD |
 | `utils/share-image.tsx` | The picture shown when a link is shared |
 | `utils/rich-text.tsx`, `utils/product-form.ts` | Showing descriptions, and turning a saved product into form values |
-| `utils/password.ts` | Password hashes and the signed session |
+| `utils/password.ts` | Password hashes |
 | `utils/analytics.ts` | Google Analytics events |
 | `utils/shrink-image.ts`, `utils/option.ts`, `utils/cn.ts` | Small photos before upload, dropdown options, class names |
 
@@ -208,14 +208,14 @@ visits. In the admin panel, name things by what the owner sees, such as "On webs
 
 ## Things to know
 
-- Every admin page that reads products goes through `services/admin-catalog.ts`, which checks for an admin. Every
-  change goes through `runAsAdmin`. Nothing else protects the data, so do not skip them.
+- Every admin page reads through `services/admin-catalog.ts`, which checks for an admin. The check in the layout is
+  not enough, because Next.js also sends the page. Every change goes through `runAsAdmin`.
 - A product is one row with its details as JSON in `data`, so a new detail needs no change to the tables. Saved
   products do not have it until they are saved again.
 - `getDatabase` calls `connection()`, so pages with products are made on each visit. The build has no database.
 - cPanel can run more than one Node process. Keep nothing in memory that they must share.
 - The web server shows `/photos` from its own folder. `npm start` shows only photos that were there when it started.
-- The sign-in cookie is signed with the password hash, so a new password signs everyone out.
+- A session remembers the password hash it started with, so a new password signs that admin out everywhere.
 - After a lost connection nobody knows if the change was saved. The message must not say that nothing was saved.
 - The description editor reads its text only once. To clear it, give it a new `key`.
 - When an offer is switched off, the form saves the old hidden values, not the ones being typed.

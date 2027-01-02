@@ -43,7 +43,8 @@ switches back if the site does not open.
 `DATA_DIR` and `PHOTOS_DIR` are set in "Setup Node.js App". To go back to an older build, point `site` at it and
 restart the app there. After a change to the `update-staging` files in `scripts`, upload them to cPanel again.
 
-The host backs up all of these every night. Restore them in cPanel under "JetBackup 5".
+The host backs up all of these every night. Restore them in cPanel under "JetBackup 5". Restart the app after
+restoring `shop.db`.
 
 ## Add an admin
 

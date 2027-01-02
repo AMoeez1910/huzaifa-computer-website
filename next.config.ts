@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/:folder(images|photos|svg)/:path*",
+        source: "/:folder(images|svg)/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
       },
     ];
