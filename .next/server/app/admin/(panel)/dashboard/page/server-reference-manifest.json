@@ -1,0 +1,75 @@
+{
+  "node": {
+    "00ccd6f88a68490933da41968d50bf9e4614a7e7e9": {
+      "workers": {
+        "app/admin/(panel)/dashboard/page": {
+          "moduleId": 79466,
+          "async": false
+        }
+      },
+      "exportedName": "signOut",
+      "filename": "app/admin/actions.ts"
+    },
+    "40aa08f47b4d48230eb427af1eb9cc0b5a5fe1b40b": {
+      "workers": {
+        "app/admin/(panel)/dashboard/page": {
+          "moduleId": 79466,
+          "async": false
+        }
+      },
+      "exportedName": "uploadPhoto",
+      "filename": "app/admin/actions.ts"
+    },
+    "6055f25d6e76e1ad6c679971e2d244996fd7385e8f": {
+      "workers": {
+        "app/admin/(panel)/dashboard/page": {
+          "moduleId": 79466,
+          "async": false
+        }
+      },
+      "exportedName": "saveSetting",
+      "filename": "app/admin/actions.ts"
+    },
+    "60835e854e0d4e62a109976aae260bc768e9a98635": {
+      "workers": {
+        "app/admin/(panel)/dashboard/page": {
+          "moduleId": 79466,
+          "async": false
+        }
+      },
+      "exportedName": "deleteProduct",
+      "filename": "app/admin/actions.ts"
+    },
+    "60c6e7be86b0dc25d85879510ea29e1e8f3bbdb1ea": {
+      "workers": {
+        "app/admin/(panel)/dashboard/page": {
+          "moduleId": 79466,
+          "async": false
+        }
+      },
+      "exportedName": "signIn",
+      "filename": "app/admin/actions.ts"
+    },
+    "703181735756ab3e41b9936f6944d8af214129822a": {
+      "workers": {
+        "app/admin/(panel)/dashboard/page": {
+          "moduleId": 79466,
+          "async": false
+        }
+      },
+      "exportedName": "updateProduct",
+      "filename": "app/admin/actions.ts"
+    },
+    "706499458fe37a232035a005eca0a5d4d778dc6534": {
+      "workers": {
+        "app/admin/(panel)/dashboard/page": {
+          "moduleId": 79466,
+          "async": false
+        }
+      },
+      "exportedName": "saveProduct",
+      "filename": "app/admin/actions.ts"
+    }
+  },
+  "edge": {}
+}

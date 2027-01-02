@@ -1,0 +1,192 @@
+{
+  "node": {
+    "00ccd6f88a68490933da41968d50bf9e4614a7e7e9": {
+      "workers": {
+        "app/admin/(panel)/dashboard/[kind]/add/page": {
+          "moduleId": 57417,
+          "async": false
+        },
+        "app/admin/(panel)/dashboard/[kind]/edit/[id]/page": {
+          "moduleId": 35248,
+          "async": false
+        },
+        "app/admin/(panel)/dashboard/page": {
+          "moduleId": 79466,
+          "async": false
+        },
+        "app/admin/(panel)/offers/page": {
+          "moduleId": 97596,
+          "async": false
+        },
+        "app/admin/(panel)/store/page": {
+          "moduleId": 4121,
+          "async": false
+        }
+      },
+      "filename": "app/admin/actions.ts",
+      "exportedName": "signOut"
+    },
+    "40aa08f47b4d48230eb427af1eb9cc0b5a5fe1b40b": {
+      "workers": {
+        "app/admin/(panel)/dashboard/[kind]/add/page": {
+          "moduleId": 57417,
+          "async": false
+        },
+        "app/admin/(panel)/dashboard/[kind]/edit/[id]/page": {
+          "moduleId": 35248,
+          "async": false
+        },
+        "app/admin/(panel)/dashboard/page": {
+          "moduleId": 79466,
+          "async": false
+        },
+        "app/admin/(panel)/offers/page": {
+          "moduleId": 97596,
+          "async": false
+        },
+        "app/admin/(panel)/store/page": {
+          "moduleId": 4121,
+          "async": false
+        }
+      },
+      "filename": "app/admin/actions.ts",
+      "exportedName": "uploadPhoto"
+    },
+    "6055f25d6e76e1ad6c679971e2d244996fd7385e8f": {
+      "workers": {
+        "app/admin/(panel)/dashboard/[kind]/add/page": {
+          "moduleId": 57417,
+          "async": false
+        },
+        "app/admin/(panel)/dashboard/[kind]/edit/[id]/page": {
+          "moduleId": 35248,
+          "async": false
+        },
+        "app/admin/(panel)/dashboard/page": {
+          "moduleId": 79466,
+          "async": false
+        },
+        "app/admin/(panel)/offers/page": {
+          "moduleId": 97596,
+          "async": false
+        },
+        "app/admin/(panel)/store/page": {
+          "moduleId": 4121,
+          "async": false
+        }
+      },
+      "filename": "app/admin/actions.ts",
+      "exportedName": "saveSetting"
+    },
+    "60835e854e0d4e62a109976aae260bc768e9a98635": {
+      "workers": {
+        "app/admin/(panel)/dashboard/[kind]/add/page": {
+          "moduleId": 57417,
+          "async": false
+        },
+        "app/admin/(panel)/dashboard/[kind]/edit/[id]/page": {
+          "moduleId": 35248,
+          "async": false
+        },
+        "app/admin/(panel)/dashboard/page": {
+          "moduleId": 79466,
+          "async": false
+        },
+        "app/admin/(panel)/offers/page": {
+          "moduleId": 97596,
+          "async": false
+        },
+        "app/admin/(panel)/store/page": {
+          "moduleId": 4121,
+          "async": false
+        }
+      },
+      "filename": "app/admin/actions.ts",
+      "exportedName": "deleteProduct"
+    },
+    "60c6e7be86b0dc25d85879510ea29e1e8f3bbdb1ea": {
+      "workers": {
+        "app/admin/(panel)/dashboard/[kind]/add/page": {
+          "moduleId": 57417,
+          "async": false
+        },
+        "app/admin/(panel)/dashboard/[kind]/edit/[id]/page": {
+          "moduleId": 35248,
+          "async": false
+        },
+        "app/admin/(panel)/dashboard/page": {
+          "moduleId": 79466,
+          "async": false
+        },
+        "app/admin/(panel)/offers/page": {
+          "moduleId": 97596,
+          "async": false
+        },
+        "app/admin/(panel)/store/page": {
+          "moduleId": 4121,
+          "async": false
+        },
+        "app/admin/login/page": {
+          "moduleId": 63045,
+          "async": false
+        }
+      },
+      "filename": "app/admin/actions.ts",
+      "exportedName": "signIn"
+    },
+    "703181735756ab3e41b9936f6944d8af214129822a": {
+      "workers": {
+        "app/admin/(panel)/dashboard/[kind]/add/page": {
+          "moduleId": 57417,
+          "async": false
+        },
+        "app/admin/(panel)/dashboard/[kind]/edit/[id]/page": {
+          "moduleId": 35248,
+          "async": false
+        },
+        "app/admin/(panel)/dashboard/page": {
+          "moduleId": 79466,
+          "async": false
+        },
+        "app/admin/(panel)/offers/page": {
+          "moduleId": 97596,
+          "async": false
+        },
+        "app/admin/(panel)/store/page": {
+          "moduleId": 4121,
+          "async": false
+        }
+      },
+      "filename": "app/admin/actions.ts",
+      "exportedName": "updateProduct"
+    },
+    "706499458fe37a232035a005eca0a5d4d778dc6534": {
+      "workers": {
+        "app/admin/(panel)/dashboard/[kind]/add/page": {
+          "moduleId": 57417,
+          "async": false
+        },
+        "app/admin/(panel)/dashboard/[kind]/edit/[id]/page": {
+          "moduleId": 35248,
+          "async": false
+        },
+        "app/admin/(panel)/dashboard/page": {
+          "moduleId": 79466,
+          "async": false
+        },
+        "app/admin/(panel)/offers/page": {
+          "moduleId": 97596,
+          "async": false
+        },
+        "app/admin/(panel)/store/page": {
+          "moduleId": 4121,
+          "async": false
+        }
+      },
+      "filename": "app/admin/actions.ts",
+      "exportedName": "saveProduct"
+    }
+  },
+  "edge": {},
+  "encryptionKey": "yb6ByUx6EelB1Co0Fiums6enBYZUCh/PYLkq4oZmKBk="
+}

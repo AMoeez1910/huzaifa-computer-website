@@ -1,0 +1,3 @@
+module.exports=[97596,a=>{"use strict";var b=a.i(66274);a.S([b,"00ccd6f88a68490933da41968d50bf9e4614a7e7e9,_,40aa08f47b4d48230eb427af1eb9cc0b5a5fe1b40b,u,6055f25d6e76e1ad6c679971e2d244996fd7385e8f,S,60835e854e0d4e62a109976aae260bc768e9a98635,k,60c6e7be86b0dc25d85879510ea29e1e8f3bbdb1ea,O,703181735756ab3e41b9936f6944d8af214129822a,Q,706499458fe37a232035a005eca0a5d4d778dc6534,I"],97596)}];
+
+//# sourceMappingURL=_next-internal_server_app_admin_%28panel%29_offers_page_actions_mjs_1s283v84mtyyu._.js.map
